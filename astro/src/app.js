@@ -246,13 +246,13 @@ function bindForm(p){$("pf-unk").onchange=e=>{$("pf-time").disabled=e.target.che
   if($("pf-del"))$("pf-del").onclick=()=>{if(!confirmBox("Видалити цю карту?"))return;profiles=profiles.filter(x=>x.id!==p.id);activeId=profiles[0]?profiles[0].id:null;store.set("astro-profiles",profiles);store.set("astro-active",activeId);closeSheet();renderChart();renderToday();renderCal()}}
 function alertBox(m){try{alert(m)}catch(e){}}
 function confirmBox(m){try{return confirm(m)}catch(e){return true}}
-function editProfile(p){openSheet(p?"Редагувати дані":"Нова карта",profileForm(p));bindForm(p)}
+function editProfile(p){openSheet(p?"Редагувати дані":"Нова карта",(p?"":`<div class="row wrap" style="gap:8px;margin-bottom:6px"><button class="btn sm" onclick="scanQR()">📷 Сканувати QR</button>${photoBtn()}<button class="btn sec sm" onclick="pasteLink()">🔗 Посилання</button></div><div class="tiny mute">…або введіть дані вручну:</div>`)+profileForm(p));bindForm(p);bindPhoto()}
 function renderChart(){const v=$("v-chart");const p=activeProfile();
   let h=`<div class="prof">${profiles.map(x=>`<button class="${p&&x.id===p.id?"on":""}" data-pid="${x.id}">${esc(x.name)}</button>`).join("")}<button data-pid="__new">＋ Додати</button></div>`;
-  if(!p){v.innerHTML=h+`<div class="card"><h2>✴︎ Ваш астромедичний профіль</h2><div class="small">За алгоритмом розділу XX книги: знак Сонця, Місяця, Асцендент, Сатурн, 6-й будинок, домінуюча стихія і чотири критичні точки року.</div>${profileForm(null)}</div>${DISC}`;bindForm(null);bindProf();return}
+  if(!p){v.innerHTML=h+`<div class="card"><h2>✴︎ Ваш астромедичний профіль</h2><div class="small">За алгоритмом розділу XX книги: знак Сонця, Місяця, Асцендент, Сатурн, 6-й будинок, домінуюча стихія і чотири критичні точки року.</div>${profileForm(null)}</div>${importButtons()}${DISC}`;bindForm(null);bindProf();bindPhoto();return}
   const C=computeChartCached(p),now=Date.now();
   const su=SG(sIdx(C.pos.su)),mo=SG(sIdx(C.pos.mo)),as=C.H?SG(C.ascS):null,sa=SG(sIdx(C.pos.sa));
-  h+=`<div class="card"><div class="row"><div style="flex:1"><h2 style="margin:0">${esc(p.name)}</h2><div class="small mute">${p.d} ${MON[p.m-1]} ${p.y}${p.timeKnown?`, ${String(p.h).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}`:" (час невідомий)"} · ${p.city==="__"?`${p.lat}°, ${p.lon}°`:esc(p.city)}</div></div><button class="btn sm sec" id="b-edit">✎</button></div>
+  h+=`<div class="card"><div class="row"><div style="flex:1"><h2 style="margin:0">${esc(p.name)}</h2><div class="small mute">${p.d} ${MON[p.m-1]} ${p.y}${p.timeKnown?`, ${String(p.h).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}`:" (час невідомий)"} · ${p.city==="__"?`${p.lat}°, ${p.lon}°`:esc(p.city)}</div></div><button class="btn sm sec" id="b-share" title="Поділитися">⤴</button><button class="btn sm sec" id="b-edit" style="margin-left:6px">✎</button></div>
    <div class="trio"><div><i>${su.g}</i><b>${su.n}</b><small>Сонце</small></div><div><i>${mo.g}</i><b>${mo.n}</b><small>Місяць${p.timeKnown?"":" ≈"}</small></div><div><i>${as?as.g:"—"}</i><b>${as?as.n:"невідомо"}</b><small>Асцендент</small></div></div>
    ${wheelSVG(C)}<div class="legend"><span><i style="background:#ff7a7a"></i>напружені аспекти</span><span><i style="background:#6fd6a3"></i>гармонійні</span><span><i style="background:#ffb3b3"></i>ослаблена планета</span>${C.H?`<span>будинки: ${C.H.sys}</span>`:""}</div></div>`;
   // Профіль за шаблоном XX.2
@@ -310,7 +310,7 @@ function renderChart(){const v=$("v-chart");const p=activeProfile();
    <div class="tiny mute">Дати — перше точне проходження транзитного Сатурна; через ретроградність аспект може повторюватися ще 1–2 рази протягом року.</div></div>`;
   // Поточні транзити
   h+=transitsCard(C,now);
-  h+=DISC;v.innerHTML=h;bindProf();$("b-edit").onclick=()=>editProfile(p)}
+  h+=DISC;v.innerHTML=h;bindProf();$("b-edit").onclick=()=>editProfile(p);$("b-share").onclick=()=>shareProfile(p)}
 function transitsCard(C,now){const T=AST.positions(now),out=[];
   const conj=(tk,lon,orb)=>{let d=Math.abs(n360(T[tk].lon-lon));if(d>180)d=360-d;return d<=orb};
   if(C.H){const hs=k=>AST.houseOf(T[k].lon,C.H.cusps);
@@ -496,7 +496,7 @@ function about(){openSheet("Про застосунок",`<div class="card"><h2>
 
 /* ---------- Навігація ---------- */
 function openSheet(t,h){$("sh-t").textContent=t;$("sh-b").innerHTML=h;$("sheet").classList.add("on");$("sheet").querySelector(".box").scrollTop=0;if(!(history.state&&history.state.sheet))history.pushState({sheet:1},"")}
-function closeSheet(){$("sheet").classList.remove("on")}
+function closeSheet(){$("sheet").classList.remove("on");if(typeof stopScan==="function")stopScan()}
 $("sh-x").onclick=()=>closeSheet();$("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
 window.addEventListener("popstate",()=>closeSheet());
 const RENDER={today:renderToday,chart:renderChart,cal:renderCal,ref:renderRef,quiz:renderQuiz};
@@ -508,4 +508,5 @@ $("b-about").onclick=about;
 const _rc=renderChart,_rt=renderToday,_rl=renderCal;
 renderChart=function(){done.chart=1;_rc()};renderCal=function(){done.cal=1;_rl()};
 go("today");
+checkHashImport();window.addEventListener("hashchange",checkHashImport);
 setInterval(()=>{if($("v-today").classList.contains("on")&&!$("sheet").classList.contains("on"))renderToday()},5*60000);
