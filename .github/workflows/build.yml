@@ -20,6 +20,7 @@ jobs:
           - { dir: ".", name: "EKG-Praktykum" }
           - { dir: "paramedic", name: "Paramedyk" }
           - { dir: "bunker", name: "Temnyi-Bunker" }
+          - { dir: "astro", name: "Medychna-Astrolohiia" }
     defaults:
       run:
         working-directory: ${{ matrix.app.dir }}
@@ -95,6 +96,7 @@ jobs:
             • ЕКГ Практикум — https://github.com/${{ github.repository }}/releases/latest/download/EKG-Praktykum.apk
             • Довідник парамедика — https://github.com/${{ github.repository }}/releases/latest/download/Paramedyk.apk
             • Темний Бункер — https://github.com/${{ github.repository }}/releases/latest/download/Temnyi-Bunker.apk
+            • Медична астрологія — https://github.com/${{ github.repository }}/releases/latest/download/Medychna-Astrolohiia.apk
             Файли .aab — для завантаження в Google Play.
           files: dist/*
 
@@ -113,6 +115,8 @@ jobs:
           cp -r paramedic/www/. _site/paramedic/
           mkdir -p _site/bunker
           cp -r bunker/www/. _site/bunker/
+          mkdir -p _site/astro
+          cp -r astro/www/. _site/astro/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

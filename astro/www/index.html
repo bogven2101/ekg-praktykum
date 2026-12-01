@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Здоров'я, зірки та ви</title>
+<meta name="theme-color" content="#0f1226">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Зірки та здоров'я">
+<style>
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#0d1024;--bg2:#141838;--card:#191e42;--card2:#20265247;--ink:#eceaf6;--mute:#a3a6c4;--line:#2b3163;--gold:#e7bd5c;--gold2:#f6d991;--vio:#9d8cff;--vio-soft:#2a2a5e;--red:#ff7a7a;--red-soft:#3d1f33;--ok:#6fd6a3;--ok-soft:#1b3a36;--warn:#ffc66b;--warn-soft:#3a2f1c;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#2b2466 0%,transparent 60%),radial-gradient(900px 500px at -10% 10%,#16326b 0%,transparent 55%),var(--bg);min-height:100vh}
+.stars{position:fixed;inset:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfd3ff,transparent),radial-gradient(1.5px 1.5px at 200px 160px,#fff,transparent),radial-gradient(1px 1px at 300px 40px,#ffe9b0,transparent),radial-gradient(1px 1px at 80px 220px,#fff,transparent),radial-gradient(1px 1px at 260px 260px,#cfd3ff,transparent);background-size:340px 300px;z-index:0}
+header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(#0d1024f2,#0d1024d9);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10;display:flex;align-items:center;gap:12px}
+header .logo{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#f6d991,#c8902c 60%,#7a4f12);display:grid;place-items:center;font-size:22px;color:#2a1a00;box-shadow:0 0 18px #e7bd5c55}
+header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px}
+header small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+header .ib{margin-left:auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+main{position:relative;z-index:1;padding:14px 14px calc(92px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#0f1330f2;backdrop-filter:blur(12px);border-top:1px solid #ffffff14;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mute);font:600 11px Manrope,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px}
+nav.tabs button i{font-style:normal;font-size:21px;line-height:1.1}
+nav.tabs button.on{color:var(--gold2)}
+nav.tabs button.on i{filter:drop-shadow(0 0 6px #e7bd5c88)}
+.card{background:linear-gradient(160deg,#1c2250,#151a3d);border:1px solid #ffffff12;border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0006}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h3{margin:12px 0 6px;font-size:14px;color:var(--gold2)}
+.mute{color:var(--mute)}.small{font-size:13px}.tiny{font-size:12px}
+.big{font-size:30px;line-height:1.1;font-weight:800}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--vio-soft);color:#d9d3ff;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.pill.gold{background:#3b3014;color:var(--gold2)}.pill.red{background:var(--red-soft);color:#ffb3b3}.pill.ok{background:var(--ok-soft);color:#a8f0cb}
+.warn{background:var(--warn-soft);border:1px solid #6b5326;color:#ffe2ad;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+.alert{background:var(--red-soft);border:1px solid #6e2f48;color:#ffd0d0;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+.good{background:var(--ok-soft);border:1px solid #2c5b52;color:#c9f5df;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+ul.l{margin:6px 0;padding-left:20px}ul.l li{margin:3px 0}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+table.t th{text-align:left;color:var(--gold2);font-weight:700;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:bottom}
+table.t td{padding:7px 6px;border-bottom:1px solid #ffffff0d;vertical-align:top}
+.tw{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:700 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#f6d991,#d7a23d);color:#2a1a00;box-shadow:0 6px 18px #e7bd5c33;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:12px}
+.btn:disabled{opacity:.5}
+label.f{display:block;font-size:12px;color:var(--mute);font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0f1330;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:500 15px Manrope,system-ui,sans-serif;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--vio)}
+input[type=checkbox]{width:auto}
+.seg{display:flex;background:#0f1330;border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px;margin:8px 0}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:700 13px Manrope,system-ui,sans-serif;padding:8px 4px;border-radius:11px}
+.seg button.on{background:var(--vio-soft);color:#fff}
+.moonbig{display:flex;gap:14px;align-items:center}
+.moonbig svg{flex:none;filter:drop-shadow(0 0 16px #fff3)}
+.list .it{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #ffffff0d;cursor:pointer}
+.list .it:last-child{border-bottom:0}
+.list .it .gl{flex:none;width:42px;height:42px;border-radius:13px;background:var(--vio-soft);display:grid;place-items:center;font-size:22px}
+.list .it b{display:block;font-size:15px}.list .it small{color:var(--mute);font-size:12.5px}
+.list .it .ch{margin-left:auto;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border:1px solid var(--line);background:#0f1330;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Manrope,system-ui,sans-serif}
+.sheet{position:fixed;inset:0;z-index:50;background:#05061299;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:linear-gradient(#1a1f4a,#12163a);width:100%;max-width:760px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:6px 16px calc(24px + env(safe-area-inset-bottom));border-top:1px solid #ffffff1a;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#ffffff33;margin:6px auto 10px}
+.sheet .top{display:flex;align-items:center;gap:10px;position:sticky;top:-6px;background:#1a1f4a;padding:6px 0 8px;z-index:2}
+.sheet .top h2{margin:0;font-size:18px;flex:1}
+.x{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:11px;color:var(--mute);text-align:center;font-weight:700;padding:2px 0}
+.cal .d{min-height:62px;border-radius:12px;background:#121640;border:1px solid #ffffff0c;padding:4px 3px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;position:relative}
+.cal .d.o{opacity:.35}.cal .d.today{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.cal .d .n{font-size:12px;font-weight:800}.cal .d .s{font-size:15px;line-height:1}.cal .d .p{font-size:11px;line-height:1}
+.cal .d .dots{display:flex;gap:2px;margin-top:auto}.cal .d .dots i{width:5px;height:5px;border-radius:9px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:8px;height:8px;border-radius:9px;margin-right:4px}
+.scale{display:flex;gap:4px}.scale button{flex:1;border:1px solid var(--line);background:#0f1330;color:var(--ink);border-radius:10px;padding:8px 0;font:700 13px Manrope,system-ui,sans-serif}
+.scale button.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.qopt{display:block;width:100%;text-align:left;margin:7px 0;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:#121640;color:var(--ink);font:600 14.5px Manrope,system-ui,sans-serif}
+.qopt.ok{background:var(--ok-soft);border-color:#3d8a72}.qopt.bad{background:var(--red-soft);border-color:#8a3d5a}
+.bar{height:8px;border-radius:9px;background:#0f1330;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--vio),var(--gold))}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--gold2);font-weight:700}
+.wheel{display:block;margin:0 auto;max-width:100%}
+.disc{font-size:12px;color:#c9c6e6;border:1px dashed #ffffff2a;border-radius:14px;padding:10px 12px;margin:12px 0}
+.ind{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0}.ind i{font-style:normal;flex:none;width:20px;text-align:center}
+.sr .hit{padding:10px 4px;border-bottom:1px solid #ffffff0d;cursor:pointer}.sr .hit b{display:block}.sr .hit small{color:var(--mute)}
+mark{background:#e7bd5c55;color:#fff;border-radius:4px;padding:0 2px}
+.empty{color:var(--mute);text-align:center;padding:20px 10px;font-size:14px}
+a{color:var(--gold2)}
+.prof{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.prof button{flex:none;border:1px solid var(--line);background:#0f1330;color:var(--ink);border-radius:999px;padding:7px 12px;font:700 13px Manrope,system-ui,sans-serif}
+.prof button.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.trio div{background:#0f1330;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.trio div i{font-style:normal;font-size:24px;display:block}.trio div b{display:block;font-size:14px}.trio div small{color:var(--mute);font-size:11px}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<header>
+  <div class="logo">✦</div>
+  <div><h1>Здоров'я, зірки та ви</h1><small>Медична астрологія · довідник</small></div>
+  <button class="ib" id="b-about" aria-label="Про застосунок">ⓘ</button>
+</header>
+<main>
+  <section class="view on" id="v-today"></section>
+  <section class="view" id="v-chart"></section>
+  <section class="view" id="v-cal"></section>
+  <section class="view" id="v-ref"></section>
+  <section class="view" id="v-quiz"></section>
+</main>
+<nav class="tabs">
+  <button data-v="today" class="on"><i>☾</i>Сьогодні</button>
+  <button data-v="chart"><i>✴︎</i>Моя карта</button>
+  <button data-v="cal"><i>▦</i>Календар</button>
+  <button data-v="ref"><i>⌕</i>Довідник</button>
+  <button data-v="quiz"><i>✓</i>Тест</button>
+</nav>
+<div class="sheet" id="sheet"><div class="box"><div class="grab"></div><div class="top"><h2 id="sh-t"></h2><button class="x" id="sh-x">✕</button></div><div id="sh-b"></div></div></div>
+<script>
+/* ===== Астрономічне ядро: Сонце, Місяць, планети, Асцендент, будинки (Плацидус) =====
+   Сонце — Meeus гл.25, Місяць — Meeus гл.47 (скорочені ряди), планети — елементи орбіт P. Schlyter
+   зі збуреннями Юпітера/Сатурна/Урана. Точність ~0,01–0,1° — достатньо для знаків і градусів. */
+const AST=(()=>{
+const R=Math.PI/180,D=180/Math.PI;
+const n360=x=>((x%360)+360)%360;
+const sn=x=>Math.sin(x*R),cs=x=>Math.cos(x*R);
+function jdOf(ms){return ms/86400000+2440587.5}
+function deltaT(y){ // секунди, наближено
+  if(y<1900)return -2.79; if(y<1950){const t=y-1900;return -2.79+1.494119*t-0.0598939*t*t+0.0061966*t*t*t-0.000197*t*t*t*t}
+  if(y<1986){const t=y-1975;return 45.45+1.067*t-t*t/260-t*t*t/718}
+  if(y<2005){const t=y-2000;return 63.86+0.3345*t-0.060374*t*t+0.0017275*t*t*t+0.000651814*t**4+0.00002373599*t**5}
+  if(y<2050){const t=y-2000;return 62.92+0.32217*t+0.005589*t*t}
+  return 93+0.5*(y-2050)}
+function nut(T){const Om=125.04452-1934.136261*T,L=280.4665+36000.7698*T,Lp=218.3165+481267.8813*T;
+  return {dpsi:(-17.20*sn(Om)-1.32*sn(2*L)-0.23*sn(2*Lp)+0.21*sn(2*Om))/3600,
+          deps:(9.20*cs(Om)+0.57*cs(2*L)+0.10*cs(2*Lp)-0.09*cs(2*Om))/3600}}
+function obl(T){return 23.4392911-0.0130042*T-1.64e-7*T*T+5.04e-7*T*T*T}
+function sunLon(T){
+  const L0=280.46646+36000.76983*T+0.0003032*T*T,M=357.52911+35999.05029*T-0.0001537*T*T;
+  const C=(1.914602-0.004817*T-0.000014*T*T)*sn(M)+(0.019993-0.000101*T)*sn(2*M)+0.000289*sn(3*M);
+  return n360(L0+C-0.00569)} /* аберація; нутацію додаємо окремо */
+const ML=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],[1,1,1,0,351],[3,0,-2,0,-340],[4,0,-3,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294]];
+const MB=[[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],[0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],[4,0,0,-1,1021],[4,0,-1,1,833]];
+function moon(T){
+  const Lp=218.3164477+481267.88123421*T-0.0015786*T*T,Dd=297.8501921+445267.1114034*T-0.0018819*T*T,
+  M=357.5291092+35999.0502909*T-0.0001536*T*T,Mp=134.9633964+477198.8675055*T+0.0087414*T*T,
+  F=93.2720950+483202.0175233*T-0.0036539*T*T,A1=119.75+131.849*T,A2=53.09+479264.290*T,A3=313.45+481266.484*T,
+  E=1-0.002516*T-0.0000074*T*T;
+  let sl=0,sb=0;
+  for(const[d,m,mp,f,c]of ML){const e=m?(Math.abs(m)===2?E*E:E):1;sl+=c*e*sn(d*Dd+m*M+mp*Mp+f*F)}
+  for(const[d,m,mp,f,c]of MB){const e=m?(Math.abs(m)===2?E*E:E):1;sb+=c*e*sn(d*Dd+m*M+mp*Mp+f*F)}
+  sl+=3958*sn(A1)+1962*sn(Lp-F)+318*sn(A2);
+  sb+=-2235*sn(Lp)+382*sn(A3)+175*sn(A1-F)+175*sn(A1+F)+127*sn(Lp-Mp)-115*sn(Lp+Mp);
+  return {lon:n360(Lp+sl/1e6),lat:sb/1e6}}
+/* --- Планети за Schlyter --- */
+const EL={
+ me:[48.3313,3.24587e-5,7.0047,5.00e-8,29.1241,1.01444e-5,0.387098,0,0.205635,5.59e-10,168.6562,4.0923344368],
+ ve:[76.6799,2.46590e-5,3.3946,2.75e-8,54.8910,1.38374e-5,0.723330,0,0.006773,-1.302e-9,48.0052,1.6021302244],
+ ma:[49.5574,2.11081e-5,1.8497,-1.78e-8,286.5016,2.92961e-5,1.523688,0,0.093405,2.516e-9,18.6021,0.5240207766],
+ ju:[100.4542,2.76854e-5,1.3030,-1.557e-7,273.8777,1.64505e-5,5.20256,0,0.048498,4.469e-9,19.8950,0.0830853001],
+ sa:[113.6634,2.38980e-5,2.4886,-1.081e-7,339.3939,2.97661e-5,9.55475,0,0.055546,-9.499e-9,316.9670,0.0334442282],
+ ur:[74.0005,1.3978e-5,0.7733,1.9e-8,96.6612,3.0565e-5,19.18171,-1.55e-8,0.047318,7.45e-9,142.5905,0.011725806],
+ ne:[131.7806,3.0173e-5,1.7700,-2.55e-7,272.8461,-6.027e-6,30.05826,3.313e-8,0.008606,2.15e-9,260.2471,0.005995147]};
+function kepler(M,e){let E=M+e*D*sn(M)*(1+e*cs(M));for(let i=0;i<12;i++){const dE=(E-e*D*sn(E)-M)/(1-e*cs(E));E-=dE;if(Math.abs(dE)<1e-7)break}return E}
+function helio(k,d){
+  const p=EL[k],N=p[0]+p[1]*d,i=p[2]+p[3]*d,w=p[4]+p[5]*d,a=p[6]+p[7]*d,e=p[8]+p[9]*d,M=n360(p[10]+p[11]*d);
+  const E=kepler(M,e),xv=a*(cs(E)-e),yv=a*Math.sqrt(1-e*e)*sn(E),v=Math.atan2(yv,xv)*D,r=Math.hypot(xv,yv);
+  let lon=Math.atan2(sn(N)*cs(v+w)+cs(N)*sn(v+w)*cs(i),cs(N)*cs(v+w)-sn(N)*sn(v+w)*cs(i))*D,
+      lat=Math.asin(sn(v+w)*sn(i))*D;
+  if(k==="ju"||k==="sa"||k==="ur"){
+    const Mj=19.8950+0.0830853001*d,Ms=316.9670+0.0334442282*d,Mu=142.5905+0.011725806*d;
+    if(k==="ju")lon+=-0.332*sn(2*Mj-5*Ms-67.6)-0.056*sn(2*Mj-2*Ms+21)+0.042*sn(3*Mj-5*Ms+21)-0.036*sn(Mj-2*Ms)+0.022*cs(Mj-Ms)+0.023*sn(2*Mj-3*Ms+52)-0.016*sn(Mj-5*Ms-69);
+    if(k==="sa"){lon+=0.812*sn(2*Mj-5*Ms-67.6)-0.229*cs(2*Mj-4*Ms-2)+0.119*sn(Mj-2*Ms-3)+0.046*sn(2*Mj-6*Ms-69)+0.014*sn(Mj-3*Ms+32);
+      lat+=-0.020*cs(2*Mj-4*Ms-2)+0.018*sn(2*Mj-6*Ms-49)}
+    if(k==="ur")lon+=0.040*sn(Ms-2*Mu+6)+0.035*sn(Ms-3*Mu+33)-0.015*sn(Mj-Mu+20)}
+  return {lon,lat,r}}
+function pluto(d){
+  const S=50.03+0.033459652*d,P=238.95+0.003968789*d;
+  let lon=238.9508+0.00400703*d-19.799*sn(P)+19.848*cs(P)+0.897*sn(2*P)-4.956*cs(2*P)+0.610*sn(3*P)+1.211*cs(3*P)-0.341*sn(4*P)-0.190*cs(4*P)+0.128*sn(5*P)-0.034*cs(5*P)-0.038*sn(6*P)+0.031*cs(6*P)+0.020*sn(S-P)-0.010*cs(S-P);
+  const lat=-3.9082-5.453*sn(P)-14.975*cs(P)+3.527*sn(2*P)+1.673*cs(2*P)-1.051*sn(3*P)+0.328*cs(3*P)+0.179*sn(4*P)-0.292*cs(4*P)+0.019*sn(5*P)+0.100*cs(5*P)-0.031*sn(6*P)-0.026*cs(6*P)+0.011*cs(S-P);
+  const r=40.72+6.68*sn(P)+6.90*cs(P)-1.18*sn(2*P)-0.03*cs(2*P)+0.15*sn(3*P)-0.14*cs(3*P);
+  /*PREC*/
+  return {lon,lat,r}}
+function sunSchlyter(d){const w=282.9404+4.70935e-5*d,e=0.016709-1.151e-9*d,M=n360(356.0470+0.9856002585*d);
+  const E=kepler(M,e),xv=cs(E)-e,yv=Math.sqrt(1-e*e)*sn(E);return {lon:n360(Math.atan2(yv,xv)*D+w),r:Math.hypot(xv,yv)}}
+function geo(k,d){
+  const h=k==="pl"?pluto(d):helio(k,d),s=sunSchlyter(d);
+  const x=h.r*cs(h.lon)*cs(h.lat)+s.r*cs(s.lon),y=h.r*sn(h.lon)*cs(h.lat)+s.r*sn(s.lon),z=h.r*sn(h.lat);
+  return {lon:n360(Math.atan2(y,x)*D),lat:Math.atan2(z,Math.hypot(x,y))*D,dist:Math.hypot(x,y,z)}}
+/* положення всіх тіл на момент ms (UTC) */
+const KEYS=["su","mo","me","ve","ma","ju","sa","ur","ne","pl"];
+function lonAt(k,ms){
+  const y=new Date(ms).getUTCFullYear(),jd=jdOf(ms)+deltaT(y)/86400,T=(jd-2451545)/36525,d=jd-2451543.5,dp=nut(T).dpsi;
+  if(k==="su")return n360(sunLon(T)+dp);
+  if(k==="mo")return n360(moon(T).lon+dp);
+  if(k==="nn")return n360(125.0445479-1934.1362891*T+0.0020754*T*T);
+  return n360(geo(k,d).lon-0.0057+dp)} /* приблизна аберація */
+function positions(ms){
+  const o={};for(const k of KEYS){const l=lonAt(k,ms);
+    const l1=lonAt(k,ms-43200000),l2=lonAt(k,ms+43200000);let sp=((l2-l1+540)%360)-180; /* °/добу */
+    o[k]={lon:l,speed:sp,retro:k!=="su"&&k!=="mo"&&sp<0}}
+  o.nn={lon:lonAt("nn",ms)};return o}
+function moonLat(ms){const y=new Date(ms).getUTCFullYear(),jd=jdOf(ms)+deltaT(y)/86400;return moon((jd-2451545)/36525).lat}
+/* зоряний час і кути */
+function lst(ms,lonE){const jd=jdOf(ms),T=(jd-2451545)/36525;
+  return n360(280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T-T*T*T/38710000+lonE)}
+function angles(ms,lat,lonE){
+  const y=new Date(ms).getUTCFullYear(),T=(jdOf(ms)+deltaT(y)/86400-2451545)/36525,n=nut(T),eps=obl(T)+n.deps;
+  const ramc=n360(lst(ms,lonE)+n.dpsi*cs(eps));
+  const mc=n360(Math.atan2(sn(ramc),cs(ramc)*cs(eps))*D);
+  const asc=n360(Math.atan2(cs(ramc),-(sn(ramc)*cs(eps)+Math.tan(lat*R)*sn(eps)))*D);
+  return {ramc,mc,asc,eps}}
+function eclFromRA(ra,eps){return n360(Math.atan2(sn(ra),cs(ra)*cs(eps))*D)}
+function houses(ms,lat,lonE){
+  const a=angles(ms,lat,lonE),{ramc,eps}=a,c=new Array(12);
+  c[0]=a.asc;c[9]=a.mc;c[3]=n360(a.mc+180);c[6]=n360(a.asc+180);
+  let sys="Плацидус";
+  if(Math.abs(lat)<66){
+    const tp=Math.tan(lat*R);
+    const solve=(fn)=>{let lam=eclFromRA(fn(90),eps);
+      for(let i=0;i<30;i++){const dec=Math.asin(sn(eps)*sn(lam))*D;let x=-tp*Math.tan(dec*R);x=Math.max(-1,Math.min(1,x));
+        const sda=Math.acos(x)*D;const nl=eclFromRA(fn(sda),eps);if(Math.abs(((nl-lam+540)%360)-180)<1e-6){lam=nl;break}lam=nl}
+      return lam};
+    c[10]=solve(sda=>ramc+sda/3);c[11]=solve(sda=>ramc+2*sda/3);
+    c[1]=solve(sda=>ramc+180-2*(180-sda)/3);c[2]=solve(sda=>ramc+180-(180-sda)/3);
+  }else{ sys="Порфирій";
+    const q1=((a.mc-a.asc+360)%360); // від ASC до MC проти годинникової — використовуємо рівні частини квадрантів
+    const arcA=(c[3]-c[0]+360)%360, arcB=(c[9]-c[3]+360)%360; // ASC→IC, IC→DSC...
+    c[1]=n360(c[0]+arcA/3);c[2]=n360(c[0]+2*arcA/3);
+    const arcC=(c[0]-c[9]+360)%360;c[10]=n360(c[9]+arcC/3);c[11]=n360(c[9]+2*arcC/3)}
+  c[4]=n360(c[10]+180);c[5]=n360(c[11]+180);c[7]=n360(c[1]+180);c[8]=n360(c[2]+180);
+  return {cusps:c,asc:a.asc,mc:a.mc,sys}}
+function houseOf(lon,cusps){for(let i=0;i<12;i++){const a=cusps[i],b=cusps[(i+1)%12],w=(b-a+360)%360,x=(lon-a+360)%360;if(x<w)return i+1}return 1}
+/* фаза Місяця */
+function phase(ms){const e=n360(lonAt("mo",ms)-lonAt("su",ms));return {elong:e,age:e/360*29.530589,illum:(1-cs(e))/2}}
+/* точний момент елонгації target (0 новолуння, 180 повня) поблизу ms */
+function findElong(ms,target){let t=ms;for(let i=0;i<8;i++){const e=n360(lonAt("mo",t)-lonAt("su",t)-target);const de=e>180?e-360:e;t-=de/12.19*86400000;if(Math.abs(de)<1e-4)break}return t}
+/* локальний час → UTC з урахуванням історичних часових поясів (Intl) */
+function tzOffsetMin(ms,tz){try{const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const p={};for(const x of f.formatToParts(new Date(ms)))p[x.type]=x.value;
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second);return (asUTC-ms)/60000}catch(e){return null}}
+function localToUTC(y,mo,d,h,mi,tz,manualOff){
+  const guess=Date.UTC(y,mo-1,d,h,mi);
+  if(manualOff!=null&&manualOff!=="")return guess-manualOff*60000;
+  let off=tzOffsetMin(guess,tz);if(off==null)return guess;
+  let t=guess-off*60000;const off2=tzOffsetMin(t,tz);if(off2!=null&&off2!==off)t=guess-off2*60000;return t}
+return {n360,lonAt,positions,moonLat,angles,houses,houseOf,phase,findElong,tzOffsetMin,localToUTC,jdOf}
+})();
+if(typeof module!=="undefined")module.exports=AST;
+
+</script>
+<script>
+/* ===== Дані книги «Медична астрологія» (автор Богдан Венник) ===== */
+const ELEM={fire:{n:"Вогонь",i:"🔥",signs:"Овен, Лев, Стрілець",con:"Гаряча, суха, активна",weak:"Гіпертонія, запалення, «перегрів»",rec:"Достатня гідратація, плавання, охолодження",ayur:"Піта",tcm:"Вогонь"},
+ earth:{n:"Земля",i:"🌱",signs:"Телець, Діва, Козоріг",con:"Холодна, суха, стійка",weak:"Застій обміну, депресія, шкіра",rec:"Рух, спеції (імбир, куркума), масаж",ayur:"Капха",tcm:"Земля"},
+ air:{n:"Повітря",i:"💨",signs:"Близнюки, Терези, Водолій",con:"Тепла, рухлива",weak:"Нервова система, безсоння, варикоз",rec:"Медитація, «цифровий детокс», дихальні вправи",ayur:"Вата",tcm:"Метал"},
+ water:{n:"Вода",i:"🌊",signs:"Рак, Скорпіон, Риби",con:"Холодна, сприйнятлива",weak:"Набряки, психосоматика, залежності",rec:"Сольові ванни, чіткі межі, психотерапія",ayur:"Капха",tcm:"Вода"}};
+const QUAL={card:{n:"Кардинальний",ill:"Хвороба короткочасна, не перейде в хронічну",crit:[0,13,26],critT:"0°, 13°, 26°",critM:"Підвищена інтенсивність органів знаку. Особливо 0° — куспид нового циклу"},
+ fix:{n:"Фіксований",ill:"Хвороба затяжна, вперта, тяжко піддається лікуванню",crit:[8,9,21,22],critT:"8–9°, 21–22°",critM:"Точки застою та блокування. Хронічні захворювання набувають стійкого характеру"},
+ mut:{n:"Змінний",ill:"Хвороба нестійка, мінливий перебіг, часті рецидиви",crit:[4,17],critT:"4°, 17°",critM:"Зони нестабільності та рецидивів. Хвороба може мати циклічний характер"}};
+const SIGNS=[
+{n:"Овен",loc:"Овні",g:"♈",d:"21.03–20.04",el:"fire",q:"card",ruler:"Марс",rk:["ma"],
+ org:"Голова, мозок, обличчя, очі",tend:"Мігрень, синусити, очні хвороби",
+ ps:"«Я хочу рухатися, але мене зупиняють» — пригнічений гнів",psb:"Мігрень, гіпертонія, травми голови",
+ food:"Залізо, омега-3 для мозку; уникати надлишку гострих стимуляторів",
+ mo:["Голова, мозок, очі, зуби","Головні болі, підвищений АТ, безсоння через надактивність","Уникати стоматолога; масаж голови; більше пийте воду"],
+ surg:"Голова, обличчя, зуби, очі",q2:"Кістки, коліна, зуби, шкіра",mon:"бер.–кв."},
+{n:"Телець",loc:"Тельці",g:"♉",d:"21.04–20.05",el:"earth",q:"fix",ruler:"Венера",rk:["ve"],
+ org:"Шия, горло, щитоподібна залоза",tend:"Тонзиліт, вузли щитоподібної залози, охриплість",
+ ps:"«Я боюся втратити стабільність» — страх втрати",psb:"Захворювання щитоподібної залози, хронічний тонзиліт",
+ food:"Йод (морепродукти) для щитоподібної; мінімум цукру та борошна",
+ mo:["Горло, щитоподібна залоза, шийний відділ","Напруга в шиї, осиплість, тяга до солодкого","Теплі компреси на шию; йодовмісні продукти; масаж шийно-комірцевої зони"],
+ surg:"Горло, щитоподібна залоза, шийний відділ",q2:"Нервова система, судоми, варикоз, гомілки",mon:"кв.–тр."},
+{n:"Близнюки",loc:"Близнюках",g:"♊",d:"21.05–21.06",el:"air",q:"mut",ruler:"Меркурій",rk:["me"],
+ org:"Легені, плечі, руки, нервова система",tend:"Бронхіти, неврози, карпальний синдром",
+ ps:"«Я не можу зупинитися і подихати» — інформаційне перевантаження",psb:"Астма, бронхіти, безсоння, тремор рук",
+ food:"Магній, вітаміни групи В; обмежити кофеїн (перезбуджує нервову систему)",
+ mo:["Легені, бронхи, плечі, нервова система","Тривожність, поверхневе дихання, оніміння рук","Дихальні вправи; прогулянки; обмежити новини"],
+ surg:"Легені, плечі, руки, бронхи",q2:"Лімфатична система, імунітет, набряки, стопи",mon:"тр.–черв."},
+{n:"Рак",loc:"Раку",g:"♋",d:"22.06–22.07",el:"water",q:"card",ruler:"Місяць",rk:["mo"],
+ org:"Грудна клітка, шлунок, молочні залози",tend:"Гастрит, рефлюкс, психосоматика ШКТ",
+ ps:"«Мені доводиться захищати всіх самому» — потреба в захисті",psb:"Гастрит, виразкова хвороба, захворювання грудей",
+ food:"Ферментовані продукти, пробіотики; ромашковий чай при стресових гастритах",
+ mo:["Шлунок, молочні залози, підшлункова залоза","Підвищена кислотність або нудота, емоційне переїдання","Легке харчування; ромашковий чай; тепло на живіт"],
+ surg:"Шлунок, молочні залози, грудна клітка",q2:"Голова, мігрень, підвищений АТ, обличчя",mon:"черв.–лип."},
+{n:"Лев",loc:"Леві",g:"♌",d:"23.07–22.08",el:"fire",q:"fix",ruler:"Сонце",rk:["su"],
+ org:"Серце, хребет, аорта",tend:"Гіпертонія, аритмії, остеохондроз",
+ ps:"«Мене не бачать, мій внесок не цінують» — пригнічена потреба у визнанні",psb:"Серцево-судинні хвороби, аритмії, болі у верхній частині спини",
+ food:"Коензим Q10, калій (банани, авокадо), антиоксиданти для серця",
+ mo:["Серце, хребет, аорта","Підвищений пульс, болі у верхній частині спини, загострення аритмій","Контроль АТ; уникати кардіонавантажень; глід та пустирник"],
+ surg:"Серце, хребет, аорта",q2:"Щитоподібна залоза, горло, шийний відділ хребта",mon:"лип.–серп."},
+{n:"Діва",loc:"Діві",g:"♍",d:"23.08–22.09",el:"earth",q:"mut",ruler:"Меркурій",rk:["me"],
+ org:"Кишківник, підшлункова залоза",tend:"СПК, дисбіоз, харчова непереносимість",
+ ps:"«Я недостатньо хороший» — перфекціонізм і хронічна тривога",psb:"СПК, харчова непереносимість, іпохондрія",
+ food:"Пробіотики, ферментовані продукти, клітковина; харчовий щоденник",
+ mo:["Кишківник, підшлункова залоза, селезінка","Здуття, порушення стільця, тривожність, СПК","Легка їжа; фенхель та кмин; пробіотики"],
+ surg:"Кишківник, підшлункова залоза",q2:"Легені, бронхи, нервова система, плечі та руки",mon:"серп.–вер."},
+{n:"Терези",loc:"Терезах",g:"♎",d:"23.09–22.10",el:"air",q:"card",ruler:"Венера",rk:["ve"],
+ org:"Нирки, попереково-крижовий відділ, шкіра",tend:"Пієлонефрит, люмбаго, екзема",
+ ps:"«Я даю більше, ніж отримую, але не можу зупинитися»",psb:"Ниркова патологія, поперековий відділ, шкірні алергії",
+ food:"Журавлина, петрушка, кавун для нирок; кислотно-лужний баланс",
+ mo:["Нирки, попереково-крижовий відділ, шкіра","Болі в попереку, зміни діурезу, шкірні алергії","Журавлинний морс; тепло на поперек; достатній питний режим"],
+ surg:"Нирки, поперек",q2:"Шлунок, молочні залози, порушення травлення",mon:"вер.–жовт."},
+{n:"Скорпіон",loc:"Скорпіоні",g:"♏",d:"23.10–21.11",el:"water",q:"fix",ruler:"Плутон, Марс",rk:["pl","ma"],
+ org:"Репродуктивна система, органи виділення",tend:"Запальні захворювання тазу, цистит, геморой, гормональні порушення",
+ ps:"«Якщо я відкриюся — мене знищать» — страх уразливості",psb:"Репродуктивна система, гормональні порушення",
+ food:"Буряк, часник, хлорофіл для детоксикації; уникати крайнощів у харчуванні",
+ mo:["Репродуктивна система, сечовий міхур, пряма кишка","Загострення циститів, гормональні коливання, інтенсивні емоції","Уникати переохолодження; петрушка; ведення щоденника"],
+ surg:"Репродуктивні органи, пряма кишка",q2:"Серцево-судинна система, хребет, верхня частина спини",mon:"жовт.–лист."},
+{n:"Стрілець",loc:"Стрільці",g:"♐",d:"22.11–21.12",el:"fire",q:"mut",ruler:"Юпітер",rk:["ju"],
+ org:"Стегна, кульшовий суглоб, печінка",tend:"Ішіас, гепатит, жовчнокам'яна хвороба",
+ ps:"«Мене тримають у клітці» — обмеження свободи",psb:"Ішіас, хвороби печінки та жовчного міхура",
+ food:"Розторопша, артишок, куркума для печінки; обмежити алкоголь",
+ mo:["Печінка, жовчний міхур, стегна, сідничний нерв","Болі у стегнах, ішіас, загострення жовчнокам'яної хвороби","Розтяжка стегон; розторопша; уникати алкоголю"],
+ surg:"Стегна, кульшовий суглоб, печінка",q2:"Кишківник, підшлункова залоза, дисбіоз",mon:"лист.–груд."},
+{n:"Козоріг",loc:"Козорозі",g:"♑",d:"22.12–19.01",el:"earth",q:"card",ruler:"Сатурн",rk:["sa"],
+ org:"Кістки, коліна, зуби, шкіра",tend:"Артроз, остеопороз, карієс, псоріаз",
+ ps:"«Я мушу все контролювати, не можу дозволити слабкість»",psb:"Артроз колін, проблеми із зубами, хронічна депресія",
+ food:"Кісткові бульйони, кунжут, вітамін D для кісток; достатнє зволоження",
+ mo:["Кістки, коліна, зуби, нігті","Болі в колінах, артрозний дискомфорт, меланхолія","Теплі ванни для суглобів; кальцій + D; уникати стоматолога"],
+ surg:"Коліна, кістки, зуби",q2:"Нирки, поперековий відділ, шкіра, алергії",mon:"груд.–січ."},
+{n:"Водолій",loc:"Водолії",g:"♒",d:"20.01–18.02",el:"air",q:"fix",ruler:"Уран",rk:["ur","sa"],
+ org:"Нервова система, гомілки, вени",tend:"Тривожні розлади, судоми, варикоз",
+ ps:"«Емоції — це слабкість» — відчуженість від тіла",psb:"Судоми, спазми, варикоз, нервові зриви",
+ food:"Магній, вітамін С, флавоноїди; уникати надлишку стимуляторів",
+ mo:["Нервова система, гомілки, вени","Судоми гомілок, набряки щиколоток, нервова збудливість","Контрастний душ; магній; підйоми на носки"],
+ surg:"Гомілки, вени",q2:"Репродуктивна система, органи виділення, гормони",mon:"січ.–лют."},
+{n:"Риби",loc:"Рибах",g:"♓",d:"19.02–20.03",el:"water",q:"mut",ruler:"Нептун",rk:["ne","ju"],
+ org:"Стопи, лімфатична система, імунітет",tend:"Набряки, алергії, залежності, синдром хронічної втоми",
+ ps:"«Чужий біль — мій біль, не вмію відмовляти»",psb:"Набряки, лімфатичні розлади, залежності",
+ food:"Цинк, селен, морепродукти; обмежити сіль (схильні до набряків)",
+ mo:["Лімфатична система, стопи, імунітет","Набряки стоп, імунні розлади, порушення сну","Сольові ванни для ніг; лімфодренаж; медитація"],
+ surg:"Ступні, лімфатична система",q2:"Печінка, жовчний міхур, стегна, ішіас",mon:"лют.–бер."}];
+const AXES=[[0,6,"Голова ↔ Нирки / попереково-крижовий відділ","Хронічні головні болі + ниркова патологія"],
+ [1,7,"Горло / щитоподібна ↔ Репродуктивна система","Гормональний дисбаланс на обох полюсах"],
+ [2,8,"Легені / нервова система ↔ Печінка / стегна","Хронічні бронхіти + гепатоз"],
+ [3,9,"Шлунок / груди ↔ Кістки / коліна","Гастрит + артроз (психосоматичне поєднання)"],
+ [4,10,"Серце / хребет ↔ Нервова система / гомілки","Серцево-судинні хвороби + неврози, варикоз"],
+ [5,11,"Кишківник ↔ Лімфа / імунітет","Дисбіоз + аутоімунні розлади"]];
+const PL={
+ su:{n:"Сонце",g:"☉",gen:"Сонця",org:"Серце, хребет, очі, аорта, вітальність",weak:"Серцево-судинні хвороби, гіпертонія, зниження імунітету",strong:"Сильний імунітет, швидке відновлення",psy:"Воля, самовираження, творчість",
+  food:"Цитрусові, мед, оливкова олія, горіхи",micro:"Вітамін D, коензим Q10, шафран, ромашка",herbs:"Звіробій, ромашка, календула, шафран, женьшень",hdir:"Серце, імунітет, антидепресивна дія, загальний тонус",day:"Неділя",hday:"Неділя; знак Лева або Овна",whb:"Звіробій, ромашка, шафран — підтримка серця та настрою",
+  dom:[4],exa:0},
+ mo:{n:"Місяць",g:"☽",gen:"Місяця",org:"Шлунок, молочні залози, рідини тіла, емоції",weak:"Гастрит, набряки, порушення ПМС, безсоння",strong:"Інтуїція щодо потреб тіла",psy:"Емоції, інтуїція, відчуття безпеки; страх, тривога, несвідоме",psyD:"Пригнічений страх → гастрит, СПК, порушення ПМС",
+  food:"Молочні продукти, капуста, гарбуз, огірки",micro:"Кальцій, магній, ромашковий чай",herbs:"Меліса, валеріана, алое вера, огірок, ірландський мох",hdir:"Шлунок, слизові, психоемоційний стан, баланс рідин",day:"Понеділок",hday:"Понеділок; зростаючий Місяць",whb:"Меліса, валеріана, алое — підтримка шлунку та сну",
+  dom:[3],exa:1},
+ me:{n:"Меркурій",g:"☿",gen:"Меркурія",org:"Нервова система, легені, обмін речовин",weak:"Неврози, бронхіти, цукровий діабет, дислексія",strong:"Гнучкість мислення, адаптивність",psy:"Інтелект, комунікація, адаптація",
+  food:"Волоські горіхи, насіння, злаки",micro:"Омега-3, вітаміни групи В, холін",herbs:"Лаванда, материнка, чебрець, фенхель, гінкго білоба",hdir:"Нервова система, легені, обмін речовин, пам'ять",day:"Середа",hday:"Середа; знак Близнюків або Діви",whb:"Лаванда, гінкго — підтримка нервів та пам'яті",
+  dom:[2,5],exa:5},
+ ve:{n:"Венера",g:"♀",gen:"Венери",org:"Нирки, шкіра, яєчники, репродукція, паращитоподібні залози",weak:"Нирковий камінь, акне, алергії, безпліддя, гормональний дисбаланс",strong:"Гормональний баланс, краса",psy:"Гармонія, краса, відносини",
+  food:"Журавлина, яблука, груші, троянда",micro:"Вітамін Е, цинк, м'ята для нирок",herbs:"Троянда, брусниця, журавлина, м'ята перцева, любисток",hdir:"Нирки, репродуктивна система, шкіра, гормони",day:"П'ятниця",hday:"П'ятниця; знак Тельця або Терезів",whb:"Журавлина, брусниця — підтримка нирок і гормонів",
+  dom:[1,6],exa:11},
+ ma:{n:"Марс",g:"♂",gen:"Марса",org:"М'язи, кров, наднирники, статеві органи, запалення",weak:"Хронічні запалення, анемія, аутоімунні стани",strong:"Фізична витривалість, швидке загоєння",psy:"Дія, ініціатива; гнів, агресія, фрустрація",psyD:"Заблокований гнів → аутоімунні стани, хронічне запалення",
+  food:"Часник, цибуля, гречка, гранат, яловича печінка",micro:"Залізо, цинк, куркума",herbs:"Часник, гострий перець, кропива, імбир, хрін",hdir:"Кровообіг, імунітет, запалення, залізо",day:"Вівторок",hday:"Вівторок; знак Овна або Скорпіона",whb:"Кропива, часник, гречка (залізо) — підтримка крові та енергії",
+  dom:[0,7],exa:9},
+ ju:{n:"Юпітер",g:"♃",gen:"Юпітера",org:"Печінка, жовч, метаболізм жирів, стегнова кістка",weak:"Ожиріння, гепатит, подагра, ішіас",strong:"Оптимізм, потужне відновлення",psy:"Оптимізм, зростання, надлишок",
+  food:"Оливки, інжир, куркума, розторопша",micro:"Силімарин, артишок, жовчогінні трави",herbs:"Розторопша, артишок, куркума, кульбаба, шавлія",hdir:"Печінка, жовч, метаболізм, детоксикація",day:"Четвер",hday:"Четвер; знак Стрільця або Риб",whb:"Розторопша, куркума, артишок — підтримка печінки",
+  cyc:"Цикл 12 років (1 рік у знаку). Розширює та посилює функцію органів знаку, може давати надлишок. Юпітер у Стрільці → надлишок їжі/алкоголю → печінкові хвороби.",
+  dom:[8,11],exa:3},
+ sa:{n:"Сатурн",g:"♄",gen:"Сатурна",org:"Кістки, суглоби, зуби, шкіра, сполучна тканина",weak:"Артрит, артроз, остеопороз, депресія, шкірні хвороби",strong:"Дисципліна, довголіття",psy:"Відповідальність, обмеження, час; страх, пригнічення",psyD:"Хронічний стрес → депресія, артрит, шкірні хвороби",
+  food:"Темна зелень, кунжут, кісткові бульйони",micro:"Кальцій, вітамін D, К2, колаген",herbs:"Хвощ польовий, кінський каштан, окопник, чорниця, береза, ялівець",hdir:"Кістки, суглоби, вени, сполучна тканина, нирки",day:"Субота",hday:"Субота; знак Козорога або Водолія",whb:"Хвощ польовий, окопник, кістковий бульйон — підтримка кісток",
+  cyc:"Цикл 29,5 року (2,5 року в знаку). «Пресує» і звужує функції органів знаку. Сатурн у Тельці (2000–03) → масове загострення хвороб щитоподібної залози.",
+  extra:"«Суддя тіла»: за Джудіт Хілл, Сатурн — планета, з якої починається нездоров'я. Його природа стискаюча, обструктивна, уповільнювальна. Особливе значення має «повернення Сатурна» (28–30 та 56–58 рр.) — «іспит тіла».",
+  dom:[9,10],exa:6},
+ ur:{n:"Уран",g:"♅",gen:"Урана",org:"Нервова система, електрохімія тіла",weak:"Нервові зриви, спазми, раптові хвороби",strong:"Швидка адаптація до змін",psy:"Революція, несподіванки, свобода",
+  herbs:"Валеріана, лаванда",hdir:"Нервова система",dom:[10]},
+ ne:{n:"Нептун",g:"♆",gen:"Нептуна",org:"Імунітет, лімфатична система, гіпофіз, психосоматика",weak:"Хронічна втома, алергії, фіброміалгія, залежності",strong:"Духовна чутливість",psy:"Духовність, ілюзія, жертовність, розчинення меж",psyD:"Нестача меж → хронічна втома, фіброміалгія, залежності",
+  herbs:"Ехінацея, астрагал, пасифлора, кава-кава, водяна лілія",hdir:"Імунітет, лімфа, нервовий баланс, хронічна втома",hday:"П'ятниця або понеділок; спадаючий Місяць",dom:[11]},
+ pl:{n:"Плутон",g:"♇",gen:"Плутона",org:"Глибинні клітинні процеси, ДНК, репродуктивна система",weak:"Тяжкі системні хвороби, онкологія, аутоімунні хвороби",strong:"Здатність до глибокої регенерації",psy:"Трансформація, влада, контроль; страх трансформації",psyD:"Глибока травма → тяжкі аутоімунні та системні хвороби",
+  herbs:"Чорний кмин, чага, омела біла — лише під наглядом фахівця!",hdir:"Глибинна детоксикація, імунна трансформація, адаптогени",hday:"Тільки під керівництвом фахівця",dom:[7]}};
+const PORD=["su","mo","me","ve","ma","ju","sa","ur","ne","pl"];
+const HOUSES={1:["Конституція","Загальне здоров'я, тип тіла, природна витривалість. Куспид 1-го будинку (Асцендент) — найважливіша точка для оцінки загальної конституції."],
+ 6:["Будинок хвороби","Поточний стан здоров'я, праця, режим. Планети тут — схильності до конкретних хвороб."],
+ 8:["Трансформація / кризи","Серйозні хвороби, операції, довголіття."],
+ 12:["Приховане / психосоматика","Хронічні, «незрозумілі» хвороби; госпіталізація; психосоматичні розлади."]};
+const HOUSE_NAMES=["Особистість, тіло","Ресурси","Спілкування","Дім, коріння","Творчість, діти","Здоров'я, режим","Партнерство","Кризи, трансформація","Світогляд, подорожі","Покликання","Друзі, задуми","Приховане"];
+const ASPECTS=[{n:"Кон'юнкція",g:"☌",a:0,orb:8,hard:true,ch:"Злиття — посилення (добре або погано залежно від планет)",med:"Сильна — зцілювальна; Марс + Сатурн — хронічне запалення з блокуванням"},
+ {n:"Секстиль",g:"✶",a:60,orb:4,ch:"Можливість, м'яка підтримка",med:"Потенційний ресурс, що потребує активації"},
+ {n:"Квадратура",g:"□",a:90,orb:6,hard:true,ch:"Конфлікт, тертя, взаємне блокування. Активні планети збуджують, холодні — пригнічують",med:"Органи «заважають» одне одному; загострення при напружених транзитах. Місяць □ Марс — хронічний гастрит із підвищеною кислотністю"},
+ {n:"Тригон",g:"△",a:120,orb:6,ch:"Гармонія, легкий потік",med:"Природний захист і ресурс. Рідко пов'язаний із патологією"},
+ {n:"Опозиція",g:"☍",a:180,orb:8,hard:true,ch:"Полярна напруга, потреба балансу",med:"Дисбаланс між протилежними органами; часто уражені обидва полюси. Сонце ☍ Сатурн — серцево-судинні хвороби з остеопорозом"}];
+const ASP_MINOR={n:"Напівквадрат / полуторний квадрат",a:"45° / 135°",ch:"Мінорний динамічний аспект",med:"Менш помітний, але хронічно дратівливий; фонова схильність"};
+/* «Формули хвороб» (Розділи 5, 13) */
+const FORMULAS=[
+ {id:"cardio",n:"Серцево-судинна система",f:"Сонце □/☍ Сатурн або Уран; знак Лева навантажений; транзитний Сатурн □ натальне Сонце"},
+ {id:"gi",n:"ШКТ / гастрит",f:"Місяць □ Марс (гіперацидний) або □ Сатурн (атрофічний); 6-й будинок активований; Меркурій уражений"},
+ {id:"kid",n:"Нирки",f:"Місяць під аспектом ретроградного Юпітера (управителя 6-го будинку); 6-й будинок уражений; 7-й будинок зайнятий Меркурієм (управителем 12-го)"},
+ {id:"oda",n:"Опорно-руховий апарат",f:"Сатурн □ Марс (запальний артрит); знак Козорога навантажений; транзитний Сатурн через натальний Марс"},
+ {id:"psy",n:"Психосоматика / депресія",f:"Місяць □ Нептун або □ Плутон; Нептун у 6-му/12-му будинку; Сатурн □ Місяць"},
+ {id:"resp",n:"Дихальна система",f:"Близнюки або Діва навантажені; Меркурій у вигнанні; транзитний Сатурн у знаку Близнюків"},
+ {id:"rep",n:"Репродуктивна система",f:"Скорпіон навантажений; Венера або Марс уражені; транзитний Плутон через натальну Венеру"}];
+const SINYTSA=["Визначення зони тіла: який знак управляє ураженим органом?","Аналіз управителя знаку: чи планета-управитель сильна (у власному знаку) чи слабка (у вигнанні, падінні)?","Аналіз 6-го, 8-го та 12-го будинків: «сканування» будинків хвороби для виявлення першопричини","Пошук напружених аспектів: квадратури (90°) та опозиції (180°) — де вузлові точки напруги?","Повторення теми тричі: надійна формула підтверджується щонайменше в трьох різних шарах карти одночасно"];
+const SINYTSA5=["Ураження знаку-управителя органу — знак, що управляє органом-мішенню, ослаблений несприятливими планетами або аспектами","Ураження планети-управителя — планета у вигнанні, падінні або під квадратурою/опозицією несприятливих планет","Активація 6-го, 8-го або 12-го будинків — хоча б один «будинок хвороби» активований через планету або аспект","Підтвердження через транзит або прогресію — статична схильність активована конкретним транзитом: це «дата» реалізації","Повторення теми тричі — формула підтверджується щонайменше в трьох різних елементах карти одночасно"];
+const CRIT_DAYS=[["День 1","Початок хвороби","Фіксується «карта хвороби»"],["День 4","Перша квадратура","Перша криза — стабілізація або загострення"],["День 7","Опозиція","Другий ключовий поворот"],["День 14","Повернення до кон'юнкції","Третій критичний момент — найважливіший"],["День 20–21","Спадаюча квадратура","Четверта контрольна точка"]];
+const SATURN=[["7–8 рр.","Перша квадратура","Перший «іспит» тіла, хвороби дитинства",7,8],["14–15 рр.","Опозиція","Підлітковий гормональний криз",14,15],["21–22 рр.","Друга квадратура","Перші прояви стресових хвороб",21,22],["28–30 рр.","Перше ПОВЕРНЕННЯ САТУРНА","Найважливіший рубіж — діагностика хронічних схильностей",28,30],["42–44 рр.","Нова опозиція","Криза середнього віку; серцево-судинні хвороби, метаболічний синдром",42,44],["56–58 рр.","Друге ПОВЕРНЕННЯ САТУРНА","Другий великий підсумок; кістково-суглобові, серцево-судинні хвороби",56,58]];
+const AGES=[[0,7,"Перший цикл Місяця","Формування тіла та базового імунітету. Дитина «хворіє» від емоційного неблагополуччя в сім'ї","Уважне ставлення до знаку Місяця дитини — ці органи найчутливіші до стресів"],
+ [7,14,"Перша квадратура Сатурна (7–8 рр.)","Перший «іспит» здоров'я — виявляються перші хронічні захворювання сатурнової зони","Планове обстеження у 7–8 рр.; увага до органів знаку Сатурна"],
+ [14,21,"Опозиція Сатурна (14–15 рр.)","Гормональна революція. Психоемоційна нестабільність прямо впливає на тіло","Підтримка, а не тиск; увага до психосоматики підліткових захворювань"],
+ [21,28,"Підготовка до повернення Сатурна","Закладаються патерни хронічних захворювань. Перші прояви стресових хвороб","Первинна профілактика; формування здорових звичок"],
+ [28,31,"ПЕРШЕ ПОВЕРНЕННЯ САТУРНА","Найважливіший медичний рубіж. Перша серйозна діагностика хронічних схильностей","Повне комплексне обстеження; перегляд способу життя"],
+ [31,42,"Між поверненнями Сатурна","Реалізація патернів, закладених у 20-ті роки","Регулярна профілактика відповідно до критичних точок року"],
+ [42,45,"Опозиція Урану + квадратура Нептуна","«Криза середнього віку»: перші серйозні діагнози, необхідність трансформації","Онкологічний скринінг; кардіологічне обстеження; психологічна підтримка"],
+ [45,49,"Перед Хіроновим поверненням","Перехідний період середнього віку","Щорічні обстеження; робота зі стресом"],
+ [49,52,"Хіронове повернення","Час або глибокого зцілення, або загострення старих травм","Психотерапія; робота з темою «незагоєних ран»"],
+ [52,56,"Перед другим поверненням Сатурна","Накопичення підсумків","Підготовка до другого повернення Сатурна"],
+ [56,59,"ДРУГЕ ПОВЕРНЕННЯ САТУРНА","Другий великий підсумок: хронічні хвороби або трансформуються, або загострюються","Щорічні комплексні обстеження; гормональний профіль; кардіологія"],
+ [59,84,"Третій цикл Сатурна","«Мудрість тіла» — час глибокого балансу при правильному підході","М'яка активність; когнітивна підтримка; соціальна активність; вітамін D"],
+ [84,130,"Повернення Урану","Надзвичайно рідкісний рубіж — повна астрологічна «зрілість»","Медична підтримка при збереженні автономії"]];
+const ZONES=[["«Передсонячний дефіцит»","За 30 днів до дня народження","Виснаження, зниження імунітету, загострення хронічних хвороб","Відпочинок, мінімум навантажень, профілактичний огляд","Сонце завершує річний цикл, організм — як акумулятор перед підзаряджанням. Резерви на мінімумі: хронічна втома, зниження імунітету, загострення шкірних захворювань та алергій."],
+ ["«Постсонячна нестабільність»","Перші 14 днів після дня народження","Адаптація до нового циклу, підвищений травматизм","Помірний темп, безпека, м'який старт нового","«Перезапуск» нового циклу не завжди проходить плавно: парадоксальна втома після свята, підвищений травматизм, загострення алергій та порушення сну."],
+ ["«Сонячна опозиція»","Через 6 місяців після дня народження","Загострення накопичених дисбалансів; активація полярного знаку","Детоксикація, лімфодренаж, імунна підтримка","Організм у точці максимального розтягування між початком і серединою циклу. Накопичені дисбаланси «виходять назовні», активується полярний знак і його органи."]];
+const POINTS=[["День народження","0° — Сонячне повернення","Максимальний потенціал + вразливість через завершення попереднього циклу","Загальний аналіз крові та сечі; АТ; огляд лікаря; обстеження органів знаку народження (за 2 тижні до дня народження)"],
+ ["Перша квадратура","90° — через 3 місяці","Перший «іспит»: перевірка нових оздоровчих програм, перше загострення","Контрольний аналіз крові; обстеження органів активованого знаку"],
+ ["Сонячна опозиція","180° — через 6 місяців","Пік дисбалансу; накопичені відхилення «виходять назовні»","Повна біохімія; гормональний профіль; обстеження органів полярного знаку; детоксикація"],
+ ["Друга квадратура","270° — через 9 місяців","НАЙВАЖЧА точка: мінімум резервів, максимум накопиченої втоми","Розгорнутий аналіз; обстеження органів другої квадратури; імунологія; психологічна консультація"]];
+const Q2SIGNS=["Найбільш виражене загострення хронічних захворювань порівняно з першою квадратурою","Глибока системна втома — фізична, психологічна та емоційна одночасно","Загострення аутоімунних захворювань та алергічних реакцій","Порушення сну у вигляді раннього пробудження","Підвищений ризик респіраторних інфекцій через зниження імунітету"];
+const QUARTERS=[["Квартал 1 (від дня народження до +3 міс.)","Старт та адаптація","Обережний початок нових програм; базовий медогляд"],["Квартал 2 (від +3 до +6 міс.)","Розвиток та накопичення","Найактивніша фаза; максимум тренувань і лікування"],["Квартал 3 (від +6 до +9 міс.)","Очищення та переосмислення","Детоксикація; зменшення навантажень; переоцінка підходів"],["Квартал 4 (від +9 міс. до наступного дня народження)","Завершення та відновлення","Максимальний відпочинок; підготовка до нового циклу"]];
+const SURG_RULES=["Не оперувати на повний місяць — максимальна циркуляція рідин, ризик кровотечі","Місяць не повинен перебувати в знаку, що управляє оперованим органом","Місяць не повинен утворювати жорстких аспектів із Марсом або Сатурном","Уникати Місяця без курсу (VOC) — непередбачувані результати","Найкращий час — спадаючий Місяць, особливо 3-я чверть (21–28 дні)","Не плануйте операції під час затемнень (сонячного або місячного)"];
+const PHASES=[{n:"Новолуння",i:"🌑",days:"1–3",rec:"Відпочинок, детокс, медитація, планування нового",av:"Надмірних навантажень; радикальних процедур"},
+ {n:"Зростаючий Місяць",i:"🌒",days:"4–13",rec:"Прийом вітамінів, нарощування активності, лікувальні трави",av:"—"},
+ {n:"Повний місяць",i:"🌕",days:"14–15",rec:"Заземлення, обмежити сіль та алкоголь",av:"Планових операцій; інвазивних процедур"},
+ {n:"Спадаючий Місяць",i:"🌘",days:"16–28",rec:"Детоксикація, очисні процедури, видалення зубів, лімфодренаж",av:"Початку нових курсів лікування"}];
+const STRONG_MOON=["Місяць проходить через ваш Сонячний знак — підвищена емоційна чутливість, можливе загострення «сонячних» органів","Місяць проходить через ваш Асцендент — загальне зниження тонусу, підвищена вразливість","Місяць проходить через знак напруженої натальної планети — тимчасова активізація відповідного патерну хвороби","Місяць утворює опозицію (180°) до вашого натального Місяця — один із найінтенсивніших місячних транзитів"];
+const TRANSITS=[["Сатурн через Асцендент або його управителя","1–2 роки","Зниження імунітету, загострення хронічного, втома, ризик переломів"],["Уран через 6-й будинок","7 років","Раптові хвороби, нервові зриви, несподівані операції"],["Нептун через 6-й або 12-й будинок","14 років","«Незрозумілі» хвороби: хронічна втома, алергії, психосоматика, залежності"],["Плутон через 1-й, 6-й або 8-й будинок","20 років","Глибока трансформація: або радикальне одужання, або серйозна хвороба"],["Марс через натальний Сатурн або 6-й будинок","2 тижні","Короткочасне, але гостре загострення хронічного; травматизм"]];
+const ECLIPSE=[["Сонячне затемнення","Потужний каталізатор нових початків. Посилена версія новолуння","Раптовий початок нового захворювання або несподіване одужання"],["Місячне затемнення","Каталізатор завершень та вивільнення. Посилена версія повного місяця","Загострення хронічних захворювань — сигнал змінити патерн поведінки"]];
+const MERC_RX={av:["Починати новий курс лікування або нові препарати","Планових хірургічних операцій","Підписання медичних документів без перевірки","Важливих діагностичних процедур (можуть потребувати повторення)"],ok:["Повторна перевірка вже встановлених діагнозів","Отримання другої думки лікаря","Аналіз та осмислення накопиченої медичної інформації","Повернення до перевірених методів лікування"]};
+const MARS_RX=["Різке зниження фізичної витривалості та м'язової сили","Загострення хронічних запальних процесів (організм «повертається» до старих патернів)","Підвищена схильність до спортивних травм через переоцінку сил","Загострення аутоімунних захворювань та порушень секреції шлунку","Зниження лібідо та загальної життєвої активності"];
+const SEASONS=[{n:"Весна",i:"🌿",m:"Березень–Травень",s:"Овен, Телець, Близнюки",ill:"Алергії, авітаміноз, загострення щитоподібної залози, неврози",rec:"Детоксикація (кульбаба, береза, розторопша); свіжа зелень; поступова активізація; увага алергікам"},
+ {n:"Літо",i:"☀️",m:"Червень–Серпень",s:"Рак, Лев, Діва",ill:"Серцево-судинне навантаження, харчові отруєння, зневоднення, сонячний удар",rec:"Достатній питний режим (2–2,5 л/добу); уникати спеки з 11:00 до 16:00; пробіотики; захист шкіри"},
+ {n:"Осінь",i:"🍂",m:"Вересень–Листопад",s:"Терези, Скорпіон, Стрілець",ill:"Ниркові та гормональні захворювання, ГРВІ, сезонна депресія",rec:"Імунна підтримка (D3, цинк, ехінацея); захист нирок від переохолодження; вакцинація від грипу"},
+ {n:"Зима",i:"❄️",m:"Грудень–Лютий",s:"Козоріг, Водолій, Риби",ill:"Захворювання кісток та нервів, серцево-судинні катастрофи, авітаміноз D",rec:"Вітамін D (обов'язково!); тепло суглобів; помірна активність у приміщенні; лімфодренаж у лютому"}];
+const WEEK=[["Неділя","su","Серце, хребет, очі","Звіробій, ромашка, календула","Сонячне проміння, вправи для хребта, творчість"],["Понеділок","mo","Шлунок, лімфа, груди","Меліса, валеріана, м'ята","Легке харчування, медитація, відпочинок"],["Вівторок","ma","М'язи, кров, запалення","Часник, імбир, кропива","Фізичні тренування, активний спорт"],["Середа","me","Легені, нерви, обмін","Лаванда, чебрець, фенхель, гінкго","Дихальні вправи, навчання, спілкування"],["Четвер","ju","Печінка, жовчний міхур, метаболізм","Розторопша, куркума, артишок","Детоксикація, помірна активність"],["П'ятниця","ve","Нирки, репродукція, шкіра","Троянда, журавлина, м'ята, любисток","Догляд за тілом, водні процедури, краса"],["Субота","sa","Кістки, суглоби, зуби","Хвощ, береза, окопник, ялівець","Структурований відпочинок, вправи для суглобів"]];
+const ORGCLOCK=[[3,"Легень","Легені, дихання, шкіра; розподіл Ці по тілу","Напади астми, кашель, пробудження з задишкою, туга, депресія","Дихальні вправи, теплий імбирний чай, тепло на грудях","Найглибша фаза сну; відновлення тіла","Будь-яка активність; куріння","♊ / ☿"],
+ [5,"Товстого кишківника","Виведення, очищення, шкіра","Ранкові болі в животі, СПК, коліт, закрепи або діарея; шкірні загострення","Стакан теплої води, масаж живота за годинниковою стрілкою","Прокидатися; стакан теплої води; легка руханка","Важкий сніданок одразу; холодні напої","♍ / ☿"],
+ [7,"Шлунку","Прийом їжі, травлення, апетит","Ранкова нудота, загострення гастриту, виразки; головний біль від голоду","Теплий сніданок обов'язково; імбир; уникати холодного","Повноцінний теплий сніданок — найважливіший прийом їжі","Пропускати сніданок; поспішна їжа","♋ / ☽"],
+ [9,"Селезінки / підшлункової","Трансформація їжі в енергію, м'язовий тонус, кров","Важкість після їжі, коливання цукру в крові, набряки, слабкість м'язів","Перерва між їжею ≥ 3 год; кориця, мінімум солодкого","Найкращий час для розумової праці та навчання","Солодкі перекуси; надмірна кава","♍ / ☿"],
+ [11,"Серця","Серце, кровообіг, свідомість, радість","Серцебиття, аритмії, підвищення АТ в обід, тривожність","Відпочинок 15 хв після 13:00; пустирник, глід, спокій","Активна робота; легкий обід о 13:00","Переїдання; стрес під час їжі","♌ / ☉"],
+ [13,"Тонкого кишківника","Засвоєння поживних речовин, сортування «чистого і каламутного»","Післяобідні болі в животі, порушення всмоктування, СПК","Відпочинок після обіду; тепло на живіт","Відпочинок 15–20 хв; неспішна діяльність","Важкі навантаження одразу після обіду","♌ / ☉"],
+ [15,"Сечового міхура","Сечовиділення, виведення токсинів; страх","Денна втома, цистит, болі в попереку та потилиці","Достатнє пиття води; розтяжка попереку; журавлина","Фізичні тренування — оптимальний час; прогулянки","Зневоднення; затримка сечовипускання","♒ / ♄"],
+ [17,"Нирок","Кістки, мозок, репродукція; «первинна Цзін»","Вечірні болі в попереку, шум у вухах, коливання АТ, простатит, страх","Тепло на поперек; волоські горіхи; уникати холоду","Легка вечеря (краще до 18:00); відновлювальні практики","Важка жирна їжа; переохолодження нирок","♑ / ♄"],
+ [19,"Перикарда","«Захисник серця», гормони, емоційна близькість","Вечірня тривога, серцебиття, гормональні коливання, судинні спазми","Валеріана, меліса; зменшити екранний час","Спілкування, творчість, легка прогулянка","Емоційні конфлікти; інтенсивні тренування","♒ / ♆"],
+ [21,"Трьох обігрівачів","Лімфатична й ендокринна системи, терморегуляція","Безсоння при засинанні, нічна пітливість, щитоподібна залоза","Ванна для ніг 40 °C, ромашка, без гаджетів після 21:00","Підготовка до сну: ванна для ніг, медитація, читання","Гаджети, кава, стресові новини","♊ / ♆"],
+ [23,"Жовчного міхура","Детоксикація, жовч, здатність приймати рішення","Пробудження близько опівночі, болі в правому боці, гіркота, мігрень","Вечеря до 19:00; мінімум жирного; розторопша","ГЛИБОКИЙ СОН — детоксикація жовчного міхура","Не спати після опівночі!","♐ / ♃"],
+ [1,"Печінки","Зберігання крові, детоксикація, рух Ці; гнів","Пробудження о 1–3 ночі, кошмари, судоми ніг, загострення гепатиту","Лягати до 23:00! Розторопша, куркума; робота з гнівом","ГЛИБОКИЙ СОН — детоксикація печінки","Алкоголь та жирна їжа ввечері; пізній відбій","♐ / ♃"]];
+const INTEG=[["Традиційна китайська медицина (ТКМ)","П'ять елементів корелюють зі стихіями астрології: Вогонь → вогняні знаки; Вода → водяні; Дерево → Юпітер","Поєднання натальної карти з діагностикою дун-шу дає детальну картину індивідуальної конституції"],
+ ["Гомеопатія","Конституційні типи: Арсенікум ~ Сатурн-тип; Кальціум ~ Телець-Козоріг; Сульфур ~ Лев-Овен","Астрологічна конституція допомагає уточнити гомеопатичний конституційний тип"],
+ ["Аюрведа","Доші: Вата = повітряні знаки; Піта = вогняні; Капха = земні + водяні","Поєднання аюрведичних рекомендацій зі знанням стихії натальної карти"],
+ ["Психосоматична медицина","Емоції → органи. Місяць → шлунок; Марс → запалення; Сатурн → депресія","Астрологічний аналіз психосоматичних патернів посилює психотерапевтичну роботу"]];
+const LIMITS=["Замінювати офіційну медичну діагностику: жодна натальна карта не замінює лабораторні аналізи та клінічний огляд","Бути підставою для відмови від лікування: при конфлікті астрологічних та медичних рекомендацій пріоритет завжди за медиком","Пророкувати конкретні хвороби чи дату смерті: відповідальний підхід вказує на зони уваги — не на вирок","Використовуватися замість невідкладної медичної допомоги: астрологія оптимізує планові втручання, але ніколи не скасовує ургентну допомогу"];
+const SCIENCE=[["Хронобіологія (Нобелівська премія 2017)","Циркадні ритми регулюють практично всі фізіологічні процеси; порушення ритмів → серцево-судинні хвороби, діабет, онкологія","Базовий принцип збігається: «організм функціонує в ритмах, ігнорування веде до хвороб»"],
+ ["Сезонна медицина","Пік серцево-судинних катастроф взимку; загострення депресії восени/навесні; пік ГРВІ в зимово-весняний період","Збігається з астрологічним описом пір року та їхнього впливу на знаки та органи"],
+ ["Місячна хронобіологія","Дослідження Базельського університету: погіршення якості сну в повний місяць навіть в умовах ізоляції від природного світла","Резонує з принципом місячних фаз"],
+ ["Психонейроімунологія","Хронічний стрес знижує імунітет і підвищує запалення; пригнічені емоції → підвищення кортизолу та прозапальних цитокінів","Резонує з психосоматичними «формулами» знаків і планет (особливо Місяць та Марс)"],
+ ["Епігенетика","«Спосіб життя вмикає та вимикає гени». Генетична схильність — не вирок, а ймовірність","Ключовий принцип: натальна карта — схильність, а не вирок. Свідомий вибір змінює прогноз"],
+ ["Вітамін D та фотоперіодизм","Сезонний дефіцит D3 взимку → ризик остеопорозу, депресії, аутоімунних хвороб","Збігається з астрологічним описом зими (Сатурн, Козоріг) та відповідних органів"]];
+const CASES_CLIN=[{t:"Хронічний гастрит із психосоматичним компонентом",data:"Жінка, народжена 20 квітня (Телець). Знак Місяця — Рак. Асцендент — Діва. Сатурн — у знаку Рака.",
+  rows:[["Місяць у Раку (власний знак)","Надзвичайно сильний емоційний темперамент; пряма залежність стану ШКТ від психоемоційного стану"],["Сатурн у Раку","«Хронічна зона» для шлунку. Схильність до атрофічного гастриту, зниженої кислотності, повільного травлення"],["Асцендент у Діві","Схильність до захворювань кишківника, харчової непереносимості, тривожності та перфекціонізму"]],
+  f:"Сатурн у Раку + Місяць у Раку + Асцендент у Діві = класична «формула» хронічного атрофічного гастриту з психосоматичним компонентом.",
+  rec:"Ромашка, меліса, алое вера; дробове харчування 5–6 разів; психотерапія для опрацювання невиражених емоцій; особлива увага в дні транзиту Місяця через Рак."},
+ {t:"Гіпертонічна хвороба з ризиком ІХС",data:"Чоловік, народжений 5 серпня (Лев). Асцендент — Лев. Сатурн — у Леві (вигнання). Марс — у Скорпіоні □ Сонце.",
+  f:"Сонце у Леві + Сатурн у Леві у вигнанні + Марс □ Сонце + Місяць у Козорозі (пригнічені емоції) = гіпертонічна хвороба з ризиком ІХС та психосоматичним компонентом.",
+  rec:"ЕКГ щорічно; глід, пустирник, куркума; середземноморська дієта; помірні аеробні навантаження; психологічна робота з темою «відпустити контроль»."},
+ {t:"Остеопороз та гормональний дисбаланс",data:"Жінка, народжена 5 січня (Козоріг). Асцендент — Телець. Сатурн — у Козорозі (власний знак). Венера — у Скорпіоні (вигнання).",
+  f:"Козоріг + Сатурн у власному знаку + Венера у вигнанні (гормональний дисбаланс) = остеопороз у поєднанні з гормональним дисбалансом, особливо критично в менопаузі.",
+  rec:"Денситометрія з 40 років; хвощ польовий, окопник; кальцій + D3 + K2; вагові тренування; психологічна робота з темою «зупинитися та відпочити»."}];
+const FAQ=[["Чи означає «важка» натальна карта, що я приречений на хворобу?","Однозначно ні. Натальна карта показує схильності — не вирок. Уявіть її як прогноз погоди: якщо прогноз «дощ» — ви берете парасолю, а не сидите вдома весь день. Епігенетика підтверджує: свідомий спосіб життя здатен суттєво змінити прогноз навіть при несприятливих генетичних і астрологічних схильностях."],
+ ["Чи можна точно передбачити дату хвороби за натальною картою?","Медична астрологія вказує на вікна підвищеної вразливості — але не на точні дати. Захворювання є результатом взаємодії генетичних, психологічних, екологічних та астрологічних факторів. Людина, що готується до несприятливого транзиту — посилює імунітет, дотримується режиму — нерідко переживає його без серйозних проблем."],
+ ["Як часто слід консультуватися з астрологом щодо здоров'я?","Оптимально: раз на рік — перед сонячним поверненням (за 2 тижні до дня народження); при важливих транзитах повільних планет (Сатурн, Уран, Нептун); при появі незрозумілих симптомів — як додаткова перспектива."],
+ ["Чи можна поєднувати астрологічні рекомендації з призначеннями лікаря?","Так. Правило одне: якщо астрологічні рекомендації суперечать призначенням лікаря — завжди виконуйте призначення лікаря."],
+ ["З якого віку можна проводити астромедичний аналіз для дітей?","З будь-якого — навіть одразу після народження. Це допомагає батькам зрозуміти конституційні особливості дитини. Важливо: інформація — для більш уважного ставлення, а не для тривоги чи обмежень."]];
+const CONCL=["Знайте свою конституцію: знак Сонця, Місяця та Асцендента описують природну схильність. Це знання дає можливість цілеспрямованої профілактики.","Поважайте ритми: чотири критичні точки річного циклу — ваш особистий медичний календар. Плануйте обстеження та профілактику відповідно до них.","Слухайте Місяць: щомісячний транзит через знаки — найдоступніший інструмент щоденного управління здоров'ям. Два дні з особливою увагою: коли Місяць у вашому Сонячному знаку.","Зважайте на цикли Сатурна: кожні 7 років — новий рубіж. Роки 28–30, 42–44, 56–58 — ключові медичні контрольні точки.","Тіло і душа нероздільні: психосоматичний вимір кожного знаку нагадує, що емоційні патерни безпосередньо впливають на фізичне здоров'я. Психологічна робота є частиною медичної профілактики.","Астрологія доповнює — не замінює медицину: найкращий результат — при поєднанні астрологічного розуміння зі своєчасною традиційною медичною допомогою.","Схильність — не вирок: зірки вказують на карту вразливостей. Ваші щоденні свідомі вибори визначають результат."];
+const HISTORY=["Медична астрологія належить до широкого поля нетрадиційної медицини поряд із гомеопатією, фітотерапією, голковколюванням та аромотерапією. Давня назва — iatromathematics (грец. «лікарська математика»): спроба знайти математичні закономірності між положенням небесних тіл і станом організму.",
+ "Корені сягають шумерів, ассирійців і халдеїв. Давньоєгипетські лікарі серед перших пов'язали частини тіла з сузір'ями; «Папірус Еберса» вже містить посилання на астрологічний вплив.",
+ "Гіппократ вважав астрологію «найпотужнішим знаряддям лікаря», а система чотирьох гуморів (кров, флегма, жовта жовч, чорна жовч) корелювала з чотирма стихіями зодіаку.",
+ "У середньовіччі та Ренесансі зображення «людини зодіаку» (homo signorum) вивішували в аптеках і лікарнях. Парацельс (1493–1541) стверджував, що планетарна енергія має скеровувати лікування. Микола Кулпепер (1616–1654) у «Травнику» приписував кожну рослину конкретній планеті.",
+ "Сліди в мові: «influenza» — від «influentia delle stelle» (вплив зірок); символ рецепту «℞» — від символу Юпітера; «меланхолія» (чорна жовч) — вплив Сатурна; «лунатик» — безумство, пов'язане з Місяцем."];
+const ABBR=[["ASC / Асцендент","Висхідний знак — куспид 1-го будинку"],["MC / Середнє Небо","Куспид 10-го будинку — «зеніт» карти"],["☊ / Раху","Північний місячний вузол"],["☋ / Кету","Південний місячний вузол"],["Saturn Return","Повернення Сатурна (28–30 та 56–58 рр.)"],["Solar Return","Сонячне повернення (день народження)"],["VOC Moon","Місяць «без курсу»"],["Iatromathematics","Давня назва медичної астрології"],["Meletesia","Вчення про відповідності тіло–зірки"],["Homo signorum","«Людина зодіаку» — анатомічна карта"],["Decumbiture","Карта початку хвороби"],["H1–H12","Астрологічні будинки 1–12"]];
+const DIARY_HOWTO=["Поточна фаза Місяця та знак зодіаку (застосунок записує автоматично)","Загальний рівень енергії (шкала 1–10)","Стан травлення, сну та настрою","Будь-які фізичні симптоми або загострення","Значущі емоційні події або стреси"];
+const MORNING=["Перевірте знак та фазу Місяця (вкладка «Сьогодні»): визначте активізовані органи та рекомендації","Оцініть самопочуття за шкалою 1–10: рівень енергії, якість сну, стан травлення, настрій (вкладка «Щоденник»)","Перевірте критичні точки: чи наближається одна з 4 річних точок? Чи Місяць у вашому знаку?","Оберіть підтримуючу практику дня: трав'яний чай, дихальна вправа або продукт за поточним знаком"];
+/* Тест за книгою: [питання, [правильна, 3 хибні], пояснення] */
+const QUIZ=[
+["Яким органом управляє знак Овна?",["Голова, мозок, обличчя","Серце, хребет","Шлунок, груди","Нирки, поперек"],"Від голови (Овен) до ніг (Риби) — класична «людина зодіаку»."],
+["Який знак управляє серцем, хребтом та аортою?",["Лев","Рак","Терези","Стрілець"],"Лев — серце, хребет, аорта; управитель Сонце."],
+["Яка планета в медичній астрології — «суддя тіла»?",["Сатурн","Марс","Юпітер","Нептун"],"За Джудіт Хілл, Сатурн — планета, з якої починається нездоров'я: стискаюча, обструктивна, уповільнювальна."],
+["Які будинки є «будинками хвороби» для медичного аналізу?",["6-й, 8-й і 12-й","2-й, 5-й і 11-й","3-й, 7-й і 9-й","4-й і 10-й"],"6-й — поточний стан здоров'я, 8-й — кризи й операції, 12-й — приховане та психосоматика. 1-й — конституція."],
+["«Золоте правило» хірургічної астрології?",["Не оперувати орган, яким управляє знак, де зараз Місяць","Оперувати тільки в повний місяць","Оперувати в день народження","Оперувати на зростаючий Місяць"],"Місяць у знаку активізує органи цього знаку — операцію на них краще відкласти."],
+["Місяць у Козорозі. Яких процедур краще уникати?",["Стоматологічних та операцій на колінах","Операцій на серці","Операцій на нирках","Обмежень немає"],"Козоріг управляє кістками, колінами та зубами."],
+["Найкращий час для планових операцій за книгою?",["Спадаючий Місяць, 3-я чверть (21–28 дні)","Повний місяць","Новолуння","Затемнення"],"Спадаючий Місяць — найсприятливіший; у повний місяць зростає ризик кровотечі."],
+["Що таке «Місяць без курсу» (VOC)?",["Місяць більше не утворює аспектів до виходу зі знаку","Місяць у затемненні","Ретроградний Місяць","Місяць у новолуння"],"Від останнього мажорного аспекту до виходу зі знаку; у цей час радять уникати операцій — непередбачувані результати."],
+["Аспект 90° називається…",["Квадратура","Тригон","Секстиль","Опозиція"],"Квадратура — конфлікт, тертя, взаємне блокування."],
+["Який аспект рідко пов'язаний із патологією?",["Тригон (120°)","Квадратура (90°)","Опозиція (180°)","Кон'юнкція Марса з Сатурном"],"Тригон — гармонія, природний захист і ресурс."],
+["«Формула» гіперацидного гастриту за Синицею включає…",["Місяць □ Марс","Сонце △ Юпітер","Венера ✶ Меркурій","Нептун у 3-му будинку"],"Місяць □ Марс — гіперацидний, Місяць □ Сатурн — атрофічний гастрит."],
+["Скільки разів має повторюватися тема, щоб «формула хвороби» вважалася надійною?",["Щонайменше тричі","Один раз","Двічі","П'ять разів"],"Правило Синиці: формула підтверджується щонайменше в трьох різних шарах карти."],
+["Яка з чотирьох критичних точок річного циклу — найважча?",["Друга квадратура (+9 місяців)","День народження","Перша квадратура (+3 місяці)","Сонячна опозиція (+6 місяців)"],"Друга квадратура — мінімум резервів, максимум накопиченої втоми."],
+["Що таке «передсонячний дефіцит»?",["30 днів перед днем народження","Перші 14 днів після дня народження","6 місяців після дня народження","День зимового сонцестояння"],"Сонце завершує річний цикл: резерви на мінімумі, загострення хронічних хвороб."],
+["Людина народилася під знаком Овна. Які органи навантажені в другій квадратурі (+9 міс.)?",["Кістки, коліна, зуби, шкіра (Козоріг)","Серце (Лев)","Нирки (Терези)","Печінка (Стрілець)"],"Через 9 місяців після дня народження Овна Сонце в Козорозі."],
+["Перше повернення Сатурна відбувається у віці…",["28–30 років","7–8 років","42–44 роки","84 роки"],"Найважливіший медичний рубіж — діагностика хронічних схильностей; друге — 56–58 рр."],
+["Місяць на початку хвороби у фіксованому знаці (Телець, Лев, Скорпіон, Водолій) означає…",["Хвороба затяжна, вперта","Хвороба короткочасна","Мінливий перебіг, часті рецидиви","Хвороба мине без лікування"],"Кардинальні — короткочасна; фіксовані — затяжна; змінні — нестійка, рецидиви."],
+["Який критичний день хвороби найважливіший?",["14-й — повернення до кон'юнкції","4-й","7-й","21-й"],"Доктрина критичних днів: 4, 7, 14, 20–21; 14-й — найважливіший."],
+["Критичні ступені кардинальних знаків?",["0°, 13°, 26°","8–9°, 21–22°","4°, 17°","15°, 30°"],"Фіксовані — 8–9°, 21–22°; змінні — 4°, 17°."],
+["Яка вісь знаків пов'язує голову і нирки?",["Овен ↔ Терези","Рак ↔ Козоріг","Лев ↔ Водолій","Діва ↔ Риби"],"Полярні осі тіла: хронічні головні болі + ниркова патологія."],
+["Рослина Сонця за Кулпепером?",["Звіробій","Розторопша","Хвощ польовий","Валеріана"],"Сонце — звіробій, ромашка, календула, шафран, женьшень."],
+["Слабкий Юпітер у карті — які трави рекомендує книга?",["Розторопша, куркума, артишок","Меліса, валеріана","Хвощ, окопник","Лаванда, гінкго"],"Юпітер управляє печінкою — трави підтримки печінки."],
+["Рослини Плутона (омела біла, чага) застосовують…",["Виключно під наглядом фахівця","Щодня для профілактики","Лише дітям","На повний місяць"],"Самолікування рослинами Плутона може бути надзвичайно небезпечним."],
+["Що НЕ рекомендовано під час ретроградного Меркурія?",["Починати новий курс лікування","Отримати другу думку лікаря","Перевірити встановлений діагноз","Повернутися до перевірених методів"],"Ретроградний Меркурій — час переосмислення, а не нових починань."],
+["Під час ретроградного Марса книга радить…",["Скоротити тренування на 30–50%","Збільшити силові навантаження","Планувати операції","Почати голодування"],"Знижується витривалість, зростає ризик травм; краще йога, тай-чі, плавання."],
+["За годинником органів ТКМ печінка найактивніша о…",["01–03","07–09","11–13","17–19"],"Пробудження о 1–3 ночі — сигнал меридіана печінки. Лягати до 23:00!"],
+["Регулярні пробудження о 3–5 ранку з кашлем вказують на меридіан…",["Легень","Шлунку","Серця","Нирок"],"03–05 — пік меридіана легень."],
+["Який день тижня — день Сатурна?",["Субота","Неділя","Вівторок","Четвер"],"Saturday — Saturn-day; органи уваги — кістки, суглоби, зуби."],
+["Психосоматичний конфлікт Діви за книгою?",["«Я недостатньо хороший» — перфекціонізм","«Мене не бачать»","«Мене тримають у клітці»","«Емоції — це слабкість»"],"Прояви: СПК, харчова непереносимість, іпохондрія."],
+["Що робити, якщо астрологічна порада суперечить призначенню лікаря?",["Виконувати призначення лікаря","Виконувати астрологічну пораду","Скасувати обидва","Чекати сприятливого транзиту"],"Пріоритет завжди за медиком. Астрологія доповнює — не замінює медицину."],
+["Звідки походить слово «influenza» (грип)?",["Від «influentia delle stelle» — вплив зірок","Від імені лікаря","Від латинського «вогонь»","Від назви міста"],"Медична астрологія залишила сліди в медичній термінології."],
+["Знак Сатурна в натальній карті вказує на…",["«Хронічну зону» — орган найбільш ймовірних довготривалих захворювань","Найсильніший орган","Зону травм","Знак щастя"],"Сатурн у Близнюках → хронічні легеневі тощо."],
+["Стихія повітря за аюрведою відповідає доші…",["Вата","Піта","Капха","Жодній"],"Вата = повітряні знаки, Піта = вогняні, Капха = земні + водяні."],
+["Скільки днів Місяць перебуває в одному знаку?",["Приблизно 2–2,5 дні","Тиждень","Місяць","Кілька годин"],"Повний оберт за 29,5 дня — кожен знак приблизно 2–2,5 дні."]];
+
+</script>
+<script>
+/* ===== Застосунок «Здоров'я, зірки та ви» ===== */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const n360=AST.n360;
+const DAY=86400000;
+const MON=["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const MONN=["Січень","Лютий","Березень","Квітень","Травень","Червень","Липень","Серпень","Вересень","Жовтень","Листопад","Грудень"];
+const WD=["неділя","понеділок","вівторок","середа","четвер","п'ятниця","субота"];
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const sIdx=lon=>Math.floor(n360(lon)/30);
+const SG=i=>SIGNS[(i%12+12)%12];
+function fmtLon(lon,withSign=true){const l=n360(lon),d=Math.floor(l%30),m=Math.floor((l%1)*60);return `${d}°${String(m).padStart(2,"0")}′`+(withSign?` ${SG(sIdx(l)).g} ${SG(sIdx(l)).n}`:"")}
+const fmtDate=t=>{const d=new Date(t);return `${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`};
+const fmtDM=t=>{const d=new Date(t);return `${d.getDate()} ${MON[d.getMonth()]}`};
+const fmtTime=t=>{const d=new Date(t);return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`};
+const fmtDT=t=>`${fmtDM(t)}, ${fmtTime(t)}`;
+const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const startDay=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const plural=(n,a,b,c)=>{n=Math.abs(n);const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c)};
+const DISC=`<div class="disc">⚠ Інформація має виключно пізнавальний характер і не замінює консультацію лікаря. Будь-які рішення щодо здоров'я приймайте спільно з лікарем. При невідкладному стані — телефонуйте 103.</div>`;
+function tbl(h,rows){return `<div class="tw"><table class="t">${h?`<tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>`:""}${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`}
+const ul=a=>`<ul class="l">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+
+/* ---------- Місяць: ілюстрація фази ---------- */
+function moonSVG(elong,size=74){
+  const r=size/2-2,c=size/2,k=Math.cos(elong*Math.PI/180),waxing=elong<180;
+  const rx=Math.abs(k)*r;
+  // освітлена частина
+  const sweepOuter=waxing?1:0, sweepInner=(k>0)===waxing?0:1;
+  const d=`M ${c} ${c-r} A ${r} ${r} 0 0 ${sweepOuter} ${c} ${c+r} A ${rx} ${r} 0 0 ${k>0?(waxing?0:1):(waxing?1:0)} ${c} ${c-r} Z`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${c}" cy="${c}" r="${r}" fill="#262b58"/><path d="${d}" fill="#f4e7bf"/><circle cx="${c}" cy="${c}" r="${r}" fill="none" stroke="#ffffff22"/></svg>`}
+function phaseInfo(t){const p=AST.phase(t);let i;
+  if(p.age<3||p.age>=28.2)i=0;else if(p.age<13.3)i=1;else if(p.age<15.9)i=2;else i=3;
+  const names=["Новолуння","Молодий Місяць","Перша чверть","Зростаючий Місяць","Повний місяць","Спадаючий Місяць","Остання чверть","Старий Місяць"];
+  const e=p.elong,ni=e<22.5||e>=337.5?0:e<67.5?1:e<112.5?2:e<157.5?3:e<202.5?4:e<247.5?5:e<292.5?6:7;
+  return {...p,book:PHASES[i],name:names[ni],waxing:e<180}}
+
+/* ---------- Місяць: вхід у знак, «без курсу» ---------- */
+function moonIngress(t,dir=1){const s0=sIdx(AST.lonAt("mo",t));let a=t,b=t;
+  for(let i=0;i<40;i++){b=a+dir*3*3600000;if(sIdx(AST.lonAt("mo",b))!==s0)break;a=b}
+  for(let i=0;i<25;i++){const m=(a+b)/2;if(sIdx(AST.lonAt("mo",m))===s0)a=m;else b=m}return dir>0?b:a}
+const ASP_ANG=[0,60,90,120,180];
+function voc(t){ // повертає {start,end} для знаку, в якому Місяць у момент t
+  const end=moonIngress(t,1),beg=moonIngress(t,-1);
+  const keys=["su","me","ve","ma","ju","sa","ur","ne","pl"];let last=null;
+  const step=3600000;let prev=null;
+  for(let x=beg;x<=end;x+=step){const m=AST.lonAt("mo",x),cur={};
+    for(const k of keys)cur[k]=AST.lonAt(k,x);
+    if(prev){for(const k of keys)for(const A of ASP_ANG)for(const sgn of (A===0||A===180?[1]:[1,-1])){
+      const f=v=>{let d=n360(v.m-v.p-sgn*A);return d>180?d-360:d};
+      const f0=f({m:prev.m,p:prev[k]}),f1=f({m,p:cur[k]});
+      if(Math.abs(f0)<20&&Math.abs(f1)<20&&f0<0&&f1>=0){let a=x-step,b=x;
+        for(let i=0;i<14;i++){const mm=(a+b)/2;const v=f({m:AST.lonAt("mo",mm),p:AST.lonAt(k,mm)});if(v<0)a=mm;else b=mm}
+        if(!last||b>last.t)last={t:b,k,A}}}}
+    prev={m,...cur}}
+  return {start:last?last.t:beg,end,last}}
+
+/* ---------- Затемнення та фази ---------- */
+function syzygies(from,to){const out=[];let t=from-16*DAY;
+  while(t<to+16*DAY){for(const tg of[0,180]){const e=AST.findElong(t,tg);if(e>=from&&e<to&&!out.some(o=>Math.abs(o.t-e)<5*DAY&&o.full===!!tg)){
+      const b=Math.abs(AST.moonLat(e));out.push({t:e,full:!!tg,ecl:tg?b<1.0:b<1.55})}}t+=7*DAY}
+  return out.sort((a,b)=>a.t-b.t)}
+function nextEvents(t){const s=syzygies(t,t+400*DAY);return {nm:s.find(x=>!x.full),fm:s.find(x=>x.full),ecl:s.filter(x=>x.ecl).slice(0,2)}}
+
+/* ---------- Профілі ---------- */
+const CITIES=[["Івано-Франківськ",48.92,24.71,"Europe/Kiev"],["Київ",50.45,30.52,"Europe/Kiev"],["Львів",49.84,24.03,"Europe/Kiev"],["Харків",49.99,36.23,"Europe/Kiev"],["Одеса",46.48,30.73,"Europe/Kiev"],["Дніпро",48.46,35.05,"Europe/Kiev"],["Запоріжжя",47.84,35.14,"Europe/Kiev"],["Вінниця",49.23,28.47,"Europe/Kiev"],["Тернопіль",49.55,25.59,"Europe/Kiev"],["Чернівці",48.29,25.94,"Europe/Kiev"],["Ужгород",48.62,22.29,"Europe/Kiev"],["Мукачево",48.44,22.72,"Europe/Kiev"],["Луцьк",50.75,25.33,"Europe/Kiev"],["Рівне",50.62,26.25,"Europe/Kiev"],["Хмельницький",49.42,26.99,"Europe/Kiev"],["Житомир",50.25,28.66,"Europe/Kiev"],["Чернігів",51.49,31.29,"Europe/Kiev"],["Суми",50.91,34.80,"Europe/Kiev"],["Полтава",49.59,34.55,"Europe/Kiev"],["Черкаси",49.44,32.06,"Europe/Kiev"],["Кропивницький",48.51,32.26,"Europe/Kiev"],["Миколаїв",46.98,31.99,"Europe/Kiev"],["Херсон",46.64,32.61,"Europe/Kiev"],["Донецьк",48.02,37.80,"Europe/Kiev"],["Луганськ",48.57,39.31,"Europe/Kiev"],["Сімферополь",44.95,34.10,"Europe/Simferopol"],["Севастополь",44.62,33.53,"Europe/Simferopol"],["Коломия",48.53,25.04,"Europe/Kiev"],["Калуш",49.03,24.37,"Europe/Kiev"],["Надвірна",48.63,24.58,"Europe/Kiev"],["Кишинів",47.01,28.86,"Europe/Chisinau"],["Варшава",52.23,21.01,"Europe/Warsaw"],["Краків",50.06,19.94,"Europe/Warsaw"],["Прага",50.08,14.44,"Europe/Prague"],["Берлін",52.52,13.40,"Europe/Berlin"],["Відень",48.21,16.37,"Europe/Vienna"],["Будапешт",47.50,19.04,"Europe/Budapest"],["Бухарест",44.43,26.10,"Europe/Bucharest"],["Рим",41.90,12.50,"Europe/Rome"],["Мілан",45.46,9.19,"Europe/Rome"],["Мадрид",40.42,-3.70,"Europe/Madrid"],["Лісабон",38.72,-9.14,"Europe/Lisbon"],["Париж",48.86,2.35,"Europe/Paris"],["Лондон",51.51,-0.13,"Europe/London"],["Торонто",43.65,-79.38,"America/Toronto"],["Нью-Йорк",40.71,-74.01,"America/New_York"],["Чикаго",41.88,-87.63,"America/Chicago"]];
+let profiles=store.get("astro-profiles",[]),activeId=store.get("astro-active",null);
+const activeProfile=()=>profiles.find(p=>p.id===activeId)||profiles[0]||null;
+
+/* ---------- Натальна карта ---------- */
+function dignity(k,si){const p=PL[k];if(!p.dom)return null;
+  if(p.dom.includes(si))return {n:"Обитель (власний знак)",c:"ok",strong:true};
+  if(p.exa===si)return {n:"Екзальтація",c:"ok",strong:true};
+  if(["su","mo","me","ve","ma","ju","sa"].includes(k)){
+    if(p.dom.some(x=>(x+6)%12===si))return {n:"Вигнання",c:"red",weak:true};
+    if(p.exa!=null&&(p.exa+6)%12===si)return {n:"Падіння",c:"red",weak:true}}
+  return null}
+function critDeg(lon){const si=sIdx(lon),d=Math.floor(n360(lon)%30);return QUAL[SG(si).q].crit.includes(d)}
+function aspectsOf(pos,keys){const out=[];
+  for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++){const a=keys[i],b=keys[j];
+    let d=Math.abs(n360(pos[a]-pos[b]));if(d>180)d=360-d;
+    for(const A of ASPECTS){let orb=A.orb+((a==="su"||a==="mo"||b==="su"||b==="mo")?1:0);
+      if(Math.abs(d-A.a)<=orb){out.push({a,b,asp:A,orb:Math.abs(d-A.a)});break}}}
+  return out.sort((x,y)=>x.orb-y.orb)}
+const AFFL=["ma","sa","ur","ne","pl"];
+function computeChart(p){
+  const t=AST.localToUTC(p.y,p.m,p.d,p.timeKnown?p.h:12,p.timeKnown?p.mi:0,p.tz,p.off);
+  const P=AST.positions(t),pos={};for(const k of PORD)pos[k]=P[k].lon;
+  let H=null;if(p.timeKnown)H=AST.houses(t,p.lat,p.lon);
+  const house=k=>H?AST.houseOf(pos[k],H.cusps):null;
+  const asp=aspectsOf(pos,PORD);
+  const hasAsp=(a,b,types)=>asp.find(x=>((x.a===a&&x.b===b)||(x.a===b&&x.b===a))&&types.includes(x.asp.a));
+  // слабкі планети
+  const weak={};
+  for(const k of ["su","mo","me","ve","ma","ju","sa"]){const why=[];const dg=dignity(k,sIdx(pos[k]));if(dg&&dg.weak)why.push(dg.n.toLowerCase());
+    for(const m of AFFL){if(m===k)continue;const h=hasAsp(k,m,[90,180]);if(h)why.push(`${h.asp.n.toLowerCase()} з ${PL[m].n==="Марс"?"Марсом":PL[m].n==="Сатурн"?"Сатурном":PL[m].n==="Уран"?"Ураном":PL[m].n==="Нептун"?"Нептуном":"Плутоном"}`);
+      if((m==="sa"||m==="ma")&&hasAsp(k,m,[0]))why.push(`кон'юнкція з ${m==="sa"?"Сатурном":"Марсом"}`)}
+    if(why.length)weak[k]=why}
+  // навантаження знаків
+  const cnt=new Array(12).fill(0);for(const k of PORD)cnt[sIdx(pos[k])]++;
+  const ascS=H?sIdx(H.asc):null;
+  const load=si=>cnt[si]+(ascS===si?1:0);
+  // стихії (Сонце, Місяць, ASC — подвійна вага)
+  const el={fire:0,earth:0,air:0,water:0};
+  for(const k of PORD)el[SG(sIdx(pos[k])).el]+=(k==="su"||k==="mo")?2:1;if(H)el[SG(ascS).el]+=2;
+  const domEl=Object.entries(el).sort((a,b)=>b[1]-a[1])[0][0];
+  return {t,P,pos,H,house,asp,hasAsp,weak,cnt,load,ascS,el,domEl,p}}
+
+/* перевірка «формул хвороб» */
+function formulas(C,now){
+  const T=AST.positions(now),tl=k=>T[k].lon;
+  const conjT=(k,natal,orb=3)=>{let d=Math.abs(n360(tl(k)-C.pos[natal]));if(d>180)d=360-d;return d<=orb};
+  const aspT=(k,natal,A,orb=3)=>{let d=Math.abs(n360(tl(k)-C.pos[natal]));if(d>180)d=360-d;return Math.abs(d-A)<=orb};
+  const inH=(k,hs)=>C.H&&hs.includes(C.house(k));
+  const L=si=>C.load(si)>=2;
+  const satIn=sis=>sis.includes(sIdx(C.pos.sa));
+  const ascIn=sis=>C.H&&sis.includes(C.ascS);
+  const w=k=>!!C.weak[k];
+  const sq=(a,b)=>!!C.hasAsp(a,b,[90]);
+  const hard=(a,b)=>!!C.hasAsp(a,b,[90,180]);
+  const six=C.H?PORD.filter(k=>C.house(k)===6):[];
+  const R={
+   cardio:[[hard("su","sa")||hard("su","ur"),"Сонце □/☍ Сатурн або Уран"],[L(4),"Знак Лева навантажений (≥ 2 тіл або ASC)"],[satIn([4]),"Сатурн (хронічна зона) у Леві"],[ascIn([4]),"Асцендент у Леві"],[aspT("sa","su",90),"Зараз: транзитний Сатурн □ натальне Сонце"]],
+   gi:[[sq("mo","ma"),"Місяць □ Марс (гіперацидний тип)"],[sq("mo","sa"),"Місяць □ Сатурн (атрофічний тип)"],[six.length>0,"6-й будинок активований"+(six.length?` (${six.map(k=>PL[k].n).join(", ")})`:"")],[w("me"),"Меркурій уражений"],[satIn([3,5]),"Сатурн (хронічна зона) у Раку або Діві"],[ascIn([5]),"Асцендент у Діві"]],
+   kid:[[!!C.hasAsp("mo","ju",[0,60,90,120,180])&&C.P.ju.retro,"Місяць в аспекті з ретроградним Юпітером"],[C.H&&C.house("me")===7,"Меркурій у 7-му будинку"],[L(6),"Знак Терезів навантажений"],[satIn([6]),"Сатурн (хронічна зона) у Терезах"],[w("ve"),"Венера (управитель нирок) уражена"]],
+   oda:[[sq("sa","ma"),"Сатурн □ Марс (запальний артрит)"],[L(9),"Знак Козорога навантажений"],[satIn([9]),"Сатурн у Козорозі"],[w("sa"),"Сатурн уражений"],[conjT("sa","ma"),"Зараз: транзитний Сатурн через натальний Марс"]],
+   psy:[[sq("mo","ne")||sq("mo","pl"),"Місяць □ Нептун або □ Плутон"],[inH("ne",[6,12]),"Нептун у 6-му або 12-му будинку"],[sq("sa","mo"),"Сатурн □ Місяць"],[w("mo"),"Місяць уражений"]],
+   resp:[[L(2)||L(5),"Близнюки або Діва навантажені"],[[8,11].includes(sIdx(C.pos.me)),"Меркурій у вигнанні (Стрілець, Риби)"],[satIn([2]),"Сатурн (хронічна зона) у Близнюках"],[sIdx(tl("sa"))===2,"Зараз: транзитний Сатурн у Близнюках"]],
+   rep:[[L(7),"Скорпіон навантажений"],[w("ve")||w("ma"),"Венера або Марс уражені"],[satIn([7]),"Сатурн (хронічна зона) у Скорпіоні"],[conjT("pl","ve"),"Зараз: транзитний Плутон через натальну Венеру"]]};
+  return FORMULAS.map(f=>{const ind=R[f.id].filter(x=>x[0]);return {...f,ind,all:R[f.id]}})}
+
+/* критичні точки року */
+function addMonths(t,m){const d=new Date(t);const day=d.getDate();d.setMonth(d.getMonth()+m);if(d.getDate()<day)d.setDate(0);return d.getTime()}
+function cyclePoints(p,now){
+  let bd=new Date(new Date(now).getFullYear(),p.m-1,p.d).getTime();if(bd>startDay(now))bd=new Date(new Date(now).getFullYear()-1,p.m-1,p.d).getTime();
+  const sunS=sIdx(computeChartCached(p).pos.su);
+  const pts=[0,3,6,9].map((m,i)=>({i,t:addMonths(bd,m),sign:(sunS+i*3)%12}));
+  const nextBd=new Date(new Date(bd).getFullYear()+1,p.m-1,p.d).getTime();
+  pts.push({i:4,t:nextBd,sign:sunS,next:true});
+  return {bd,nextBd,pts,sunS}}
+let chartCache={};
+function computeChartCached(p){const key=JSON.stringify([p.y,p.m,p.d,p.h,p.mi,p.timeKnown,p.lat,p.lon,p.tz,p.off]);if(!chartCache[key])chartCache[key]=computeChart(p);return chartCache[key]}
+
+/* цикли Сатурна — точні дати */
+function saturnCycles(C){const s0=C.pos.sa,out=[];let prevL=s0,cum=0,maxc=0;const step=5*DAY;
+  const nm=["Повернення","Перша квадратура Сатурна","Опозиція Сатурна","Друга квадратура Сатурна"],ord=["Перше","Друге","Третє","Четверте"];
+  for(let t=C.t+step;t<C.t+92*365.25*DAY;t+=step){const l=AST.lonAt("sa",t);let dl=l-prevL;if(dl>180)dl-=360;if(dl<-180)dl+=360;cum+=dl;prevL=l;
+    if(cum>maxc){const k0=Math.floor(maxc/90),k1=Math.floor(cum/90);for(let k=k0+1;k<=k1;k++){const r=k%4;out.push({t,A:r===0?360:r*90,name:r===0?`${ord[k/4-1]||""} повернення Сатурна`:nm[r]})}maxc=cum}}
+  return out}
+/* ---------- Колесо натальної карти (SVG) ---------- */
+function wheelSVG(C){
+  const S=360,c=S/2,R1=172,R2=146,R3=122,R4=70;const asc=C.H?C.H.asc:0;
+  const ang=l=>(180+n360(l-asc))*Math.PI/180;const X=(l,r)=>c+r*Math.cos(ang(l)),Y=(l,r)=>c-r*Math.sin(ang(l));
+  const elc={fire:"#ff8a6b",earth:"#8fd18a",air:"#9ec9ff",water:"#7f9bff"};
+  let s=`<svg class="wheel" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}" xmlns="http://www.w3.org/2000/svg">`;
+  s+=`<circle cx="${c}" cy="${c}" r="${R1}" fill="#12163d" stroke="#e7bd5c66"/><circle cx="${c}" cy="${c}" r="${R2}" fill="#0f1334" stroke="#e7bd5c44"/><circle cx="${c}" cy="${c}" r="${R4}" fill="#0c0f2b" stroke="#ffffff18"/>`;
+  for(let i=0;i<12;i++){const l=i*30;s+=`<line x1="${X(l,R2)}" y1="${Y(l,R2)}" x2="${X(l,R1)}" y2="${Y(l,R1)}" stroke="#e7bd5c55"/>`;
+    const m=l+15;s+=`<text x="${X(m,(R1+R2)/2)}" y="${Y(m,(R1+R2)/2)}" fill="${elc[SIGNS[i].el]}" font-size="15" text-anchor="middle" dominant-baseline="central">${SIGNS[i].g}&#xFE0E;</text>`}
+  if(C.H){C.H.cusps.forEach((cu,i)=>{const ax=i%3===0;s+=`<line x1="${X(cu,R4)}" y1="${Y(cu,R4)}" x2="${X(cu,R2)}" y2="${Y(cu,R2)}" stroke="${ax?"#e7bd5c":"#ffffff30"}" stroke-width="${ax?1.6:1}"/>`;
+      const nx=C.H.cusps[(i+1)%12],mid=cu+n360(nx-cu)/2;s+=`<text x="${X(mid,R4+10)}" y="${Y(mid,R4+10)}" fill="#a3a6c4" font-size="9" text-anchor="middle" dominant-baseline="central">${i+1}</text>`});
+    s+=`<text x="${X(C.H.asc,R4+16)}" y="${Y(C.H.asc,R4+16)-6}" fill="#f6d991" font-size="9" text-anchor="middle">ASC</text>`;
+    s+=`<text x="${X(C.H.mc,R1)}" y="${Y(C.H.mc,R1)-4}" fill="#f6d991" font-size="10" text-anchor="middle">MC</text>`}
+  // аспекти
+  for(const a of C.asp){if(a.asp.a===0)continue;const col=a.asp.hard?"#ff7a7a":"#6fd6a3";s+=`<line x1="${X(C.pos[a.a],R4)}" y1="${Y(C.pos[a.a],R4)}" x2="${X(C.pos[a.b],R4)}" y2="${Y(C.pos[a.b],R4)}" stroke="${col}" stroke-opacity="${a.asp.a===60||a.asp.a===120?.45:.6}" stroke-width="1"/>`}
+  // планети з розведенням
+  const pl=PORD.map(k=>({k,l:C.pos[k],d:C.pos[k]})).sort((a,b)=>a.l-b.l);
+  for(let it=0;it<30;it++){let mv=false;for(let i=0;i<pl.length;i++){const a=pl[i],b=pl[(i+1)%pl.length];let gap=n360(b.d-a.d);if(pl.length>1&&gap<9){a.d-=(9-gap)/2;b.d+=(9-gap)/2;mv=true}}if(!mv)break}
+  for(const q of pl){s+=`<line x1="${X(q.l,R2)}" y1="${Y(q.l,R2)}" x2="${X(q.l,R2-6)}" y2="${Y(q.l,R2-6)}" stroke="#f6d991"/>`;
+    s+=`<text x="${X(q.d,R3-6)}" y="${Y(q.d,R3-6)}" fill="${C.weak[q.k]?"#ffb3b3":"#f4ecd2"}" font-size="17" text-anchor="middle" dominant-baseline="central">${PL[q.k].g}&#xFE0E;</text>`;
+    if(C.P[q.k].retro)s+=`<text x="${X(q.d,R3-22)}" y="${Y(q.d,R3-22)}" fill="#ffb3b3" font-size="8" text-anchor="middle" dominant-baseline="central">R</text>`}
+  return s+`</svg>`}
+
+/* ---------- Сьогодні ---------- */
+function dayInfo(t){
+  const P=AST.positions(t),moonS=sIdx(P.mo.lon),ph=phaseInfo(t),dow=new Date(t).getDay();
+  return {P,moonS,ph,dow}}
+function renderDay(t,personal=true,compact=false){
+  const I=dayInfo(t),S=SG(I.moonS),ph=I.ph;
+  const ingr=moonIngress(t,1),V=voc(t);
+  const dayS=startDay(t),dayE=dayS+DAY;
+  const vocToday=V.start<dayE&&V.end>dayS;
+  const ev=syzygies(dayS-DAY,dayE+DAY).filter(e=>e.t>=dayS&&e.t<dayE);
+  const full=ph.book.n==="Повний місяць"||ev.some(e=>e.full);
+  let h=`<div class="card"><div class="moonbig">${moonSVG(ph.elong)}<div><div class="tiny mute">${esc(WD[I.dow])}, ${fmtDate(t)}</div><div class="big">${S.g} Місяць у ${S.loc}</div><div class="small">${ph.name} · освітлено ${Math.round(ph.illum*100)}% · вік ${ph.age.toFixed(1)} доби</div></div></div>
+   <div class="small mute" style="margin-top:8px">Перехід у ${SG(I.moonS+1).loc} — ${fmtDT(ingr)}</div>`;
+  for(const e of ev)h+=`<div class="${e.ecl?"alert":"warn"}">${e.full?"🌕 Повний місяць":"🌑 Новолуння"} о ${fmtTime(e.t)}${e.ecl?` — <b>${e.full?"місячне":"сонячне"} затемнення</b>. Уникайте планових операцій ±2 тижні.`:""}</div>`;
+  if(vocToday)h+=`<div class="warn">⊘ <b>Місяць без курсу</b>: ${fmtDT(Math.max(V.start,dayS-DAY*3))} → ${fmtDT(V.end)}. За книгою — непередбачувані результати; не плануйте операцій і важливих процедур.</div>`;
+  h+=`</div>`;
+  h+=`<div class="card"><h2>🫀 Активізовані органи</h2><div class="kv"><b>Органи</b><span>${S.mo[0]}</span><b>Прояви</b><span>${S.mo[1]}</span><b>Порада</b><span>${S.mo[2]}</span></div>
+   <h3>✂ Золоте правило хірургії</h3><div class="small">Сьогодні уникати операцій на: <b>${S.surg.toLowerCase()}</b>.${full?" <span class='pill red'>Повний місяць — плановим операціям не сприятливо</span>":""}${ph.book.n==="Спадаючий Місяць"&&!vocToday?" <span class='pill ok'>Спадаючий Місяць — сприятливіший час</span>":""}</div></div>`;
+  h+=`<div class="card"><h2>${ph.book.i} ${ph.book.n} <span class="tiny mute">(дні ${ph.book.days})</span></h2><div class="kv"><b>Рекомендовано</b><span>${ph.book.rec}</span><b>Уникати</b><span>${ph.book.av}</span></div></div>`;
+  const rx=[];if(I.P.me.retro)rx.push(["☿ Меркурій ретроградний",`<b>Уникати:</b> ${MERC_RX.av.join("; ").toLowerCase()}.<br><b>Оптимально:</b> ${MERC_RX.ok.join("; ").toLowerCase()}.`]);
+  if(I.P.ma.retro)rx.push(["♂ Марс ретроградний",`${MARS_RX.slice(0,3).join("; ")}. Скоротіть тренування на 30–50%, уникайте силових видів спорту та планових операцій; йога, тай-чі, плавання.`]);
+  if(rx.length)h+=`<div class="card"><h2>℞ Ретроградні планети</h2>${rx.map(r=>`<div class="warn"><b>${r[0]}</b><br>${r[1]}</div>`).join("")}</div>`;
+  if(!compact){const w=WEEK[I.dow],pl=PL[w[1]];
+    h+=`<div class="card"><h2>${pl.g} День ${pl.gen}</h2><div class="kv"><b>Органи уваги</b><span>${w[2]}</span><b>Трави</b><span>${w[3]}</span><b>Активність</b><span>${w[4]}</span></div></div>`;
+    const mo=new Date(t).getMonth(),se=SEASONS[[3,3,0,0,0,1,1,1,2,2,2,3][mo]];
+    h+=`<div class="card"><h2>${se.i} ${se.n} <span class="tiny mute">${se.s}</span></h2><div class="kv"><b>Характерні</b><span>${se.ill}</span><b>Рекомендації</b><span>${se.rec}</span></div></div>`}
+  if(personal){const p=activeProfile();if(p)h+=personalToday(p,t,I)}
+  return h}
+function personalToday(p,t,I){const C=computeChartCached(p),cp=cyclePoints(p,t),msg=[];
+  const mS=I.moonS;
+  if(mS===sIdx(C.pos.su))msg.push(STRONG_MOON[0]);
+  if(C.H&&mS===C.ascS)msg.push(STRONG_MOON[1]);
+  const ws=Object.keys(C.weak).filter(k=>sIdx(C.pos[k])===mS);if(ws.length)msg.push(STRONG_MOON[2]+` (${ws.map(k=>PL[k].n).join(", ")})`);
+  if(mS===(sIdx(C.pos.mo)+6)%12)msg.push(STRONG_MOON[3]);
+  const td=startDay(t);let near=cp.pts.filter(x=>x.t>=td).sort((a,b)=>a.t-b.t)[0];const dd=Math.round((near.t-td)/DAY);
+  const pre=(cp.nextBd-td)/DAY,post=(td-cp.bd)/DAY;
+  let zone="";if(pre<=30&&pre>0)zone=ZONES[0];else if(post>=0&&post<14)zone=ZONES[1];else if(Math.abs(post-182)<=10)zone=ZONES[2];
+  let h=`<div class="card"><h2>👤 Для: ${esc(p.name)}</h2>`;
+  h+=msg.length?msg.map(m=>`<div class="warn">☾ ${m}</div>`).join(""):`<div class="small mute">Сьогодні Місяць не утворює особливо сильних транзитів до вашої карти.</div>`;
+  const nm=near.next?"День народження":POINTS[near.i].join?POINTS[near.i][0]:"";
+  h+=`<div class="small" style="margin-top:6px">Найближча критична точка: <b>${near.next?"День народження":POINTS[near.i][0]}</b> — ${fmtDate(near.t)} ${dd===0?"(<b>сьогодні</b>)":`(через ${dd} ${plural(dd,"день","дні","днів")})`}</div>`;
+  if(zone)h+=`<div class="alert"><b>${zone[0]}</b> (${zone[1].toLowerCase()}): ${zone[2]}. Стратегія: ${zone[3].toLowerCase()}.</div>`;
+  return h+`<div class="row" style="margin-top:8px"><button class="btn sm sec" onclick="go('chart')">Моя карта →</button></div></div>`}
+function renderToday(){const now=Date.now();
+  let h=renderDay(now);
+  const ne=nextEvents(now);
+  h+=`<div class="card"><h2>📅 Найближчі події</h2><div class="kv"><b>🌑 Новолуння</b><span>${fmtDT(ne.nm.t)}</span><b>🌕 Повний місяць</b><span>${fmtDT(ne.fm.t)}</span>${ne.ecl.map(e=>`<b>${e.full?"🌘 Місячне":"🌒 Сонячне"} затемнення</b><span>${fmtDate(e.t)}</span>`).join("")}</div></div>`;
+  const hr=new Date(now).getHours();const oc=ORGCLOCK.find(r=>{const a=r[0],b=(r[0]+2)%24;return a<b?hr>=a&&hr<b:(hr>=a||hr<b)});
+  h+=`<div class="card"><h2>🕐 Годинник органів ТКМ</h2><div class="small mute">${String(oc[0]).padStart(2,"0")}:00–${String((oc[0]+2)%24).padStart(2,"0")}:00 · меридіан ${oc[1]} · ${oc[7]}</div><div class="kv" style="margin-top:6px"><b>Функція</b><span>${oc[2]}</span><b>Рекомендовано</b><span>${oc[5]}</span><b>Уникати</b><span>${oc[6]}</span></div><div class="row" style="margin-top:8px"><button class="btn sm sec" onclick="openArt('clock')">Уся доба →</button></div></div>`;
+  if(!activeProfile())h+=`<div class="card"><h2>✴︎ Персональний розрахунок</h2><div class="small">Введіть дату, час і місце народження — застосунок побудує натальну карту, розшифрує її за книгою та розрахує ваші критичні точки року.</div><div style="margin-top:10px"><button class="btn" onclick="go('chart')">Додати дані народження</button></div></div>`;
+  h+=DISC;$("v-today").innerHTML=h}
+
+/* ---------- Моя карта ---------- */
+function profileForm(p){p=p||{name:"",y:1980,m:1,d:1,h:12,mi:0,timeKnown:true,city:"Івано-Франківськ",lat:48.92,lon:24.71,tz:"Europe/Kiev",off:""};
+  const dv=`${p.y}-${String(p.m).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`,tv=`${String(p.h).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}`;
+  return `<label class="f">Ім'я (для кого карта)</label><input id="pf-name" value="${esc(p.name)}" placeholder="Наприклад: Я, мама, син">
+   <label class="f">Дата народження</label><input id="pf-date" type="date" value="${dv}" min="1900-01-01" max="2100-12-31">
+   <label class="f">Час народження</label><div class="row"><input id="pf-time" type="time" value="${tv}" ${p.timeKnown?"":"disabled"}><label class="row small" style="flex:none;gap:6px"><input id="pf-unk" type="checkbox" ${p.timeKnown?"":"checked"}> невідомий</label></div>
+   <div class="tiny mute">Без точного часу не розраховуються Асцендент і будинки; знак Місяця може бути неточним.</div>
+   <label class="f">Місце народження</label><select id="pf-city">${CITIES.map(c=>`<option ${c[0]===p.city?"selected":""}>${c[0]}</option>`).join("")}<option value="__" ${p.city==="__"?"selected":""}>Інше місце (ввести координати)…</option></select>
+   <div id="pf-man" style="display:${p.city==="__"?"block":"none"}"><div class="grid2"><div><label class="f">Широта (пн +)</label><input id="pf-lat" type="number" step="0.01" value="${p.lat}"></div><div><label class="f">Довгота (сх +)</label><input id="pf-lon" type="number" step="0.01" value="${p.lon}"></div></div>
+   <label class="f">Часовий пояс у момент народження, год від UTC (порожньо — як у Києві з урахуванням історії)</label><input id="pf-off" type="number" step="0.5" value="${p.off===""||p.off==null?"":p.off/60}" placeholder="напр. 2 або 3"></div>
+   <div class="row" style="margin-top:14px"><button class="btn" id="pf-save">Розрахувати карту</button>${p.id?`<button class="btn sec" id="pf-del">Видалити</button>`:""}</div>`}
+function bindForm(p){$("pf-unk").onchange=e=>{$("pf-time").disabled=e.target.checked};
+  $("pf-city").onchange=e=>{$("pf-man").style.display=e.target.value==="__"?"block":"none"};
+  $("pf-save").onclick=()=>{const dv=$("pf-date").value;if(!/^\d{4}-\d\d-\d\d$/.test(dv)){alertBox("Вкажіть дату народження");return}
+    const [y,m,d]=dv.split("-").map(Number);const unk=$("pf-unk").checked;const [hh,mm]=($("pf-time").value||"12:00").split(":").map(Number);
+    const city=$("pf-city").value;let lat,lon,tz="Europe/Kiev",off="";
+    if(city==="__"){lat=parseFloat($("pf-lat").value);lon=parseFloat($("pf-lon").value);const o=$("pf-off").value;off=o===""?"":Math.round(parseFloat(o)*60);if(isNaN(lat)||isNaN(lon)||Math.abs(lat)>89||Math.abs(lon)>180){alertBox("Перевірте координати");return}}
+    else{const c=CITIES.find(x=>x[0]===city);lat=c[1];lon=c[2];tz=c[3]}
+    const np={id:p&&p.id||("p"+Date.now()),name:$("pf-name").value.trim()||"Моя карта",y,m,d,h:unk?12:hh,mi:unk?0:mm,timeKnown:!unk,city,lat,lon,tz,off};
+    const i=profiles.findIndex(x=>x.id===np.id);if(i>=0)profiles[i]=np;else profiles.push(np);activeId=np.id;store.set("astro-profiles",profiles);store.set("astro-active",activeId);
+    closeSheet();renderChart();renderToday();renderCal()};
+  if($("pf-del"))$("pf-del").onclick=()=>{if(!confirmBox("Видалити цю карту?"))return;profiles=profiles.filter(x=>x.id!==p.id);activeId=profiles[0]?profiles[0].id:null;store.set("astro-profiles",profiles);store.set("astro-active",activeId);closeSheet();renderChart();renderToday();renderCal()}}
+function alertBox(m){try{alert(m)}catch(e){}}
+function confirmBox(m){try{return confirm(m)}catch(e){return true}}
+function editProfile(p){openSheet(p?"Редагувати дані":"Нова карта",profileForm(p));bindForm(p)}
+function renderChart(){const v=$("v-chart");const p=activeProfile();
+  let h=`<div class="prof">${profiles.map(x=>`<button class="${p&&x.id===p.id?"on":""}" data-pid="${x.id}">${esc(x.name)}</button>`).join("")}<button data-pid="__new">＋ Додати</button></div>`;
+  if(!p){v.innerHTML=h+`<div class="card"><h2>✴︎ Ваш астромедичний профіль</h2><div class="small">За алгоритмом розділу XX книги: знак Сонця, Місяця, Асцендент, Сатурн, 6-й будинок, домінуюча стихія і чотири критичні точки року.</div>${profileForm(null)}</div>${DISC}`;bindForm(null);bindProf();return}
+  const C=computeChartCached(p),now=Date.now();
+  const su=SG(sIdx(C.pos.su)),mo=SG(sIdx(C.pos.mo)),as=C.H?SG(C.ascS):null,sa=SG(sIdx(C.pos.sa));
+  h+=`<div class="card"><div class="row"><div style="flex:1"><h2 style="margin:0">${esc(p.name)}</h2><div class="small mute">${p.d} ${MON[p.m-1]} ${p.y}${p.timeKnown?`, ${String(p.h).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}`:" (час невідомий)"} · ${p.city==="__"?`${p.lat}°, ${p.lon}°`:esc(p.city)}</div></div><button class="btn sm sec" id="b-edit">✎</button></div>
+   <div class="trio"><div><i>${su.g}</i><b>${su.n}</b><small>Сонце</small></div><div><i>${mo.g}</i><b>${mo.n}</b><small>Місяць${p.timeKnown?"":" ≈"}</small></div><div><i>${as?as.g:"—"}</i><b>${as?as.n:"невідомо"}</b><small>Асцендент</small></div></div>
+   ${wheelSVG(C)}<div class="legend"><span><i style="background:#ff7a7a"></i>напружені аспекти</span><span><i style="background:#6fd6a3"></i>гармонійні</span><span><i style="background:#ffb3b3"></i>ослаблена планета</span>${C.H?`<span>будинки: ${C.H.sys}</span>`:""}</div></div>`;
+  // Профіль за шаблоном XX.2
+  const six=C.H?SG(sIdx(C.H.cusps[5])):null;const E=ELEM[C.domEl];
+  const ascRuler=as?as.rk[0]:null;
+  h+=`<div class="card"><h2>📋 Мій астромедичний профіль</h2>${tbl(null,[
+    [`<b>Знак Сонця</b><br>${su.g} ${su.n}`,`<b>Органи уваги:</b> ${su.org.toLowerCase()}<br><span class="mute small">Схильності: ${su.tend.toLowerCase()}</span>`],
+    [`<b>Знак Місяця</b><br>${mo.g} ${mo.n}`,`<b>Психосоматичні органи:</b> ${mo.org.toLowerCase()}<br><span class="mute small">${mo.ps}</span>`],
+    [`<b>Асцендент</b><br>${as?as.g+" "+as.n:"—"}`,as?`<b>Конституційний тип:</b> ${ELEM[as.el].n.toLowerCase()} (${ELEM[as.el].con.toLowerCase()})<br><span class="mute small">Управитель ASC — ${PL[ascRuler].n} у ${SG(sIdx(C.pos[ascRuler])).loc}${C.weak[ascRuler]?" — <span style='color:#ffb3b3'>ослаблений</span>":""}: «планета-охоронець» тіла</span>`:`<span class="mute">потрібен точний час народження</span>`],
+    [`<b>Знак Сатурна</b><br>${sa.g} ${sa.n}`,`<b>Хронічна зона:</b> ${sa.org.toLowerCase()}`],
+    [`<b>6-й будинок</b><br>${six?six.g+" "+six.n:"—"}`,six?`<b>Поточне здоров'я:</b> ${six.org.toLowerCase()}${PORD.filter(k=>C.house(k)===6).length?`<br><span class="small">Планети в 6-му: ${PORD.filter(k=>C.house(k)===6).map(k=>PL[k].n).join(", ")}</span>`:""}`:`<span class="mute">потрібен точний час</span>`],
+    [`<b>Домінуюча стихія</b><br>${E.i} ${E.n}`,`<b>${E.con}.</b> Слабкості: ${E.weak.toLowerCase()}<br><b>Рекомендації:</b> ${E.rec.toLowerCase()}`]])}
+   <div class="tiny mute">Стихії: ${Object.entries(C.el).map(([k,v])=>`${ELEM[k].i} ${v}`).join(" · ")} (Сонце, Місяць і ASC — подвійна вага)</div></div>`;
+  // Планети
+  h+=`<div class="card"><h2>🪐 Положення планет</h2>${tbl(["","Знак","Буд.","Стан"],PORD.map(k=>{const si=sIdx(C.pos[k]),dg=dignity(k,si);
+     const st=[];if(C.P[k].retro)st.push(`<span class="pill">R ретро</span>`);if(dg)st.push(`<span class="pill ${dg.c}">${dg.n}</span>`);if(critDeg(C.pos[k]))st.push(`<span class="pill gold">критичний ступінь</span>`);if(C.weak[k]&&!(dg&&dg.weak))st.push(`<span class="pill red">ослаблена</span>`);
+     return [`<b>${PL[k].g} ${PL[k].n}</b>`,fmtLon(C.pos[k]),C.H?C.house(k):"—",st.join("")||"<span class='mute'>—</span>"]}))}
+   ${C.H?`<div class="small mute">ASC ${fmtLon(C.H.asc)} · MC ${fmtLon(C.H.mc)} · ☊ Раху ${fmtLon(C.P.nn.lon)}</div>`:`<div class="small mute">☊ Раху ${fmtLon(C.P.nn.lon)}</div>`}
+   <div class="tiny mute" style="margin-top:6px">Натисніть на назву знаку чи планети в «Довіднику», щоб прочитати повний опис.</div></div>`;
+  // Будинки хвороби
+  if(C.H){const rows=[1,6,8,12].map(hn=>{const ps=PORD.filter(k=>C.house(k)===hn);return [`<b>${hn}-й</b><br><span class="tiny mute">${HOUSES[hn][0]}</span>`,`${SG(sIdx(C.H.cusps[hn-1])).g} ${SG(sIdx(C.H.cusps[hn-1])).n}${ps.length?` · <b>${ps.map(k=>PL[k].g+" "+PL[k].n).join(", ")}</b>`:""}<br><span class="small mute">${HOUSES[hn][1]}</span>`]});
+    h+=`<div class="card"><h2>🏛 Будинки здоров'я</h2>${tbl(null,rows)}<div class="small mute">Ключовий принцип: несприятливі планети в 6-му, 8-му або 12-му будинках підвищують схильність до захворювань відповідних систем.</div></div>`}
+  // Слабкі планети → трави, харчування
+  const wk=Object.keys(C.weak);
+  h+=`<div class="card"><h2>🌿 Ослаблені планети: підтримка</h2>${wk.length?wk.map(k=>`<div style="margin:8px 0"><b>${PL[k].g} ${PL[k].n}</b> <span class="tiny mute">(${C.weak[k].join(", ")})</span><div class="small">Органи: ${PL[k].org.toLowerCase()}. Схильність: ${PL[k].weak.toLowerCase()}.</div><div class="small">🌿 <b>Трави:</b> ${PL[k].whb||PL[k].herbs}</div>${PL[k].food?`<div class="small">🍽 <b>Продукти:</b> ${PL[k].food.toLowerCase()}; ${PL[k].micro.toLowerCase()}</div>`:""}</div>`).join(""):`<div class="small">Явно ослаблених планет (вигнання, падіння, напружені аспекти зі «шкідниками») не виявлено.</div>`}
+   <h3>Харчування за знаком Сонця (${su.n})</h3><div class="small">${su.food}</div>
+   <div class="tiny mute" style="margin-top:6px">⚠ Трави й добавки — лише після консультації з лікарем, особливо при хронічних хворобах, вагітності та прийомі ліків.</div></div>`;
+  // Формули хвороб
+  const F=formulas(C,now);
+  h+=`<div class="card"><h2>🔬 «Формули» схильностей (за Синицею)</h2><div class="small mute">Надійна формула підтверджується щонайменше в трьох різних шарах карти. Це зони уваги для профілактики — не діагноз.</div>`;
+  for(const f of F){const n=f.ind.length;const lvl=n>=3?["red","тема повторюється ≥ 3 рази — зона уваги"]:n===2?["gold","тема помітна"]:n===1?["","одиночний індикатор"]:["ok","не звучить"];
+    h+=`<details style="margin:8px 0"><summary class="row" style="cursor:pointer;list-style:none"><b style="flex:1">${f.n}</b><span class="pill ${lvl[0]}">${n} · ${lvl[1]}</span></summary><div style="padding:6px 0 4px">${f.all.map(x=>`<div class="ind"><i>${x[0]?"✔":"·"}</i><span class="${x[0]?"":"mute"}">${x[1]}</span></div>`).join("")}<div class="tiny mute" style="margin-top:4px">Класична формула: ${f.f}</div></div></details>`}
+  h+=`</div>`;
+  // Аспекти
+  const hard=C.asp.filter(a=>a.asp.hard&&!(a.asp.a===0&&["su","mo","me","ve","ju"].includes(a.a)&&["su","mo","me","ve","ju"].includes(a.b)));
+  h+=`<div class="card"><h2>📐 Напружені аспекти</h2>${hard.length?tbl(["Аспект","Орб","Системи"],hard.map(a=>[`${PL[a.a].g} ${a.asp.g} ${PL[a.b].g}<br><span class="tiny mute">${PL[a.a].n} — ${a.asp.n.toLowerCase()} — ${PL[a.b].n}</span>`,a.orb.toFixed(1)+"°",`<span class="small">${PL[a.a].org.split(",")[0]} ↔ ${PL[a.b].org.split(",")[0].toLowerCase()}</span>`])):`<div class="small">Жорстких аспектів між планетами немає.</div>`}
+   <details style="margin-top:6px"><summary class="small" style="cursor:pointer;color:var(--gold2)">Гармонійні аспекти (ресурси)</summary>${tbl(null,C.asp.filter(a=>!a.asp.hard).map(a=>[`${PL[a.a].g} ${a.asp.g} ${PL[a.b].g} ${PL[a.a].n} — ${PL[a.b].n}`,a.orb.toFixed(1)+"°"]))}</details></div>`;
+  // Психосоматика
+  h+=`<div class="card"><h2>🧠 Психосоматика</h2><div class="small"><b>${su.g} Сонце в ${su.n==="Овен"?"Овні":su.loc}:</b> ${su.ps} → ${su.psb.toLowerCase()}</div>${mo.n!==su.n?`<div class="small" style="margin-top:6px"><b>${mo.g} Місяць у ${mo.loc}:</b> ${mo.ps} → ${mo.psb.toLowerCase()}</div>`:""}
+   ${["mo","ma","sa","ne","pl"].filter(k=>C.weak[k]||(k!=="mo"&&C.hasAsp(k,"mo",[90,180]))).map(k=>PL[k].psyD?`<div class="small" style="margin-top:6px"><b>${PL[k].g} ${PL[k].n}:</b> ${PL[k].psyD}</div>`:"").join("")}
+   <div class="tiny mute" style="margin-top:6px">Психологічна робота є частиною медичної профілактики.</div></div>`;
+  // Критичні точки
+  const cp=cyclePoints(p,now),td=startDay(now);
+  h+=`<div class="card"><h2>🎯 Чотири критичні точки року</h2>${tbl(["Точка","Дата","Органи / обстеження"],cp.pts.slice(0,4).map((x,i)=>{const ps=i===0?su:i===2?SG(cp.sunS+6):i===3?null:SG(cp.sunS+3);
+     const org=i===3?su.q2:ps.org;const past=x.t<td;
+     return [`<b>${POINTS[i][0]}</b><br><span class="tiny mute">${POINTS[i][1]}</span>`,`<span class="${past?"mute":""}">${fmtDate(x.t)}</span>${!past&&x.t-td<45*DAY?`<br><span class="pill gold">через ${Math.round((x.t-td)/DAY)} дн.</span>`:""}`,`<span class="small"><b>${org}</b><br>${POINTS[i][3]}</span>`]}))}
+   <div class="small">Наступний день народження: <b>${fmtDate(cp.nextBd)}</b>. «Передсонячний дефіцит» — з ${fmtDM(cp.nextBd-30*DAY)}; «постсонячна нестабільність» — до ${fmtDM(cp.nextBd+14*DAY)}.</div>
+   <h3>Друга квадратура — найважча точка</h3><div class="small">Через 9 місяців після дня народження Сонце в ${SG(cp.sunS+9).loc}: навантажені <b>${su.q2.toLowerCase()}</b>.</div>${ul(Q2SIGNS)}
+   <div class="row" style="margin-top:6px"><button class="btn sm sec" onclick="addPointsToCal()">Показати в календарі</button></div></div>`;
+  // Сатурн і вік
+  const sc=saturnCycles(C),age=(now-C.t)/(365.25*DAY);
+  const ag=AGES.find(a=>age>=a[0]&&age<a[1]);
+  h+=`<div class="card"><h2>♄ Цикли Сатурна — «іспити тіла»</h2><div class="small">Вік: <b>${Math.floor(age)} ${plural(Math.floor(age),"рік","роки","років")}</b>. ${ag?`Етап: <b>${ag[2]}</b> — ${ag[3].toLowerCase()}. <i>${ag[4]}.</i>`:""}</div>
+   ${tbl(["Подія","Дата","Вік"],sc.filter(x=>(x.t-C.t)/(365.25*DAY)<91).map(x=>{const a=(x.t-C.t)/(365.25*DAY);const past=x.t<now;const near=!past&&x.t-now<2*365*DAY;return [`${x.A===360?"<b>":""}${x.name}${x.A===360?"</b>":""}`,`<span class="${past?"mute":""}">${MONN[new Date(x.t).getMonth()].toLowerCase()} ${new Date(x.t).getFullYear()}</span>${near?` <span class="pill gold">скоро</span>`:""}`,a.toFixed(1)]}))}
+   <div class="tiny mute">Дати — перше точне проходження транзитного Сатурна; через ретроградність аспект може повторюватися ще 1–2 рази протягом року.</div></div>`;
+  // Поточні транзити
+  h+=transitsCard(C,now);
+  h+=DISC;v.innerHTML=h;bindProf();$("b-edit").onclick=()=>editProfile(p)}
+function transitsCard(C,now){const T=AST.positions(now),out=[];
+  const conj=(tk,lon,orb)=>{let d=Math.abs(n360(T[tk].lon-lon));if(d>180)d=360-d;return d<=orb};
+  if(C.H){const hs=k=>AST.houseOf(T[k].lon,C.H.cusps);
+    if(conj("sa",C.H.asc,5)||sIdx(T.sa.lon)===C.ascS)out.push([TRANSITS[0][0],TRANSITS[0][2],"Сатурн зараз проходить знак/точку вашого Асцендента"]);
+    const ar=SG(C.ascS).rk[0];if(conj("sa",C.pos[ar],4))out.push([TRANSITS[0][0],TRANSITS[0][2],`Сатурн з'єднується з управителем ASC (${PL[ar].n})`]);
+    if(hs("ur")===6)out.push([TRANSITS[1][0],TRANSITS[1][2],"Уран у вашому 6-му будинку"]);
+    if([6,12].includes(hs("ne")))out.push([TRANSITS[2][0],TRANSITS[2][2],`Нептун у вашому ${hs("ne")}-му будинку`]);
+    if([1,6,8].includes(hs("pl")))out.push([TRANSITS[3][0],TRANSITS[3][2],`Плутон у вашому ${hs("pl")}-му будинку`]);
+    if(conj("ma",C.pos.sa,3)||hs("ma")===6)out.push([TRANSITS[4][0],TRANSITS[4][2],conj("ma",C.pos.sa,3)?"Марс проходить натальний Сатурн":"Марс у вашому 6-му будинку"])}
+  else if(conj("ma",C.pos.sa,3))out.push([TRANSITS[4][0],TRANSITS[4][2],"Марс проходить натальний Сатурн"]);
+  let d=Math.abs(n360(T.sa.lon-C.pos.su));if(d>180)d=360-d;if(Math.abs(d-90)<=3)out.push(["Транзитний Сатурн □ натальне Сонце","Серцево-судинна система — елемент «формули»","Зараз активний"]);
+  return `<div class="card"><h2>🔭 Поточні транзити</h2>${out.length?out.map(o=>`<div class="warn"><b>${o[0]}</b> — ${o[2]}.<br>${o[1]}</div>`).join(""):`<div class="small">Зараз немає ключових медичних транзитів повільних планет за таблицею розділу 10.</div>`}<div class="tiny mute">Правило «подвійного підтвердження»: поодинокий транзит сам по собі рідко спричиняє серйозне захворювання.</div></div>`}
+function bindProf(){document.querySelectorAll("[data-pid]").forEach(b=>b.onclick=()=>{const id=b.dataset.pid;if(id==="__new"){editProfile(null);return}activeId=id;store.set("astro-active",id);renderChart();renderToday();renderCal()})}
+
+/* ---------- Календар і щоденник ---------- */
+let calM=new Date();calM.setDate(1);let showPts=store.get("astro-showpts",true);
+let diary=store.get("astro-diary",{});
+function renderCal(){const v=$("v-cal");const y=calM.getFullYear(),m=calM.getMonth();
+  const first=new Date(y,m,1),start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+  const mStart=first.getTime(),mEnd=new Date(y,m+1,1).getTime();const ev=syzygies(start.getTime(),start.getTime()+42*DAY);
+  const p=activeProfile();let pts=[];if(p&&showPts){const cp=cyclePoints(p,mStart);pts=cp.pts.concat(cyclePoints(p,mEnd).pts).map(x=>({...x,d:ymd(x.t)}))}
+  const today=ymd(Date.now());
+  let h=`<div class="card"><div class="row"><button class="btn sm sec" id="c-prev">‹</button><h2 style="flex:1;justify-content:center;margin:0">${MONN[m]} ${y}</h2><button class="btn sm sec" id="c-next">›</button></div><div class="cal" style="margin-top:10px">${["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].map(x=>`<div class="h">${x}</div>`).join("")}`;
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const t=d.getTime()+12*3600000;const key=ymd(t);
+    const ms=sIdx(AST.lonAt("mo",t));const e=ev.find(x=>ymd(x.t)===key);
+    const P={me:AST.lonAt("me",t+DAY)-AST.lonAt("me",t-DAY),ma:AST.lonAt("ma",t+DAY)-AST.lonAt("ma",t-DAY)};const rxMe=((P.me+540)%360-180)<0,rxMa=((P.ma+540)%360-180)<0;
+    const dots=[];if(e&&e.ecl)dots.push("#ff7a7a");if(rxMe)dots.push("#9ec9ff");if(rxMa)dots.push("#ff8a6b");if(pts.some(x=>x.d===key))dots.push("#e7bd5c");if(diary[key])dots.push("#6fd6a3");
+    h+=`<div class="d ${d.getMonth()!==m?"o":""} ${key===today?"today":""}" data-day="${t}"><span class="n">${d.getDate()}</span><span class="s">${SIGNS[ms].g}</span><span class="p">${e?(e.full?"🌕":"🌑"):""}</span><span class="dots">${dots.map(c=>`<i style="background:${c}"></i>`).join("")}</span></div>`}
+  h+=`</div><div class="legend"><span>знак Місяця · 🌑🌕 фази</span><span><i style="background:#ff7a7a"></i>затемнення</span><span><i style="background:#9ec9ff"></i>☿ ретро</span><span><i style="background:#ff8a6b"></i>♂ ретро</span><span><i style="background:#e7bd5c"></i>мої критичні точки</span><span><i style="background:#6fd6a3"></i>запис у щоденнику</span></div>
+   ${p?`<label class="row small" style="margin-top:8px;gap:6px"><input type="checkbox" id="c-pts" ${showPts?"checked":""}> показувати критичні точки (${esc(p.name)})</label>`:""}</div>`;
+  const evm=ev.filter(x=>x.t>=mStart&&x.t<mEnd);
+  h+=`<div class="card"><h2>🌙 Фази місяця</h2>${evm.map(e=>`<div class="small">${e.full?"🌕 Повний місяць":"🌑 Новолуння"} — ${fmtDT(e.t)} у ${SG(sIdx(AST.lonAt("mo",e.t))).loc}${e.ecl?` · <b style="color:#ff9a9a">${e.full?"місячне":"сонячне"} затемнення</b>`:""}</div>`).join("")}</div>`;
+  h+=diaryStats();
+  v.innerHTML=h;
+  $("c-prev").onclick=()=>{calM.setMonth(calM.getMonth()-1);renderCal()};$("c-next").onclick=()=>{calM.setMonth(calM.getMonth()+1);renderCal()};
+  if($("c-pts"))$("c-pts").onchange=e=>{showPts=e.target.checked;store.set("astro-showpts",showPts);renderCal()};
+  v.querySelectorAll("[data-day]").forEach(el=>el.onclick=()=>openDay(+el.dataset.day))}
+function addPointsToCal(){showPts=true;store.set("astro-showpts",true);const p=activeProfile();if(p){const cp=cyclePoints(p,Date.now());const nx=cp.pts.find(x=>x.t>=startDay(Date.now()));if(nx){calM=new Date(nx.t);calM.setDate(1)}}renderCal();go("cal")}
+function openDay(t){const key=ymd(t);const e=diary[key]||{};
+  let h=renderDay(t,true,true);
+  h+=`<div class="card"><h2>📓 Щоденник здоров'я</h2><div class="small mute">Знак і фаза Місяця записуються автоматично. Через 3–6 місяців з'являться ваші особисті закономірності.</div>
+   <label class="f">Рівень енергії (1–10)</label><div class="scale" id="dy-e">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="${e.e===n?"on":""}" data-n="${n}">${n}</button>`).join("")}</div>
+   ${[["sl","Сон"],["dg","Травлення"],["md","Настрій"]].map(([k,l])=>`<label class="f">${l}</label><div class="seg" data-k="${k}">${["погано","так собі","добре"].map((x,i)=>`<button class="${e[k]===i?"on":""}" data-n="${i}">${x}</button>`).join("")}</div>`).join("")}
+   <label class="f">Симптоми, загострення</label><input id="dy-sym" value="${esc(e.sym||"")}" placeholder="Напр.: головний біль, тиск 150/90">
+   <label class="f">Емоційні події, стреси</label><input id="dy-note" value="${esc(e.note||"")}">
+   <div class="row" style="margin-top:12px"><button class="btn" id="dy-save">Зберегти запис</button>${diary[key]?`<button class="btn sec" id="dy-del">Видалити</button>`:""}</div></div>`;
+  openSheet(fmtDate(t),h);
+  const st={...e};
+  document.querySelectorAll("#dy-e button").forEach(b=>b.onclick=()=>{st.e=+b.dataset.n;document.querySelectorAll("#dy-e button").forEach(x=>x.classList.toggle("on",x===b))});
+  document.querySelectorAll(".seg[data-k]").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{st[sg.dataset.k]=+b.dataset.n;sg.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b))}));
+  $("dy-save").onclick=()=>{st.sym=$("dy-sym").value.trim();st.note=$("dy-note").value.trim();const ph=phaseInfo(t);st.ms=sIdx(AST.lonAt("mo",t));st.ph=ph.book.n;diary[key]=st;store.set("astro-diary",diary);closeSheet();renderCal()};
+  if($("dy-del"))$("dy-del").onclick=()=>{delete diary[key];store.set("astro-diary",diary);closeSheet();renderCal()}}
+function diaryStats(){const ent=Object.entries(diary);
+  let h=`<div class="card"><h2>📓 Мої закономірності</h2>`;
+  if(ent.length<5)return h+`<div class="small">Натискайте на день у календарі й записуйте самопочуття. Після кількох тижнів записів тут з'являться закономірності: середня енергія і симптоми за знаками та фазами Місяця. Зараз записів: <b>${ent.length}</b>.</div>${ul(DIARY_HOWTO)}</div>`;
+  const bySign=SIGNS.map((s,i)=>{const r=ent.filter(([k,v])=>v.ms===i);const en=r.filter(([k,v])=>v.e).map(([k,v])=>v.e);return {s,n:r.length,avg:en.length?en.reduce((a,b)=>a+b,0)/en.length:null,sym:r.filter(([k,v])=>v.sym).length}});
+  const all=ent.filter(([k,v])=>v.e).map(([k,v])=>v.e);const avg=all.reduce((a,b)=>a+b,0)/(all.length||1);
+  h+=`<div class="small mute">Записів: ${ent.length}. Середня енергія: <b>${avg.toFixed(1)}</b>.</div>`+tbl(["Місяць у","Днів","Енергія","Симптоми"],bySign.filter(x=>x.n).map(x=>[`${x.s.g} ${x.s.n}`,x.n,x.avg!=null?`<span style="color:${x.avg<avg-1?"#ff9a9a":x.avg>avg+1?"#8ff0c0":"inherit"}">${x.avg.toFixed(1)}</span>`:"—",x.sym?`${x.sym} (${Math.round(x.sym/x.n*100)}%)`:"—"]));
+  const low=bySign.filter(x=>x.n>=2&&x.avg!=null&&x.avg<avg-1);if(low.length)h+=`<div class="warn">Знижена енергія, коли Місяць у: <b>${low.map(x=>x.s.loc).join(", ")}</b>. Органи цих знаків: ${low.map(x=>x.s.org.toLowerCase()).join("; ")}.</div>`;
+  const byPh=PHASES.map(ph=>{const en=ent.filter(([k,v])=>v.ph===ph.n&&v.e).map(([k,v])=>v.e);return [ph.i+" "+ph.n,en.length,en.length?(en.reduce((a,b)=>a+b,0)/en.length).toFixed(1):"—"]});
+  h+=`<h3>За фазами</h3>`+tbl(["Фаза","Днів","Енергія"],byPh);
+  return h+`</div>`}
+
+/* ---------- Довідник ---------- */
+const ART=[
+ {id:"about-book",t:"Про книгу та межі методу",i:"📖",ch:"Вступ, розд. XXI.2",b:()=>`<p>«Медична астрологія» — пізнавальний путівник однією з найдавніших систем осмислення здоров'я людини. Ця книга — не медичний довідник і не магічний рецептник, а цікавий спосіб подивитися на своє здоров'я крізь призму планетарних ритмів, зодіакальних відповідностей та місячних циклів.</p><h3>Чого медична астрологія НЕ може і НЕ повинна робити</h3>${ul(LIMITS)}`},
+ {id:"history",t:"Коріння: від шумерів до сучасності",i:"🏺",ch:"Розділ 1",b:()=>HISTORY.map(x=>`<p>${x}</p>`).join("")},
+ {id:"signs",t:"Анатомія зодіаку: 12 знаків",i:"♈",ch:"Розділ 2, Додаток Б",b:()=>`<p>Дванадцять знаків зодіаку управляють дванадцятьма зонами тіла — від голови (Овен) до ніг (Риби): тіло людини є дзеркалом Всесвіту.</p><div class="list">${SIGNS.map((s,i)=>`<div class="it" onclick="openSign(${i})"><div class="gl">${s.g}</div><div><b>${s.n} <span class="tiny mute">${s.d}</span></b><small>${s.org}</small></div><span class="ch">›</span></div>`).join("")}</div>`},
+ {id:"planets",t:"Планети як лікарі і судді здоров'я",i:"🪐",ch:"Розділ 3, Додаток А",b:()=>`<p>Якщо знаки зодіаку вказують «де» схильність, то планети показують «яка» її природа.</p><div class="list">${PORD.map(k=>`<div class="it" onclick="openPlanet('${k}')"><div class="gl">${PL[k].g}</div><div><b>${PL[k].n}</b><small>${PL[k].org}</small></div><span class="ch">›</span></div>`).join("")}</div><div class="warn">${PL.sa.extra}</div>`},
+ {id:"houses",t:"Дванадцять будинків",i:"🏛",ch:"Розділ 4",b:()=>`<p>Будинки показують, <i>у якій сфері</i> розгортається планетарна та зодіакальна енергія. Для медичного аналізу вирішальні чотири будинки:</p>${tbl(["Будинок","Назва","Медичне значення"],[1,6,8,12].map(n=>[n+"-й",HOUSES[n][0],HOUSES[n][1]]))}<p class="small">Ключовий принцип: несприятливі планети в 6-му, 8-му або 12-му будинках підвищують схильність до захворювань відповідних систем. Асцендент (куспид 1-го будинку) — найважливіша точка для оцінки загальної конституції.</p><h3>Усі будинки</h3>${tbl(null,HOUSE_NAMES.map((n,i)=>[(i+1)+"-й",n]))}`},
+ {id:"aspects",t:"Аспекти: мова напруги і гармонії",i:"📐",ch:"Розділ 5, Додаток В",b:()=>`<p>Аспект — кутова відстань між двома планетами. У медичній астрології найважливіші жорсткі аспекти — кон'юнкція, квадратура та опозиція.</p>${tbl(["Аспект","Кут","Характер","Медичне значення"],ASPECTS.map(a=>[`${a.g} ${a.n}`,a.a+"°",a.ch,a.med]).concat([[ASP_MINOR.n,ASP_MINOR.a,ASP_MINOR.ch,ASP_MINOR.med]]))}`},
+ {id:"formulas",t:"Формули хвороб за Синицею",i:"🔬",ch:"Розділи 5.2, 13",b:()=>`<p>«Практична медична астрологія» В.С. Синиці (Київ: Здоров'я, 2002) — перше вітчизняне видання, що систематично поєднало клінічні поняття зі структурою натальної карти.</p><h3>Алгоритм «формули хвороби»</h3><ol>${SINYTSA.map(x=>`<li>${x}</li>`).join("")}</ol><h3>П'ять компонентів формули</h3><ol>${SINYTSA5.map(x=>`<li>${x}</li>`).join("")}</ol><h3>Зведена таблиця</h3>${tbl(["Система","Індикатори"],FORMULAS.map(f=>[`<b>${f.n}</b>`,f.f]))}<div class="row"><button class="btn sm" onclick="closeSheet();go('chart')">Перевірити мою карту →</button></div>`},
+ {id:"critdays",t:"Критичні дні та прогноз загострень",i:"📈",ch:"Розділ 6",b:()=>`<p>Місячний місяць має чотири поворотні точки, де Сонце і Місяць утворюють жорсткі кути. Саме в ці моменти у хворих найчастіше відбуваються критичні зміни.</p>${tbl(["День","Зміна Місяця","Значення"],CRIT_DAYS)}<h3>Знак Місяця на початку хвороби</h3>${tbl(["Тип знаку","Прогноз"],Object.values(QUAL).map(q=>[q.n,q.ill]))}<p class="small">Зв'язок Місяця з Юпітером або Венерою в кризовий день — знак покращення; взаємодія з Марсом або Сатурном — сигнал ускладнень.</p><div class="row"><button class="btn sm" onclick="illnessStart()">Розрахувати критичні дні моєї хвороби</button></div>`},
+ {id:"surgery",t:"Місяць і хірургія",i:"✂",ch:"Розділ 7, Додаток Д",b:()=>`<h3>Класичні правила</h3>${ul(SURG_RULES)}<h3>Золоте правило</h3><p><b>Не проводьте операцію на тому органі, яким управляє знак, у якому зараз знаходиться Місяць.</b></p>${tbl(["Місяць у…","Уникати операцій на…"],SIGNS.map(s=>[`${s.g} ${s.loc}`,s.surg]))}<h3>Місячний календар здоров'я</h3>${tbl(["Фаза","Дні","Рекомендації","Уникати"],PHASES.map(p=>[p.i+" "+p.n,p.days,p.rec,p.av]))}<div class="row"><button class="btn sm" onclick="surgPlanner()">Підібрати дату для планової процедури</button></div>`},
+ {id:"natal",t:"Натальна карта і конституція",i:"✴︎",ch:"Розділ 8",b:()=>`<p>Натальна карта — «космічний паспорт» здоров'я людини.</p>${tbl(["Елемент","Медичне значення"],[["Асцендент (ASC)","Загальна конституція, тип тіла, природна витривалість і вразливість"],["Управитель ASC","«Планета-охоронець» тіла. Її аспекти — загальний рівень здоров'я протягом усього життя"],["Сонце","Серцево-судинна система, хребет, загальна вітальність"],["Місяць","Травна система, емоційний стан, баланс рідин"],["Сатурн","Де стоїть — там найімовірніше хронічні захворювання (Сатурн у Близнюках → хронічні легеневі)"]])}<h3>Сонячне повернення</h3><p>Щороку в день народження Сонце повертається до своєї натальної точки. Карта цього моменту — «медичний прогноз» на 12 місяців. Особливо важливий «передсонячний місяць» — останні 30 днів перед днем народження.</p><h3>Чотири конституційні типи</h3>${tbl(["Стихія","Знаки","Конституція","Слабкості","Рекомендації"],Object.values(ELEM).map(e=>[e.i+" "+e.n,e.signs,e.con,e.weak,e.rec]))}`},
+ {id:"axes",t:"Полярні осі, критичні ступені",i:"⚖",ch:"Розділ 9, Додаток Г",b:()=>`<h3>Полярні осі тіла</h3>${tbl(["Вісь","Органи полюсів","Взаємодія патологій"],AXES.map(a=>[`${SIGNS[a[0]].g} ${SIGNS[a[0]].n} ↔ ${SIGNS[a[1]].g} ${SIGNS[a[1]].n}`,a[2],a[3]]))}<h3>Критичні ступені зодіаку</h3><p class="small">Якщо планета в натальній карті стоїть на критичному ступені — її медичне значення посилюється.</p>${tbl(["Тип знаків","Ступені","Значення"],[["Кардинальні: Овен, Рак, Терези, Козоріг",QUAL.card.critT,QUAL.card.critM],["Фіксовані: Телець, Лев, Скорпіон, Водолій",QUAL.fix.critT,QUAL.fix.critM],["Змінні: Близнюки, Діва, Стрілець, Риби",QUAL.mut.critT,QUAL.mut.critM]])}<h3>Сатурнові цикли: «іспити тіла» кожні 7 років</h3>${tbl(["Вік","Аспект Сатурна","Значення"],SATURN.map(s=>s.slice(0,3)))}`},
+ {id:"transits",t:"Транзити планет",i:"🔭",ch:"Розділ 10",b:()=>`<p>Якщо натальна карта — «статична конституція», то транзити — «динамічний прогноз»: коли і які схильності активізуються.</p>${tbl(["Транзит","Тривалість","Медичні прояви"],TRANSITS)}<div class="warn">Правило «подвійного підтвердження»: хвороба прогнозується надійно, коли три незалежні індикатори одночасно вказують на одну точку. Поодинокий транзит сам по собі рідко спричиняє серйозне захворювання.</div>`},
+ {id:"diet",t:"Астродієтетика",i:"🍽",ch:"Розділ 11",b:()=>`<p>Слабка або напружена планета вказує на нестачу відповідних поживних речовин.</p>${tbl(["Планета","Продукти","Мікроелементи та трави"],["su","mo","ma","me","ju","ve","sa"].map(k=>[PL[k].g+" "+PL[k].n,PL[k].food,PL[k].micro]))}<h3>Харчування за знаком</h3>${tbl(null,SIGNS.map(s=>[s.g+" "+s.n,s.food]))}`},
+ {id:"psycho",t:"Психосоматика",i:"🧠",ch:"Розділ 12",b:()=>`<h3>Емоції як планетарні сигнали</h3>${tbl(["Планета","Емоційний принцип","Пригнічений стан → хвороба"],["mo","ma","sa","ne","pl"].map(k=>[PL[k].g+" "+PL[k].n,PL[k].psy,PL[k].psyD]))}<h3>Психосоматичні «формули» знаків</h3>${tbl(["Знак","Конфлікт","Прояв"],SIGNS.map(s=>[s.g+" "+s.n,s.ps,s.psb]))}`},
+ {id:"diaryart",t:"Астрологічний щоденник здоров'я",i:"📓",ch:"Розділ 14",b:()=>`<p>Ведення особистого астромедичного щоденника — найпростіший спосіб виявити свої індивідуальні закономірності.</p><h3>Що фіксувати щодня</h3>${ul(DIARY_HOWTO)}<p>Після 3–6 місяців ведення щоденника починають вимальовуватися чіткі закономірності. Наприклад: кожного разу, коли Місяць входить у Скорпіон, загострюється мігрень; у дні Місяця в Раку — підвищений апетит і емоційна вразливість.</p><div class="row"><button class="btn sm" onclick="closeSheet();openDay(Date.now())">Записати сьогодні</button></div>`},
+ {id:"annual",t:"Річні цикли та чотири критичні точки",i:"🎯",ch:"Розділи 15–16",b:()=>`<h3>Три критичні зони</h3>${tbl(["Зона","Коли","Характер","Стратегія"],ZONES.map(z=>z.slice(0,4)))}${ZONES.map(z=>`<p class="small"><b>${z[0]}:</b> ${z[4]}</p>`).join("")}<h3>Система чотирьох точок</h3>${tbl(["Точка","Кут / коли","Медичний характер"],POINTS.map(p=>p.slice(0,3)))}<h3>Друга квадратура (270°)</h3><p class="small">«Фінальний іспит» перед закриттям річного кола — найважча з чотирьох точок.</p>${ul(Q2SIGNS)}${tbl(["Знак народження","Через 9 міс. Сонце в…","Органи під навантаженням"],SIGNS.map((s,i)=>[`${s.g} ${s.n} (${s.mon})`,SG(i+9).n,s.q2]))}<h3>Річний календар здоров'я</h3>${tbl(["Квартал","Тема","Стратегія"],QUARTERS)}<h3>Графік профілактичних обстежень</h3>${tbl(["Момент","Обстеження"],POINTS.map(p=>[p[0],p[3]]))}`},
+ {id:"moontransit",t:"Транзит Місяця через знаки",i:"☾",ch:"Розділ XVII",b:()=>`<p>Місяць перебуває в кожному знаку приблизно 2–2,5 дні, здійснюючи повний оберт за 29,5 дня. Щоразу активізуються органи відповідного знаку.</p>${tbl(["Місяць у","Органи","Прояви","Порада"],SIGNS.map(s=>[s.g+" "+s.n,s.mo[0],s.mo[1],s.mo[2]]))}<h3>Особливо сильні місячні транзити</h3>${ul(STRONG_MOON)}`},
+ {id:"phenom",t:"Особливі феномени: затемнення, ретроградність",i:"🌘",ch:"Розділ XVIII",b:()=>{const ne=nextEvents(Date.now());return `<h3>Затемнення</h3>${tbl(["Тип","Характер","Медичне значення"],ECLIPSE)}<p class="small">Якщо затемнення відбувається у вашому знаку або в знаку опозиції — цей рік особливо значущий для здоров'я. Уникайте планових операцій протягом двох тижнів навколо дати затемнення.</p><div class="small">Найближчі затемнення: ${ne.ecl.map(e=>`<b>${fmtDate(e.t)}</b> (${e.full?"місячне":"сонячне"}, у ${SG(sIdx(AST.lonAt(e.full?"mo":"su",e.t))).loc})`).join("; ")}</div><h3>Меркурій ретроградний</h3><p class="small">Тричі на рік приблизно по 3 тижні. Органи Меркурія — нервова система, легені, ШКТ.</p>${tbl(["Чого уникати","Що оптимально"],MERC_RX.av.map((x,i)=>[x,MERC_RX.ok[i]]))}<h3>Марс ретроградний</h3><p class="small">Приблизно раз на два роки на ~10 тижнів.</p>${ul(MARS_RX)}<div class="warn">Під час ретроградного Марса скоротіть тренування на 30–50%; уникайте силових видів спорту та планових операцій. Практикуйте йогу, тай-чі, плавання.</div><h3>Юпітер і Сатурн</h3><p class="small">${PL.ju.cyc}</p><p class="small">${PL.sa.cyc}</p>`}},
+ {id:"herbs",t:"Астрологічна фітотерапія",i:"🌿",ch:"Розділ XIX",b:()=>`<p>Принцип Миколи Кулпепера: «подоба управляє схожим» — рослина Сонця лікує серце, рослина Місяця — шлунок.</p>${tbl(["Планета","Рослини","Напрямок","День збирання"],["su","mo","ma","me","ju","ve","sa","ne","pl"].map(k=>[PL[k].g+" "+PL[k].n,PL[k].herbs,PL[k].hdir,PL[k].hday]))}<div class="alert">Рослини Плутона (омела біла, болиголов, мухомор) — застосовувати ВИКЛЮЧНО під керівництвом досвідченого фітотерапевта. Самолікування може бути надзвичайно небезпечним!</div><h3>Що пити при ослабленій планеті</h3>${ul(["su","mo","ma","me","ju","ve","sa"].map(k=>`Слаб${["mo","me","ma","ju","sa"].includes(k)?"кий":"ке"} ${PL[k].n} → ${PL[k].whb}`.replace("Слабке Венера","Слабка Венера")))}`},
+ {id:"profile-howto",t:"Як скласти власний астромедичний профіль",i:"🧭",ch:"Розділ XX",b:()=>`<ol><li><b>Знак народження (Сонце)</b> → органи та системи — перша «зона уваги».</li><li><b>Знак Місяця</b> → емоційно вразливі органи та патерни психосоматики.</li><li><b>Асцендент</b> → загальна конституція та природна витривалість.</li><li><b>Сатурн</b> → «хронічна зона».</li><li><b>Знак 6-го будинку</b> → поточний стан здоров'я.</li><li><b>Чотири критичні точки:</b> день народження + 3, + 6, + 9 місяців.</li><li><b>Астромедичний щоденник:</b> через 3–6 місяців — особисті закономірності.</li></ol><div class="good">Застосунок робить кроки 1–6 автоматично на вкладці «Моя карта», а крок 7 — у «Календарі».</div><div class="row"><button class="btn sm" onclick="closeSheet();go('chart')">Мій профіль →</button></div>`},
+ {id:"integ",t:"Інтегративна медицина",i:"☯",ch:"Розділ XXI",b:()=>`<p>Медична астрологія є насамперед діагностично-профілактичним інструментом: прогнозування оптимальних часових вікон, профілактика конституційних слабкостей, холістичне розуміння здоров'я.</p>${tbl(["Система","Спільний принцип","Синергія"],INTEG)}<h3>Межі методу</h3>${ul(LIMITS)}`},
+ {id:"cases",t:"Клінічні приклади",i:"🩺",ch:"Розділ XXII",b:()=>`<p class="small mute">Умовні дані в стилі підручника В.С. Синиці — узагальнені образи, а не конкретні особи.</p>${CASES_CLIN.map((c,i)=>`<h3>Приклад ${i+1}. ${c.t}</h3><p class="small"><b>Умовні дані:</b> ${c.data}</p>${c.rows?tbl(["Елемент","Значення"],c.rows):""}<p class="small"><b>Формула:</b> ${c.f}</p><p class="small"><b>Рекомендації:</b> ${c.rec}</p>`).join("")}`},
+ {id:"seasons",t:"Календар здоров'я: пори року",i:"🍂",ch:"Розділ XXIII",b:()=>`${tbl(["Пора","Знаки","Характерні хвороби","Рекомендації"],SEASONS.map(s=>[`${s.i} ${s.n}<br><span class="tiny mute">${s.m}</span>`,s.s,s.ill,s.rec]))}<p class="small">«Кардинальні точки» — рівнодення та сонцестояння (≈ 21 березня, 22 червня, 23 вересня, 22 грудня) — «шарніри» року: особливо чутливі люди відчувають коливання самопочуття.</p>`},
+ {id:"ages",t:"Астромедицина для різних вікових груп",i:"👪",ch:"Розділ XXIV",b:()=>tbl(["Вік","Цикл","Значення","Рекомендації"],AGES.filter((a,i)=>![5,7,9].includes(i)).map(a=>[a[1]>100?`${a[0]}+`:`${a[0]}–${a[1]}`,a[2],a[3],a[4]]))},
+ {id:"science",t:"Медична астрологія і наука",i:"🔬",ch:"Розділ XXV",b:()=>`<p>Медична астрологія як система не визнана науковою медициною. Однак деякі її базові принципи знаходять часткове відображення в сучасних наукових дисциплінах.</p>${tbl(["Дисципліна","Відкриття","Резонанс"],SCIENCE)}<p class="small"><b>Висновок:</b> медична астрологія не є наукою, але деякі її спостереження передбачали явища, які наукова медицина підтвердила пізніше. Це дозволяє розглядати її як систему народних спостережень, що заслуговує поважного та уважного ставлення.</p>`},
+ {id:"daily",t:"Практичні поради на кожен день",i:"☀",ch:"Розділ XXVI",b:()=>`<h3>Ранковий ритуал (5–10 хвилин)</h3><ol>${MORNING.map(x=>`<li>${x}</li>`).join("")}</ol><h3>Тижневий ритм: планетарні дні</h3>${tbl(["День","Планета","Органи","Трави","Активність"],WEEK.map(w=>[w[0],PL[w[1]].g+" "+PL[w[1]].n,w[2],w[3],w[4]]))}<p class="small">Традиція збереглася в назвах: Monday (Moon-day), Saturday (Saturn-day), Sunday (Sun-day).</p>`},
+ {id:"faq",t:"Поширені питання",i:"❓",ch:"Розділ XXVII",b:()=>FAQ.map(f=>`<h3>${f[0]}</h3><p class="small">${f[1]}</p>`).join("")},
+ {id:"clock",t:"Годинник органів ТКМ",i:"🕐",ch:"Розділ XXVIII",b:()=>`<p>Кожен із 12 головних меридіанів має двогодинний пік активності; через 12 годин після піку — мінімум, коли орган найбільш вразливий. Якщо людина регулярно прокидається в один і той самий час ночі — це сигнал від відповідного меридіана.</p>${tbl(["Час","Меридіан","Загострення","Що допомагає","Знак / планета"],ORGCLOCK.map(r=>[`<b>${String(r[0]).padStart(2,"0")}–${String((r[0]+2)%24).padStart(2,"0")}</b>`,r[1]+"<br><span class='tiny mute'>"+r[2]+"</span>",r[3],r[4],r[7]]))}<h3>«Правило трьох кроків» при загостренні</h3><ol><li>Зафіксуйте точний час: ведіть щоденник 2–3 тижні.</li><li>Визначте орган за годинником.</li><li>Підтвердіть через натальну карту: чи відповідна планета слабка або напружена. Збіг двох систем — сигнал для звернення до лікаря відповідного профілю.</li></ol><h3>Добовий розпорядок</h3>${tbl(["Час","Рекомендовано","Уникати"],[...ORGCLOCK.slice(1),ORGCLOCK[0]].map(r=>[`${String(r[0]).padStart(2,"0")}–${String((r[0]+2)%24).padStart(2,"0")}`,r[5],r[6]]))}<div class="good">Лягати спати до 23:00 — один із найбільш науково обґрунтованих принципів здоров'я.</div>`},
+ {id:"concl",t:"Висновки: зірки підказують — вибір за вами",i:"✨",ch:"Висновки, епілог",b:()=>`<p>Людина живе в ритмах. Ігнорування цих ритмів веде до хвороби. Усвідомлення та повага до них — до здоров'я.</p><ol>${CONCL.map(x=>`<li>${x}</li>`).join("")}</ol><p style="text-align:center;font-style:italic;color:var(--gold2)">«Зірки не керують людиною — вони лише пропонують ритм. Людина сама обирає, як танцювати.»</p>`},
+ {id:"abbr",t:"Скорочення та література",i:"🔤",ch:"Довідкові матеріали",b:()=>`${tbl(null,ABBR)}<h3>Рекомендована література</h3><ol class="small"><li>Синиця В.С. Практична медична астрологія. — Київ: Здоров'я, 2002.</li><li>Hill J. The Astrological Body Types. — Spica Publications, 1997.</li><li>Culpeper N. Complete Herbal. — London, 1653.</li><li>Paracelsus. Das Buch Paragranum. — Frankfurt, 1565.</li><li>Dykes B. Traditional Astrology for Today. — Cazimi Press, 2011.</li><li>Greenbaum D. Temperament: Astrology's Forgotten Key. — The Wessex Astrologer, 2005.</li><li>Cornell H.L. Encyclopaedia of Medical Astrology. — New York, 1933.</li><li>Reinhart M. Chiron and the Healing Journey. — CPA Press, 2010.</li><li>Gunzburg D. The Decumbiture Book. — Bournemouth, 2006.</li><li>Hankins J. Medical Astrology in Practice. — ACS Publications, 2019.</li></ol>`}];
+function openArt(id){const a=ART.find(x=>x.id===id);openSheet(a.t,`<div class="tiny mute" style="margin-bottom:6px">${a.ch}</div>${a.b()}${DISC}`)}
+function openSign(i){const s=SIGNS[i],E=ELEM[s.el],Q=QUAL[s.q],ax=AXES.find(a=>a[0]===i||a[1]===i),opp=ax[0]===i?ax[1]:ax[0];
+  openSheet(`${s.g} ${s.n}`,`<div class="row wrap"><span class="pill gold">${s.d}</span><span class="pill">${E.i} ${E.n}</span><span class="pill">${Q.n}</span><span class="pill">Управитель: ${s.ruler}</span></div>
+  <div class="card" style="margin-top:10px"><div class="kv"><b>Органи</b><span>${s.org}</span><b>Схильності</b><span>${s.tend}</span></div></div>
+  <h3>🧠 Психосоматика</h3><p class="small">${s.ps} → <b>${s.psb.toLowerCase()}</b></p>
+  <h3>☾ Місяць у ${s.loc}</h3><div class="kv small"><b>Органи</b><span>${s.mo[0]}</span><b>Прояви</b><span>${s.mo[1]}</span><b>Порада</b><span>${s.mo[2]}</span><b>Операції</b><span>уникати на: ${s.surg.toLowerCase()}</span></div>
+  <h3>🍽 Харчування</h3><p class="small">${s.food}</p>
+  <h3>⚖ Полярна вісь: ${s.n} ↔ ${SIGNS[opp].n}</h3><p class="small">${ax[2]}. ${ax[3]}.</p>
+  <h3>🎯 Друга квадратура для народжених під цим знаком</h3><p class="small">Через 9 місяців після дня народження навантажені: <b>${s.q2.toLowerCase()}</b>.</p>
+  <h3>Стихія ${E.n.toLowerCase()}</h3><p class="small">${E.con}. Слабкості: ${E.weak.toLowerCase()}. Рекомендації: ${E.rec.toLowerCase()}.</p>
+  <p class="small">${Q.n} знак: якщо хвороба почалася, коли Місяць у такому знаку — ${Q.ill.toLowerCase()}. Критичні ступені: ${Q.critT}.</p>${DISC}`)}
+function openPlanet(k){const p=PL[k];const doms=p.dom?p.dom.map(i=>SIGNS[i].n).join(", "):"";
+  const ex=["su","mo","me","ve","ma","ju","sa"].includes(k)?p.dom.map(i=>SIGNS[(i+6)%12].n).join(", "):"";
+  openSheet(`${p.g} ${p.n}`,`<div class="card"><div class="kv"><b>Органи</b><span>${p.org}</span><b>Слабка →</b><span>${p.weak}</span><b>Сильна →</b><span>${p.strong}</span><b>Психологія</b><span>${p.psy}</span>${p.psyD?`<b>Пригнічення</b><span>${p.psyD}</span>`:""}</div></div>
+  ${doms?`<h3>Гідності</h3><div class="small">Обитель: <b>${doms}</b>${p.exa!=null?` · Екзальтація: <b>${SIGNS[p.exa].n}</b>`:""}${ex?` · Вигнання: <b>${ex}</b>`:""}${p.exa!=null&&ex?` · Падіння: <b>${SIGNS[(p.exa+6)%12].n}</b>`:""}</div>`:""}
+  ${p.food?`<h3>🍽 Харчування</h3><p class="small">${p.food}. ${p.micro}.</p>`:""}
+  <h3>🌿 Рослини</h3><p class="small">${p.herbs}${p.hdir?` — ${p.hdir.toLowerCase()}`:""}${p.hday?`. День збирання: ${p.hday.toLowerCase()}`:""}.</p>${p.whb?`<p class="small"><b>При ослабленні:</b> ${p.whb}</p>`:""}
+  ${p.day?`<h3>📅 День тижня</h3><p class="small">${p.day}</p>`:""}${p.cyc?`<h3>Цикл</h3><p class="small">${p.cyc}</p>`:""}${p.extra?`<div class="warn">${p.extra}</div>`:""}
+  ${k==="me"?`<h3>Ретроградний Меркурій</h3>${tbl(["Уникати","Оптимально"],MERC_RX.av.map((x,i)=>[x,MERC_RX.ok[i]]))}`:""}${k==="ma"?`<h3>Ретроградний Марс</h3>${ul(MARS_RX)}`:""}${DISC}`)}
+/* пошук хвороб/органів */
+const norm=s=>String(s).toLowerCase().replace(/[’ʼ`]/g,"'").replace(/ё/g,"е");
+const stem=w=>w.length>6?w.slice(0,w.length-2):w.length>4?w.slice(0,w.length-1):w;
+let IDX=null;
+function buildIdx(){IDX=[];
+  SIGNS.forEach((s,i)=>IDX.push({t:`${s.g} ${s.n}`,sub:"Знак зодіаку · "+s.d,txt:[s.n,s.org,s.tend,s.ps,s.psb,s.food,...s.mo,s.surg,s.q2].join(" "),k:s.org+" "+s.tend,go:()=>openSign(i),show:[["Органи",s.org],["Схильності",s.tend],["Психосоматика",s.psb],["Місяць у знаку",s.mo[0]+"; "+s.mo[1]],["Друга квадратура",s.q2],["Харчування",s.food]]}));
+  PORD.forEach(k=>{const p=PL[k];IDX.push({t:`${p.g} ${p.n}`,sub:"Планета",txt:[p.n,p.org,p.weak,p.psy,p.psyD,p.food,p.micro,p.herbs,p.hdir].join(" "),k:p.org+" "+p.weak,go:()=>openPlanet(k),show:[["Органи",p.org],["При ослабленні",p.weak],["Трави",p.herbs],["Напрямок трав",p.hdir],["Продукти",p.food]]})});
+  FORMULAS.forEach(f=>IDX.push({t:"🔬 "+f.n,sub:"Формула хвороби (Синиця)",txt:f.n+" "+f.f,go:()=>openArt("formulas"),show:[["Формула",f.f]]}));
+  ORGCLOCK.forEach(r=>IDX.push({t:`🕐 ${String(r[0]).padStart(2,"0")}–${String((r[0]+2)%24).padStart(2,"0")} · меридіан ${r[1]}`,sub:"Годинник органів ТКМ",txt:[r[1],r[2],r[3],r[4]].join(" "),go:()=>openArt("clock"),show:[["Загострення",r[3]],["Допомагає",r[4]]]}));
+  SEASONS.forEach(s=>IDX.push({t:`${s.i} ${s.n}`,sub:"Пора року",txt:s.ill+" "+s.rec,go:()=>openArt("seasons"),show:[["Хвороби",s.ill]]}));
+  ART.forEach(a=>IDX.push({t:a.i+" "+a.t,sub:"Розділ книги · "+a.ch,txt:a.t,go:()=>openArt(a.id),show:[]}));}
+function search(q){if(!IDX)buildIdx();const words=norm(q).split(/[^a-zа-яіїєґ'0-9]+/i).filter(w=>w.length>=3).map(stem);if(!words.length)return [];
+  return IDX.map(e=>{const T=norm(e.txt+" "+e.t);let sc=0;for(const w of words){if(T.includes(w))sc+=norm(e.t).includes(w)?3:(e.k&&norm(e.k).includes(w)?2:1);else return null}return {e,sc}}).filter(Boolean).sort((a,b)=>b.sc-a.sc)}
+function hl(s,words){let r=esc(s);for(const w of words){r=r.replace(new RegExp("("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"[а-яіїєґ']*)","gi"),"<mark>$1</mark>")}return r}
+const CHIPS=["серце","шлунок","печінка","нирки","легені","кістки","суглоби","щитоподібна","кишківник","нервова","шкіра","імунітет","мігрень","тиск","безсоння","алергії","набряки","депресія","репродуктивна","вени"];
+function renderRef(){const v=$("v-ref");
+  v.innerHTML=`<div class="card"><h2>⌕ Пошук хвороб і органів</h2><input id="q" placeholder="Напр.: печінка, гастрит, безсоння, Сатурн…" autocomplete="off"><div class="chips">${CHIPS.map(c=>`<button data-c="${c}">${c}</button>`).join("")}</div><div id="sr" class="sr"></div></div>
+  <div class="card"><h2>♈ Знаки зодіаку</h2><div class="list">${SIGNS.map((s,i)=>`<div class="it" onclick="openSign(${i})"><div class="gl">${s.g}</div><div><b>${s.n} <span class="tiny mute">${s.d}</span></b><small>${s.org}</small></div><span class="ch">›</span></div>`).join("")}</div></div>
+  <div class="card"><h2>🪐 Планети</h2><div class="list">${PORD.map(k=>`<div class="it" onclick="openPlanet('${k}')"><div class="gl">${PL[k].g}</div><div><b>${PL[k].n}</b><small>${PL[k].org}</small></div><span class="ch">›</span></div>`).join("")}</div></div>
+  <div class="card"><h2>📖 Розділи книги</h2><div class="list">${ART.map(a=>`<div class="it" onclick="openArt('${a.id}')"><div class="gl">${a.i}</div><div><b>${a.t}</b><small>${a.ch}</small></div><span class="ch">›</span></div>`).join("")}</div></div>
+  <div class="card"><h2>🛠 Інструменти</h2><div class="list"><div class="it" onclick="surgPlanner()"><div class="gl">✂</div><div><b>Підбір дати для процедури</b><small>За Місяцем, фазою, затемненнями та ретро-Меркурієм</small></div><span class="ch">›</span></div><div class="it" onclick="illnessStart()"><div class="gl">📈</div><div><b>Критичні дні хвороби</b><small>Дні 4, 7, 14, 21 і знак Місяця на початку хвороби</small></div><span class="ch">›</span></div></div></div>${DISC}`;
+  const run=()=>{const q=$("q").value,res=search(q),words=norm(q).split(/[^a-zа-яіїєґ'0-9]+/i).filter(w=>w.length>=3).map(stem);
+    $("sr").innerHTML=!q.trim()?"":res.length?res.slice(0,25).map((r,i)=>`<div class="hit" data-i="${i}"><b>${r.e.t}</b><small>${r.e.sub}</small>${r.e.show.filter(s=>s[1]&&words.some(w=>norm(s[1]).includes(w))).slice(0,3).map(s=>`<div class="small">${s[0]}: ${hl(s[1],words)}</div>`).join("")}</div>`).join(""):`<div class="empty">Нічого не знайдено. Спробуйте інше слово.</div>`;
+    $("sr").querySelectorAll(".hit").forEach(el=>el.onclick=()=>res[+el.dataset.i].e.go())};
+  $("q").oninput=run;v.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{$("q").value=b.dataset.c;run()})}
+/* Інструмент: підбір дати процедури */
+function surgPlanner(){openSheet("Підбір дати для процедури",`<label class="f">Орган / зона процедури</label><select id="sp-s">${SIGNS.map((s,i)=>`<option value="${i}">${s.surg} (${s.n})</option>`).join("")}</select><label class="f">Шукати з дати</label><input type="date" id="sp-d" value="${ymd(Date.now())}"><label class="f">Період, днів</label><select id="sp-n"><option>30</option><option selected>60</option><option>90</option></select><div style="margin-top:12px"><button class="btn" id="sp-go">Підібрати</button></div><div id="sp-r" style="margin-top:12px"></div>${DISC}`);
+  $("sp-go").onclick=()=>{const si=+$("sp-s").value,[y,m,d]=$("sp-d").value.split("-").map(Number),n=+$("sp-n").value,from=new Date(y,m-1,d).getTime();
+    const ev=syzygies(from-20*DAY,from+(n+20)*DAY),ecl=ev.filter(e=>e.ecl),rows=[];
+    for(let i=0;i<n;i++){const t=from+i*DAY+12*3600000;const ms=sIdx(AST.lonAt("mo",t)),ph=phaseInfo(t),P=AST.positions(t);const why=[];let ok=true;
+      if(ms===si){ok=false;why.push("Місяць у знаку органу")}
+      if(ph.book.n==="Повний місяць"){ok=false;why.push("повний місяць")}
+      if(ecl.some(e=>Math.abs(e.t-t)<14*DAY)){ok=false;why.push("±2 тижні від затемнення")}
+      if(P.me.retro){ok=false;why.push("ретро-Меркурій")}
+      if(P.ma.retro)why.push("ретро-Марс");
+      const md=x=>{let dd=Math.abs(n360(P.mo.lon-P[x].lon));return dd>180?360-dd:dd};
+      if(["ma","sa"].some(x=>[0,90,180].some(A=>Math.abs(md(x)-A)<5))){ok=false;why.push("Місяць у жорсткому аспекті з Марсом/Сатурном")}
+      const V=voc(t);if(t>V.start&&t<V.end){ok=false;why.push("Місяць без курсу")}
+      const best=ok&&ph.book.n==="Спадаючий Місяць";rows.push({t,ms,ph,ok,best,why})}
+    const good=rows.filter(r=>r.ok);
+    $("sp-r").innerHTML=`<div class="small mute">Перевірено ${n} днів (полудень). Сприятливих: ${good.length}.</div>`+tbl(["Дата","Місяць","Оцінка"],rows.map(r=>[fmtDM(r.t)+`<br><span class="tiny mute">${WD[new Date(r.t).getDay()]}</span>`,`${SIGNS[r.ms].g} ${ph2(r.ph)}`,r.best?`<span class="pill ok">найкраще</span>`:r.ok?`<span class="pill">можна</span>`:`<span class="pill red">ні</span> <span class="tiny mute">${r.why.join(", ")}</span>`]))}}
+const ph2=ph=>ph.book.i;
+/* Інструмент: критичні дні хвороби */
+function illnessStart(){openSheet("Критичні дні хвороби",`<p class="small">Доктрина критичних днів — від Гіппократа: дні 4, 7, 14 і 20–21 від початку хвороби відповідають місячним кварталам.</p><label class="f">Дата і час початку хвороби</label><div class="grid2"><input type="date" id="il-d" value="${ymd(Date.now())}"><input type="time" id="il-t" value="12:00"></div><div style="margin-top:12px"><button class="btn" id="il-go">Розрахувати</button></div><div id="il-r" style="margin-top:12px"></div>${DISC}`);
+  $("il-go").onclick=()=>{const [y,m,d]=$("il-d").value.split("-").map(Number),[hh,mm]=($("il-t").value||"12:00").split(":").map(Number);const t0=new Date(y,m-1,d,hh,mm).getTime();
+    const m0=AST.lonAt("mo",t0),ms=sIdx(m0),S=SIGNS[ms];
+    const find=A=>{let t=t0+ (A/13.2)*DAY;for(let i=0;i<8;i++){let dd=n360(AST.lonAt("mo",t)-m0-A);if(dd>180)dd-=360;t-=dd/13.2*DAY;if(Math.abs(dd)<.01)break}return t};
+    const pts=[[90,"Перша квадратура","Перша криза — стабілізація або загострення"],[180,"Опозиція","Другий ключовий поворот"],[360,"Повернення до кон'юнкції","Третій критичний момент — найважливіший"],[450,"Наступна квадратура","Четверта контрольна точка"]];
+    const rows=pts.map(([A,n,mn])=>{const t=find(A===360?360:A===450?90+360:A);return [fmtDT(t)+`<br><span class="tiny mute">день ${Math.round((t-t0)/DAY)+1}</span>`,`<b>${n}</b><br><span class="small">${mn}</span>`]});
+    $("il-r").innerHTML=`<div class="warn">Місяць на початку хвороби — у ${S.loc} (${QUAL[S.q].n.toLowerCase()} знак): ${QUAL[S.q].ill.toLowerCase()}.</div>`+tbl(["Дата","Точка"],rows)+`<p class="small">Зв'язок Місяця з Юпітером або Венерою в кризовий день — знак покращення; з Марсом або Сатурном — сигнал ускладнень.</p><div class="alert">При погіршенні стану не чекайте «сприятливого дня» — звертайтеся до лікаря або телефонуйте 103.</div>`}}
+
+/* ---------- Тест ---------- */
+let QZ=null;
+function renderQuiz(){const v=$("v-quiz");
+  if(!QZ){const best=store.get("astro-quiz-best",null);
+    v.innerHTML=`<div class="card"><h2>✓ Тест за книгою</h2><p class="small">Питання з розділів книги: знаки, планети, аспекти, «формули хвороб», критичні точки, Місяць і хірургія, фітотерапія, годинник органів. Після кожної відповіді — пояснення.</p><div class="seg" id="qn"><button data-n="10" class="on">10 питань</button><button data-n="20">20</button><button data-n="${QUIZ.length}">Усі ${QUIZ.length}</button></div><button class="btn" id="qgo" style="width:100%">Почати</button>${best!=null?`<div class="small mute" style="margin-top:8px">Найкращий результат: ${best}%</div>`:""}</div>${DISC}`;
+    let n=10;v.querySelectorAll("#qn button").forEach(b=>b.onclick=()=>{n=+b.dataset.n;v.querySelectorAll("#qn button").forEach(x=>x.classList.toggle("on",x===b))});
+    $("qgo").onclick=()=>{const idx=QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5).slice(0,n);QZ={idx,i:0,ok:0,ans:null};renderQuiz()};return}
+  if(QZ.i>=QZ.idx.length){const pc=Math.round(QZ.ok/QZ.idx.length*100);const best=store.get("astro-quiz-best",0);if(pc>best)store.set("astro-quiz-best",pc);
+    v.innerHTML=`<div class="card" style="text-align:center"><div class="big">${pc}%</div><p>Правильних відповідей: <b>${QZ.ok}</b> з ${QZ.idx.length}</p><p class="small mute">${pc>=90?"Відмінно! Ви добре знаєте книгу.":pc>=70?"Добре! Перегляньте розділи, де були помилки.":"Варто повторити розділи «Довідника»."}</p><button class="btn" id="qre">Ще раз</button></div>`;$("qre").onclick=()=>{QZ=null;renderQuiz()};return}
+  const q=QUIZ[QZ.idx[QZ.i]];if(!QZ.order)QZ.order=[0,1,2,3].sort(()=>Math.random()-.5);
+  v.innerHTML=`<div class="card"><div class="row small mute"><span>Питання ${QZ.i+1} з ${QZ.idx.length}</span><span style="margin-left:auto">✔ ${QZ.ok}</span></div><div class="bar" style="margin:8px 0 12px"><i style="width:${QZ.i/QZ.idx.length*100}%"></i></div><h2>${q[0]}</h2>${QZ.order.map(o=>`<button class="qopt ${QZ.ans!=null?(o===0?"ok":(o===QZ.ans?"bad":"")):""}" data-o="${o}">${q[1][o]}</button>`).join("")}${QZ.ans!=null?`<div class="${QZ.ans===0?"good":"warn"}">${QZ.ans===0?"✔ Правильно. ":"✘ Правильна відповідь: "+q[1][0]+". "}${q[2]}</div><button class="btn" id="qnx" style="width:100%;margin-top:8px">${QZ.i+1<QZ.idx.length?"Далі":"Результат"}</button>`:""}</div>`;
+  if(QZ.ans==null)v.querySelectorAll(".qopt").forEach(b=>b.onclick=()=>{QZ.ans=+b.dataset.o;if(QZ.ans===0)QZ.ok++;renderQuiz()});
+  else $("qnx").onclick=()=>{QZ.i++;QZ.ans=null;QZ.order=null;renderQuiz()}}
+
+/* ---------- Про застосунок ---------- */
+function about(){openSheet("Про застосунок",`<div class="card"><h2>📖 «Медична астрологія»</h2><p class="small">Мобільна версія книги-путівника: 27 розділів і додатки — від історії астромедицини до практичного місячного календаря здоров'я, психосоматичних «формул» знаків і годинника органів ТКМ.</p><p class="small"><b>Автор:</b> Богдан Венник — лікар медицини невідкладних станів вищої категорії, стаж у системі ЕМД 28 років, розробник медичних мобільних додатків.</p></div>
+  <div class="card"><h2>⚙ Як рахує застосунок</h2><p class="small">Положення Сонця, Місяця і планет обчислюються на пристрої за астрономічними алгоритмами (Meeus, Schlyter) з точністю близько 0,05°, звіреною зі Swiss Ephemeris. Будинки — система Плацидуса. Часові пояси, зокрема радянський час до 1990 р. і літній час, враховуються автоматично для обраного міста.</p><p class="small">Усі дані (карти, щоденник) зберігаються лише на цьому пристрої й нікуди не передаються.</p></div>${DISC}`)}
+
+/* ---------- Навігація ---------- */
+function openSheet(t,h){$("sh-t").textContent=t;$("sh-b").innerHTML=h;$("sheet").classList.add("on");$("sheet").querySelector(".box").scrollTop=0;if(!(history.state&&history.state.sheet))history.pushState({sheet:1},"")}
+function closeSheet(){$("sheet").classList.remove("on")}
+$("sh-x").onclick=()=>closeSheet();$("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
+window.addEventListener("popstate",()=>closeSheet());
+const RENDER={today:renderToday,chart:renderChart,cal:renderCal,ref:renderRef,quiz:renderQuiz};
+const done={};
+function go(v){document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+  if(!done[v]||v==="today"){RENDER[v]();done[v]=1}window.scrollTo(0,0);store.set("astro-tab",v)}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
+$("b-about").onclick=about;
+const _rc=renderChart,_rt=renderToday,_rl=renderCal;
+renderChart=function(){done.chart=1;_rc()};renderCal=function(){done.cal=1;_rl()};
+go("today");
+setInterval(()=>{if($("v-today").classList.contains("on")&&!$("sheet").classList.contains("on"))renderToday()},5*60000);
+
+</script>
+<script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+</body>
+</html>
