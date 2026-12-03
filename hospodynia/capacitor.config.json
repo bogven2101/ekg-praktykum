@@ -1,0 +1,6 @@
+{
+  "appId": "ua.bogven.hospodynia",
+  "appName": "Господиня 365",
+  "webDir": "www",
+  "android": { "backgroundColor": "#fbf4ea" }
+}

@@ -22,6 +22,7 @@ jobs:
           - { dir: "paramedic", name: "Paramedyk" }
           - { dir: "bunker", name: "Temnyi-Bunker" }
           - { dir: "astro", name: "Medychna-Astrolohiia" }
+          - { dir: "hospodynia", name: "Hospodynia-365" }
     defaults:
       run:
         working-directory: ${{ matrix.app.dir }}
@@ -102,6 +103,7 @@ jobs:
             • Довідник парамедика — https://github.com/${{ github.repository }}/releases/latest/download/Paramedyk.apk
             • Темний Бункер — https://github.com/${{ github.repository }}/releases/latest/download/Temnyi-Bunker.apk
             • Медична астрологія — https://github.com/${{ github.repository }}/releases/latest/download/Medychna-Astrolohiia.apk
+            • Господиня 365 — https://github.com/${{ github.repository }}/releases/latest/download/Hospodynia-365.apk
             Файли .aab — для завантаження в Google Play.
           files: dist/*
 
@@ -122,6 +124,8 @@ jobs:
           cp -r bunker/www/. _site/bunker/
           mkdir -p _site/astro
           cp -r astro/www/. _site/astro/
+          mkdir -p _site/hospodynia
+          cp -r hospodynia/www/. _site/hospodynia/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

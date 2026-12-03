@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Господиня 365</string>
+    <string name="title_activity_main">Господиня 365</string>
+    <string name="package_name">ua.bogven.hospodynia</string>
+    <string name="custom_url_scheme">ua.bogven.hospodynia</string>
+</resources>
