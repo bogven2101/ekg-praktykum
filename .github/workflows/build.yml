@@ -69,7 +69,7 @@ jobs:
           VERSION_NAME: 1.0.${{ github.run_number }}
         run: |
           chmod +x gradlew
-          ./gradlew bundleRelease assembleRelease --no-daemon
+          ok=0; for i in 1 2 3; do if ./gradlew bundleRelease assembleRelease --no-daemon; then ok=1; break; fi; echo "Спроба $i невдала (можливо, тимчасове обмеження Maven) — повтор через 90 с"; sleep 90; done; [ "$ok" = 1 ]
 
       - name: Перейменувати файли
         run: |
