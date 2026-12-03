@@ -21,7 +21,7 @@ const DEF={fridge:[],menu:{},shop:[],spent:[],budget:8000,prices:{},family:{size
 let S=Object.assign({},DEF,store.get("hosp-state",{}));
 const save=()=>{store.set("hosp-state",S);badges()};
 /* ---------- Рецепти ---------- */
-const UNITNAME={dill:"пучок",parsley:"пучок",greenonion:"пучок",sorrel:"пучок",corn_c:"банка",peas_c:"банка",beans_c:"банка",bread:"шт",baton:"шт",bayleaf:"лист.",peppercorn:"гор.",clove:"шт"};
+const UNITNAME={dill:"пучок",parsley:"пучок",greenonion:"пучок",sorrel:"пучок",corn_c:"банка",peas_c:"банка",beans_c:"банка",bread:"шт",baton:"шт",bayleaf:"лист.",lovage:"пучок",peppercorn:"гор.",clove:"шт"};
 const UPL={"пучок":["пучок","пучки","пучків"],"банка":["банка","банки","банок"]};
 function recFromRaw(r){return {id:r[0],n:r[1],c:r[2],e:r[3],sv:r[4],t:r[5],df:r[6],tags:r[7]?r[7].split(","):[],ing:r[8],st:r[9],tip:r[10]}}
 let RECIPES=[];
@@ -79,7 +79,7 @@ RENDER.home=function(){const td=today(),d=new Date(),m=S.menu[td]||{};
 /* ---------- Кухня ---------- */
 let kCat="all",kFilter="",kQuery="";
 RENDER.kitchen=function(){
-  let h=`<div class="card" style="padding:10px 12px"><input id="kq" placeholder="🔍 Пошук: борщ, курка, сир…" value="${esc(kQuery)}"><div class="chips" style="margin-top:8px">${[["fridge","🧊 З того, що є"],["expiring","⏰ Рятуємо продукти"],["fav","❤ Улюблені"],["quick","⚡ До 30 хв"],["my","✍ Мої рецепти"]].map(([k,n])=>`<button class="${kFilter===k?"on":""}" data-f="${k}">${n}</button>`).join("")}</div>
+  let h=`<div class="card" style="padding:10px 12px"><input id="kq" placeholder="🔍 Пошук: борщ, курка, сир…" value="${esc(kQuery)}"><div class="chips" style="margin-top:8px">${[["fridge","🧊 З того, що є"],["expiring","⏰ Рятуємо продукти"],["md","🇲🇩 Молдавська кухня"],["fav","❤ Улюблені"],["quick","⚡ До 30 хв"],["my","✍ Мої рецепти"]].map(([k,n])=>`<button class="${kFilter===k?"on":""}" data-f="${k}">${n}</button>`).join("")}</div>
    <div class="chips">${[["all","Усі"],...Object.entries(CATS)].map(([k,n])=>`<button class="${kCat===k?"on":""}" data-c="${k}">${n}</button>`).join("")}</div></div><div id="klist"></div>
    <button class="btn sec full" onclick="editMyRecipe()">✍ Додати свій рецепт</button>`;
   $("v-kitchen").innerHTML=h;
@@ -93,6 +93,7 @@ function kList(){const q=kQuery.trim().toLowerCase();
   if(kFilter==="fav")L=L.filter(r=>S.favs.includes(r.id));
   if(kFilter==="quick")L=L.filter(r=>r.t<=30);
   if(kFilter==="my")L=L.filter(r=>r.my);
+  if(kFilter==="md")L=L.filter(r=>r.tags.includes("Молдова"));
   if(kFilter==="expiring")L=L.filter(usesExpiring);
   const M=new Map(L.map(r=>[r.id,recipeMatch(r)]));
   if(kFilter==="fridge"){L=L.filter(r=>M.get(r.id).pct>=50&&r.c!=="preserve").sort((a,b)=>M.get(b.id).pct-M.get(a.id).pct)}
