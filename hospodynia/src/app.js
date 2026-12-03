@@ -169,7 +169,7 @@ function findProd(name){const n=String(name||"").toLowerCase().trim();if(!n)retu
 /* ---------- Холодильник ---------- */
 function expPill(exp){if(!exp)return "";const d=daysTo(exp);return d<0?`<span class="pill red">прострочено</span>`:d===0?`<span class="pill red">сьогодні</span>`:d===1?`<span class="pill red">завтра</span>`:d<=3?`<span class="pill gold">${d} дні</span>`:`<span class="pill grey">до ${fmtD(exp)}</span>`}
 RENDER.fridge=function(){const L=S.fridge.slice().sort((a,b)=>(a.exp||"9999").localeCompare(b.exp||"9999"));
-  let h=`<div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn" onclick="addFridge()">＋ Додати продукт</button><button class="btn sec" onclick="aiPhoto()">📷 З фото</button></div>`;
+  let h=`<div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="btn" onclick="addFridge()">＋ Додати продукт</button><button class="btn sec" onclick="aiPhoto()">📷 З фото</button><button class="btn sec" onclick="pasteClaude()">📋 Список з Claude</button></div>`;
   if(!L.length)h+=`<div class="card empty">Холодильник порожній.<br>Додайте продукти вручну, сфотографуйте їх або відмітьте покупки — і застосунок підкаже, що приготувати і що варто з'їсти першим.</div>`;
   else{const exp=L.filter(x=>x.exp&&daysTo(x.exp)<=2);if(exp.length)h+=`<button class="btn ol full" style="margin-bottom:12px" onclick="kFilter='expiring';go('kitchen')">🍳 Що приготувати з продуктів, що псуються (${exp.length})</button>`;
     for(const [pl,name] of Object.entries(PLACES)){const g=L.filter(x=>(x.pl||"f")===pl);if(!g.length)continue;
@@ -179,12 +179,14 @@ RENDER.fridge=function(){const L=S.fridge.slice().sort((a,b)=>(a.exp||"9999").lo
 function prodAC(inputId,onPick){const inp=$(inputId),box=document.createElement("div");box.className="sug";box.hidden=true;inp.parentNode.classList.add("ac");inp.parentNode.appendChild(box);
   inp.oninput=()=>{const q=inp.value.trim().toLowerCase();if(q.length<2){box.hidden=true;return}const L=Object.values(PROD).filter(p=>p.n.toLowerCase().includes(q)||(PROD_ALIASES[p.id]||"").includes(q)).slice(0,8);
     box.innerHTML=L.map(p=>`<div data-p="${p.id}">${p.e} ${esc(p.n)}</div>`).join("");box.hidden=!L.length;box.querySelectorAll("[data-p]").forEach(d=>d.onclick=()=>{inp.value=PROD[d.dataset.p].n;box.hidden=true;onPick(d.dataset.p)})}}
+function expFor(pid,pl){const P=PROD[pid];if(!P)return "";const d=pl==="z"&&P.pl!=="z"?Math.max(P.d,90):P.d;return ymd(Date.now()+d*DAY)}
 function unitOf(pid){return PROD[pid]?PROD[pid].u:"шт"}
 function addFridge(pre){openSheet("Додати в холодильник",`<div><label class="f">Продукт</label><input id="af-n" placeholder="Почніть вводити: молоко, курка…" autocomplete="off"></div>
   <div class="grid2"><div><label class="f">Кількість</label><input id="af-q" type="number" step="any" inputmode="decimal"></div><div><label class="f">Одиниця</label><select id="af-u"><option>г</option><option>мл</option><option>шт</option></select></div>
   <div><label class="f">Де зберігається</label><select id="af-pl">${Object.entries(PLACES).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div><div><label class="f">Придатний до</label><input id="af-d" type="date"></div></div>
   <div class="tiny mute" id="af-h" style="margin-top:6px">Підказка: 1 кг = 1000 г, 1 л = 1000 мл.</div><button class="btn full" style="margin-top:14px" id="af-ok">Додати</button>`);
-  let pid=null;prodAC("af-n",p=>{pid=p;const P=PROD[p];$("af-u").value=P.u;$("af-pl").value=P.pl;$("af-d").value=ymd(Date.now()+P.d*DAY);$("af-q").value=P.u==="шт"?1:P.u==="мл"?1000:500;$("af-h").textContent=`Термін за замовчуванням — ${P.d} ${plural(P.d,"день","дні","днів")}. Змініть за датою на упаковці.`});
+  let pid=null;prodAC("af-n",p=>{pid=p;const P=PROD[p];$("af-u").value=P.u;$("af-pl").value=P.pl;$("af-d").value=expFor(p,P.pl);$("af-q").value=P.u==="шт"?1:P.u==="мл"?1000:500;$("af-h").textContent=`Термін за замовчуванням — ${P.d} ${plural(P.d,"день","дні","днів")}. Змініть за датою на упаковці.`});
+  $("af-pl").onchange=()=>{if(pid)$("af-d").value=expFor(pid,$("af-pl").value)};
   $("af-ok").onclick=()=>{const n=$("af-n").value.trim();if(!n){toast("Вкажіть продукт");return}if(!pid)pid=findProd(n);const P=pid&&PROD[pid];
     S.fridge.push({id:uid(),pid:pid||null,n:P?P.n:n,e:P?P.e:"📦",qty:+String($("af-q").value).replace(",",".")||1,u:$("af-u").value,pl:$("af-pl").value,exp:$("af-d").value||"",added:today()});save();closeSheet();toast("Додано");refresh()}}
 function editFridge(id){const x=S.fridge.find(f=>f.id===id);if(!x)return;
@@ -332,15 +334,32 @@ function openAI(){const k=store.get(AI_KEY,"");
    <div class="card"><b>Як отримати ключ</b><ol class="small" style="padding-left:18px;margin:6px 0"><li>Зайдіть на console.anthropic.com і зареєструйтеся.</li><li>Поповніть баланс (від $5).</li><li>У розділі «API Keys» створіть ключ і скопіюйте його.</li></ol><div class="tiny mute">Одне фото коштує приблизно 1–3 центи.</div></div>
    <label class="f">Ключ API</label><input id="ai-k" type="password" value="${esc(k)}" placeholder="sk-ant-…"><div class="grid2" style="margin-top:12px"><button class="btn" id="ai-s">Зберегти</button><button class="btn sec" id="ai-d">Видалити ключ</button></div>`);
   $("ai-s").onclick=()=>{store.set(AI_KEY,$("ai-k").value.trim());toast("Ключ збережено");closeSheet()};$("ai-d").onclick=()=>{localStorage.removeItem(AI_KEY);toast("Ключ видалено");closeSheet()}}
+const CLAUDE_PROMPT="Ти — помічник господині. Я прикріплю фото холодильника, полиці або покупок. Перелічи всі продукти, які впевнено бачиш, і оціни приблизну кількість. Відповідь дай ОДНИМ блоком коду без пояснень: перший рядок — #Господиня365, далі кожен продукт з нового рядка у форматі: назва; кількість; одиниця (г, мл або шт); місце (холодильник, морозилка або комора). Приклад:\n#Господиня365\nМолоко; 1000; мл; холодильник\nЯйця; 6; шт; холодильник";
 function aiPhoto(){const k=store.get(AI_KEY,"");
-  openSheet("Продукти з фото",`<p class="small">Сфотографуйте відкритий холодильник, полицю або покупки на столі — застосунок розпізнає продукти, додасть їх у холодильник і підкаже, що приготувати.</p>
-   ${k?"":`<div class="card" style="background:var(--gold-soft);border-color:#ecd7a6"><div class="small">Для розпізнавання потрібен ключ ШІ. <a href="#" id="ai-set">Налаштувати →</a></div></div>`}
-   <div class="grid2"><span class="btn fbtn">📷 Камера<input type="file" accept="image/*" capture="environment" id="ai-cam"></span><span class="btn sec fbtn">🖼 З галереї<input type="file" accept="image/*" multiple id="ai-gal"></span></div><div id="ai-r" style="margin-top:12px"></div>`);
+  openSheet("Продукти з фото",`<div class="card" style="border-color:var(--ol)"><h2>🆓 Безкоштовно через Claude</h2>
+   <ol class="small" style="padding-left:18px;margin:4px 0 10px"><li>Натисніть «Відкрити Claude» — завдання вже буде готове (воно також скопійоване).</li><li>Прикріпіть фото продуктів і надішліть.</li><li>Скопіюйте відповідь Claude і поверніться сюди.</li><li>Натисніть «Вставити результат».</li></ol>
+   <div class="grid2"><a class="btn ol" id="cl-open" href="https://claude.ai/new?q=${encodeURIComponent(CLAUDE_PROMPT)}" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">🤖 Відкрити Claude</a><button class="btn sec" id="cl-paste">📋 Вставити результат</button></div>
+   <div class="tiny mute" style="margin-top:8px">Потрібен лише безкоштовний акаунт Claude. Якщо поле повідомлення в Claude порожнє — вставте завдання (довге натискання → Вставити).</div></div>
+   <div class="card"><h2>⚡ В один дотик (власний ключ ШІ)</h2>
+   ${k?`<div class="small mute">Ключ налаштовано. Сфотографуйте — і продукти розпізнаються одразу.</div>`:`<div class="small mute">Потрібен платний ключ Anthropic API (≈1–3 центи за фото). <a href="#" id="ai-set">Налаштувати →</a></div>`}
+   <div class="grid2" style="margin-top:10px"><span class="btn fbtn ${k?"":"sec"}">📷 Камера<input type="file" accept="image/*" capture="environment" id="ai-cam"></span><span class="btn sec fbtn">🖼 З галереї<input type="file" accept="image/*" multiple id="ai-gal"></span></div></div><div id="ai-r"></div>`);
+  $("cl-open").onclick=()=>{copyTxt(CLAUDE_PROMPT)};
+  $("cl-paste").onclick=pasteClaude;
   if($("ai-set"))$("ai-set").onclick=e=>{e.preventDefault();openAI()};
   const go_=async files=>{if(!files||!files.length)return;if(!store.get(AI_KEY,"")){openAI();return}
     $("ai-r").innerHTML=`<div class="empty">⏳ Розпізнаю продукти…</div>`;
     try{const imgs=[];for(const f of [...files].slice(0,4))imgs.push(await shrink(f,1280,.8));const items=await aiRecognize(imgs);showAIResult(items,imgs[0])}catch(e){$("ai-r").innerHTML=`<div class="card" style="background:var(--red-soft)">Не вдалося розпізнати: ${esc(e.message||e)}</div>`}};
   $("ai-cam").onchange=e=>go_(e.target.files);$("ai-gal").onchange=e=>go_(e.target.files)}
+async function copyTxt(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(e2){}ta.remove();return ok}}
+function parseClaude(txt){const PL_={"холодильник":"f","морозилка":"z","морозильник":"z","комора":"p","шафа":"p"};const out=[];
+  String(txt||"").replace(/```[a-z]*/gi,"").split(/\r?\n/).map(l=>l.trim().replace(/^[-•*\d.)\s]+/,"")).filter(l=>l&&!l.startsWith("#")).forEach(l=>{const a=l.split(/\s*[;|]\s*/);if(a.length<2)return;
+    const name=a[0].replace(/[*_`]/g,"").trim();if(!name||name.length>60)return;const qty=parseFloat(String(a[1]||"").replace(",","."))||1;let u=(a[2]||"").toLowerCase().trim();u=u.startsWith("г")?"г":u.startsWith("м")?"мл":u.startsWith("к")?"г":u.startsWith("л")?"мл":"шт";
+    const q=(a[2]||"").toLowerCase().startsWith("кг")||(a[2]||"").toLowerCase().startsWith("л")?qty*1000:qty;const pl=PL_[(a[3]||"").toLowerCase().trim()]||null;out.push({id:null,name,qty:q,unit:u,place:pl})});
+  return out}
+function pasteClaude(){openSheet("Вставити результат з Claude",`<p class="small">Скопіюйте відповідь Claude (кнопка «Копіювати» під блоком коду) і вставте сюди.</p><textarea id="pc-t" rows="8" placeholder="#Господиня365&#10;Молоко; 1000; мл; холодильник"></textarea>
+   <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn" id="pc-ok">Розпізнати список</button>${navigator.clipboard&&navigator.clipboard.readText?`<button class="btn sec" id="pc-cb">📋 З буфера</button>`:""}</div><div id="ai-r" style="margin-top:12px"></div>`);
+  const run=()=>{const items=parseClaude($("pc-t").value);if(!items.length){toast("Не бачу списку продуктів — скопіюйте всю відповідь Claude");return}showAIResult(items,null)};
+  $("pc-ok").onclick=run;if($("pc-cb"))$("pc-cb").onclick=async()=>{try{$("pc-t").value=await navigator.clipboard.readText();run()}catch(e){toast("Вставте вручну: довге натискання → Вставити")}}}
 async function aiRecognize(imgs){const key=store.get(AI_KEY,"");const cat=Object.values(PROD).filter(p=>p.s!=="home").map(p=>`${p.id}=${p.n}`).join("; ");
   const prompt=`Ти — помічник господині. На фото — продукти (холодильник, полиця або покупки). Перелічи всі продукти, які впевнено бачиш. Для кожного оцінки приблизну кількість. Використовуй каталог, якщо продукт є в ньому (поле id), інакше id = null.\nКаталог: ${cat}\nВідповідай ЛИШЕ JSON без пояснень: {"items":[{"id":"…або null","name":"назва українською","qty":число,"unit":"г|мл|шт","place":"f|z|p"}]}. place: f — холодильник, z — морозилка, p — комора. Для яєць — шт; для рідин — мл; для решти — г, якщо не штучне.`;
   const content=imgs.map(u=>({type:"image",source:{type:"base64",media_type:"image/jpeg",data:u.split(",")[1]}})).concat([{type:"text",text:prompt}]);
@@ -349,9 +368,9 @@ async function aiRecognize(imgs){const key=store.get(AI_KEY,"");const cat=Object
   const txt=(j.content||[]).map(c=>c.text||"").join("");const m=txt.match(/\{[\s\S]*\}/);if(!m)throw new Error("незрозуміла відповідь");return (JSON.parse(m[0]).items||[]).filter(x=>x&&x.name)}
 function showAIResult(items,img){if(!items.length){$("ai-r").innerHTML=`<div class="empty">Продуктів не розпізнано. Спробуйте ближче і при кращому освітленні.</div>`;return}
   const L=items.map(x=>{const pid=x.id&&PROD[x.id]?x.id:findProd(x.name);const P=pid&&PROD[pid];return {pid,n:P?P.n:x.name,e:P?P.e:"📦",qty:+x.qty||1,u:P?P.u:(["г","мл","шт"].includes(x.unit)?x.unit:"шт"),pl:["f","z","p"].includes(x.place)?x.place:(P?P.pl:"f")}});
-  $("ai-r").innerHTML=`<img class="photo" src="${img}"><div class="card" style="margin-top:10px"><h2>Розпізнано: ${L.length}</h2><div class="tiny mute">Зніміть позначки з того, що не треба додавати.</div>${L.map((x,i)=>`<label class="li"><input type="checkbox" data-ai="${i}" checked><span class="e">${x.e}</span><div class="grow"><b>${esc(x.n)}</b><div class="tiny mute">≈ ${fmtQty(x.pid,x.qty,x.u)} · ${PLACES[x.pl]}</div></div></label>`).join("")}
+  $("ai-r").innerHTML=`${img?`<img class="photo" src="${img}">`:""}<div class="card" style="margin-top:10px"><h2>Розпізнано: ${L.length}</h2><div class="tiny mute">Зніміть позначки з того, що не треба додавати.</div>${L.map((x,i)=>`<label class="li"><input type="checkbox" data-ai="${i}" checked><span class="e">${x.e}</span><div class="grow"><b>${esc(x.n)}</b><div class="tiny mute">≈ ${fmtQty(x.pid,x.qty,x.u)} · ${PLACES[x.pl]}</div></div></label>`).join("")}
    <button class="btn full" style="margin-top:10px" id="ai-add">Додати в холодильник</button></div>`;
-  $("ai-add").onclick=()=>{let n=0;$("ai-r").querySelectorAll("[data-ai]").forEach(c=>{if(!c.checked)return;const x=L[+c.dataset.ai];const P=x.pid&&PROD[x.pid];S.fridge.push({id:uid(),pid:x.pid||null,n:x.n,e:x.e,qty:x.qty,u:x.u,pl:x.pl,exp:P?ymd(Date.now()+P.d*DAY):"",added:today()});n++});
+  $("ai-add").onclick=()=>{let n=0;$("ai-r").querySelectorAll("[data-ai]").forEach(c=>{if(!c.checked)return;const x=L[+c.dataset.ai];const P=x.pid&&PROD[x.pid];S.fridge.push({id:uid(),pid:x.pid||null,n:x.n,e:x.e,qty:x.qty,u:x.u,pl:x.pl,exp:P?expFor(x.pid,x.pl):"",added:today()});n++});
     save();closeSheet();toast(`Додано: ${n}. Ось що можна приготувати 👇`);kFilter="fridge";kCat="all";kQuery="";go("kitchen")}}
 /* ---------- Старт ---------- */
 if(S.custom)Object.assign(PROD,S.custom);
