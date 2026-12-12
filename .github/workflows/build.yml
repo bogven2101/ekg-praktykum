@@ -104,6 +104,8 @@ jobs:
             • Темний Бункер — https://github.com/${{ github.repository }}/releases/latest/download/Temnyi-Bunker.apk
             • Медична астрологія — https://github.com/${{ github.repository }}/releases/latest/download/Medychna-Astrolohiia.apk
             • Господиня 365 — https://github.com/${{ github.repository }}/releases/latest/download/Hospodynia-365.apk
+
+            Усі застосунки з QR-кодами: https://bogven2101.github.io/ekg-praktykum/apps/
             Файли .aab — для завантаження в Google Play.
           files: dist/*
 
@@ -126,6 +128,8 @@ jobs:
           cp -r astro/www/. _site/astro/
           mkdir -p _site/hospodynia
           cp -r hospodynia/www/. _site/hospodynia/
+          mkdir -p _site/apps
+          cp -r apps/. _site/apps/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

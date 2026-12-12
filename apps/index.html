@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мобільні застосунки — Богдан Венник</title><meta name="theme-color" content="#f6f3ee">
+<link rel="icon" href="../astro/icon-192.png">
+<style>
+@font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Manrope;font-weight:400 800;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF}
+@font-face{font-family:Manrope;font-weight:400 600;font-display:swap;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f6f3ee;color:#22262e;font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 40px}
+h1{font-size:24px;margin:4px 0 4px;font-weight:800}.sub{color:#6b6f78;margin:0 0 16px;font-size:14px}
+.top{display:flex;gap:14px;align-items:center;background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px #0000000d;margin-bottom:16px}
+.top .q{flex:none;width:110px}.top .q svg{display:block;width:100%;height:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.app{background:#fff;border-radius:20px;padding:14px;box-shadow:0 2px 12px #0000000d;display:flex;flex-direction:column;border-top:5px solid var(--c)}
+.hd{display:flex;gap:12px;align-items:center}.hd img{width:56px;height:56px;border-radius:15px;flex:none;box-shadow:0 2px 8px #0002}
+.hd b{font-size:17px;display:block;line-height:1.2}.cat{font-size:12px;color:#fff;background:var(--c);border-radius:99px;padding:1px 9px;font-weight:700;display:inline-block;margin-top:3px}
+.desc{font-size:13.5px;color:#4a4f58;margin:10px 0}
+.qr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.qr div{text-align:center;font-size:12px;font-weight:700;color:#4a4f58}.qr svg{width:100%;height:auto;display:block;border:1px solid #eee;border-radius:10px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.btn{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:10px 8px;font-weight:800;font-size:13.5px;border:0;cursor:pointer;font-family:inherit}
+.and{background:#2e7d32;color:#fff}.ios{background:#1565c0;color:#fff}.sec{background:#f0ede7;color:#22262e}
+.row{display:flex;gap:8px;margin-top:8px}.row .btn{flex:1;padding:8px}
+.how{background:#fff;border-radius:20px;padding:14px 16px;box-shadow:0 2px 12px #0000000d;margin-top:16px;font-size:13.5px}
+.how h2{font-size:16px;margin:0 0 6px}.how p{margin:6px 0}
+.author{color:#6b6f78;font-size:13px;margin-top:18px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#22262e;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}.toast.on{opacity:1}
+.noprint{}
+@media print{body{background:#fff}.noprint,.btns,.row,.how,.top .t button{display:none!important}.app{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.grid{grid-template-columns:1fr 1fr}.top{box-shadow:none;border:1px solid #ddd}}
+</style></head><body><div class="wrap">
+<div class="top"><div class="q" id="mainqr"></div><div class="t"><h1>Мої застосунки</h1><p class="sub" style="margin:0">Скануйте QR-код потрібного застосунку: <b style="color:#2e7d32">зелений</b> — Android, <b style="color:#1565c0">синій</b> — iPhone і браузер. Цей QR-код зліва відкриває всю сторінку.</p>
+<div class="row noprint"><button class="btn sec" onclick="share(location.href,'Мобільні застосунки')">🔗 Поділитися сторінкою</button><button class="btn sec" onclick="print()">🖨 Друкувати / PDF</button></div></div></div>
+<div class="grid" id="grid"></div>
+<div class="how"><h2>Як встановити</h2>
+<p><b>Android:</b> натисніть «Android» або скануйте зелений код → завантажиться файл .apk → відкрийте його → дозвольте встановлення з цього джерела → «Встановити». Оновлення — так само, поверх старої версії; дані зберігаються.</p>
+<p><b>iPhone:</b> натисніть «iPhone / веб» або скануйте синій код → відкрийте в Safari → «Поділитися» → «На початковий екран». Застосунок з'явиться з іконкою і працюватиме без інтернету.</p>
+<p><b>Viber не пропускає .apk</b> — надсилайте посилання (кнопка 🔗) або QR-код.</p></div>
+<p class="author" id="author"></p></div><div class="toast" id="toast"></div>
+<script src="qrgen.min.js"></script><script src="apps.js"></script>
+<script>
+function qrSVG(text,col){const q=qrcode(0,"M");q.addData(text);q.make();const n=q.getModuleCount(),m=2;let d="";for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;return `<svg viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" style="background:#fff"><path d="${d}" fill="${col}"/></svg>`}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const e=document.getElementById("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2000)}
+async function share(url,title){if(navigator.share){try{await navigator.share({title,url});return}catch(e){if(e.name==="AbortError")return}}try{await navigator.clipboard.writeText(url);toast("Посилання скопійовано")}catch(e){prompt("Скопіюйте посилання:",url)}}
+document.getElementById("mainqr").innerHTML=qrSVG(SITE+"apps/","#22262e");
+document.getElementById("author").textContent="Автор: "+AUTHOR;
+document.getElementById("grid").innerHTML=APPS.map((a,i)=>{const apk=REL+a.apk,web=SITE+a.web;return `<div class="app" style="--c:${a.color}">
+ <div class="hd"><img src="${a.icon}" alt=""><div><b>${esc(a.name)}</b><span class="cat">${esc(a.cat)}</span></div></div>
+ <div class="desc">${esc(a.desc)}</div>
+ <div class="qr"><div>${qrSVG(apk,"#1b5e20")}Android</div><div>${qrSVG(web,"#0d47a1")}iPhone / веб</div></div>
+ <div class="btns"><a class="btn and" href="${apk}">⬇ Android</a><a class="btn ios" href="${web}">🌐 iPhone / веб</a></div>
+ <div class="row"><button class="btn sec" onclick="share('${apk}','${esc(a.name)} для Android')">🔗 Android</button><button class="btn sec" onclick="share('${web}','${esc(a.name)}')">🔗 iPhone</button></div></div>`}).join("");
+</script></body></html>
