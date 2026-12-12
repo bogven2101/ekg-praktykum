@@ -1,0 +1,6 @@
+{
+  "appId": "ua.bogven.reflexo",
+  "appName": "Рефлексотерапевт",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f7f5ef" }
+}

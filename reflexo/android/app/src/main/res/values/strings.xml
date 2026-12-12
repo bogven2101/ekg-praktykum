@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Рефлексотерапевт</string>
+    <string name="title_activity_main">Рефлексотерапевт</string>
+    <string name="package_name">ua.bogven.reflexo</string>
+    <string name="custom_url_scheme">ua.bogven.reflexo</string>
+</resources>

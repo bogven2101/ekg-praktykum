@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Довідник рефлексотерапевта</title>
+<meta name="theme-color" content="#f7f5ef">
+<!--HEAD-->
+<style>
+/*FONTS*/
+:root{--bg:#f7f5ef;--card:#fffefb;--ink:#1f2d28;--mute:#6f7d77;--line:#e3e2d8;--acc:#1f7a64;--acc2:#2f9a7f;--acc-soft:#dcefe8;--red:#b8322a;--red-soft:#f8e0dc;--gold:#c79a2b;--gold-soft:#f6ecd0;--blue:#2f6fa8;--blue-soft:#e0ebf6;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:#f7f5efee;backdrop-filter:blur(10px);display:flex;align-items:center;gap:12px;border-bottom:1px solid #00000008}
+.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(145deg,#2f9a7f,#155c4b);display:grid;place-items:center;color:#fff;font-size:22px;box-shadow:0 4px 12px #1f7a6444}
+header h1{margin:0;font-size:17px;font-weight:800;line-height:1.2}
+header small{display:block;color:var(--mute);font-size:12px;font-weight:600}
+.ib{margin-left:auto;width:40px;height:40px;border-radius:13px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;flex:none}
+main{padding:12px 14px calc(92px + env(safe-area-inset-bottom));max-width:780px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#fffefbf2;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mute);font:700 11px Manrope,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0}
+nav.tabs button i{font-style:normal;font-size:21px;line-height:1.2;filter:grayscale(.7);opacity:.7}
+nav.tabs button.on{color:var(--acc)}nav.tabs button.on i{filter:none;opacity:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 2px 10px #1f2d2808}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+h3{margin:14px 0 6px;font-size:14px;color:var(--acc)}
+.mute{color:var(--mute)}.small{font-size:13.5px}.tiny{font-size:12px}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}.grow{flex:1;min-width:0}
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:800 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#2f9a7f,#1f7a64);color:#fff;box-shadow:0 4px 12px #1f7a6433;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.red{background:linear-gradient(135deg,#d0493f,#b8322a)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:12px}.btn.full{width:100%}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;background:var(--acc-soft);color:#145847;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.red{background:var(--red-soft);color:#8f241e}.pill.gold{background:var(--gold-soft);color:#7d5d0e}.pill.blue{background:var(--blue-soft);color:#24507a}.pill.grey{background:#eeede6;color:#5c6762}
+input,select{width:100%;background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:600 15px Manrope,system-ui,sans-serif;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+label.f{display:block;font-size:12px;color:var(--mute);font-weight:800;margin:10px 0 4px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 13px;font:700 13px Manrope,system-ui,sans-serif}
+.chips button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mcell{border-radius:16px;padding:10px 8px;background:var(--card);border:1px solid var(--line);cursor:pointer;position:relative;overflow:hidden}
+.mcell b{display:block;font-size:17px}.mcell span{display:block;font-size:11.5px;color:var(--mute);line-height:1.25;margin-top:2px}
+.mcell:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c,#999)}
+.pt{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;border-bottom:1px solid #00000009;cursor:pointer}
+.pt:last-child{border-bottom:0}
+.pt .code{flex:none;min-width:54px;font-weight:800;color:var(--acc);font-size:14px}
+.pt .nm{font-weight:800}.pt .ds{font-size:12.5px;color:var(--mute);line-height:1.35;margin-top:1px}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.tags .pill{font-size:11px;padding:1px 7px}
+a.pc,span.pc{color:var(--acc);font-weight:800;text-decoration:none;border-bottom:1px dotted var(--acc);cursor:pointer;white-space:nowrap}
+.hero{background:linear-gradient(135deg,#d6ece3,#eef6f1 55%,#f4ecd4);border:0}
+.hero .big{font-size:20px;font-weight:800;line-height:1.2}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 6px;text-align:center;font-weight:800;font-size:12.5px;cursor:pointer;line-height:1.2}
+.tile i{display:block;font-style:normal;font-size:26px;margin-bottom:4px}
+.mod{display:flex;gap:12px;align-items:center;padding:11px;border-radius:16px;border:1px solid var(--line);background:var(--card);margin-bottom:8px;cursor:pointer}
+.mod .e{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--acc-soft);flex:none}
+.mod.off{opacity:.6;cursor:default}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 5px;text-align:left;vertical-align:top}
+table.t th{color:var(--mute);font-size:11.5px;font-weight:800}
+.tw{overflow-x:auto}
+details.acc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+details.acc summary{list-style:none;padding:13px 14px;font-weight:800;display:flex;gap:10px;align-items:center;cursor:pointer}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary:after{content:"›";margin-left:auto;font-size:22px;color:var(--mute);transition:.2s}
+details.acc[open] summary:after{transform:rotate(90deg)}
+details.acc .in{padding:0 14px 12px;font-size:14px}
+details.acc .in ul,details.acc .in ol{padding-left:20px;margin:6px 0}details.acc .in li{margin:4px 0}
+.sheet{position:fixed;inset:0;z-index:50;background:#1f2d2866;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:var(--bg);width:100%;max-width:780px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:6px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:9px;background:#0000001f;margin:6px auto 8px}
+.stop{display:flex;align-items:center;gap:10px;position:sticky;top:-6px;background:var(--bg);padding:6px 0 8px;z-index:2}
+.stop h2{margin:0;font-size:18px;flex:1;line-height:1.25}
+.x{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;flex:none}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14px}
+.kv dt{color:var(--mute);font-weight:800;font-size:12.5px}.kv dd{margin:0}
+.warn{background:var(--red-soft);color:#7e1f19;border-radius:12px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+.note{background:var(--gold-soft);border-radius:12px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+.okb{background:var(--acc-soft);border-radius:12px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+.qopt{display:block;width:100%;text-align:left;margin:6px 0;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card);font:700 14.5px Manrope,system-ui,sans-serif;color:var(--ink)}
+.qopt.ok{background:var(--acc-soft);border-color:var(--acc)}.qopt.no{background:var(--red-soft);border-color:var(--red)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1f2d28;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:14px;z-index:90;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.svgw{display:flex;justify-content:center}.svgw svg{max-width:340px;width:100%;height:auto}
+.rx li{margin:3px 0}
+.sa{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sa div{border-radius:12px;padding:8px 10px;font-size:13px}
+.sa .tn{background:var(--acc-soft)}.sa .sd{background:var(--red-soft)}
+</style>
+</head>
+<body>
+<header><div class="logo">☯</div><div class="grow"><h1>Довідник рефлексотерапевта</h1><small id="hsub">Модуль 1 · Акупунктура</small></div><button class="ib" id="bSearch" aria-label="Пошук">🔍</button><button class="ib" style="margin-left:0" id="bAbout" aria-label="Про додаток">ⓘ</button></header>
+<main>
+<section class="view on" id="v-home"></section>
+<section class="view" id="v-atlas"></section>
+<section class="view" id="v-rules"></section>
+<section class="view" id="v-noso"></section>
+<section class="view" id="v-meth"></section>
+</main>
+<nav class="tabs">
+<button data-v="home" class="on"><i>🏠</i>Головна</button>
+<button data-v="atlas"><i>📍</i>Атлас</button>
+<button data-v="rules"><i>📜</i>Правила</button>
+<button data-v="noso"><i>🩺</i>Нозології</button>
+<button data-v="meth"><i>⚡</i>Методи</button>
+</nav>
+<div class="sheet" id="sheet"><div class="box" id="sbox"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+/*DATA*/
+</script>
+<script>
+/*APP*/
+</script>
+<!--TAIL-->
+</body>
+</html>
