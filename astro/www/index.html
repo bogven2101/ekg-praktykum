@@ -843,7 +843,49 @@ function renderChart(){const v=$("v-chart");const p=activeProfile();
    <div class="tiny mute">Дати — перше точне проходження транзитного Сатурна; через ретроградність аспект може повторюватися ще 1–2 рази протягом року.</div></div>`;
   // Поточні транзити
   h+=transitsCard(C,now);
-  h+=DISC;v.innerHTML=h;bindProf();$("b-edit").onclick=()=>editProfile(p);$("b-share").onclick=()=>shareProfile(p)}
+  h+=plainSummary(C,p,now);
+  h+=DISC;v.innerHTML=h;bindProf();$("b-edit").onclick=()=>editProfile(p);$("b-share").onclick=()=>shareProfile(p);if($("b-sumcopy"))$("b-sumcopy").onclick=async()=>{const t=$("sum-txt").value;let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=$("sum-txt");ta.style.display="block";ta.select();ok=document.execCommand("copy");ta.style.display="none"}catch(e2){}}$("b-sumcopy").textContent=ok?"✓ Скопійовано":"Не вдалося скопіювати"}}
+
+/* ---------- Висновок простою мовою ---------- */
+const capf=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const STRONG_TXT={su:"добрий запас життєвих сил і здатність швидко відновлюватися",mo:"гарне відчуття потреб власного тіла",me:"гнучка нервова система, яка швидко пристосовується до змін",ve:"добрий гормональний баланс",ma:"фізична витривалість і швидке загоєння",ju:"потужні сили відновлення",sa:"дисциплінованість і задатки довголіття"};
+const FPLAIN={cardio:"Серце і судини",gi:"Шлунок і травлення",kid:"Нирки",oda:"Суглоби і кістки",psy:"Нервова система і настрій (схильність до тривоги, пригніченості)",resp:"Органи дихання",rep:"Репродуктивна система"};
+const WPLAIN={su:"Серце і судини",mo:"Шлунок і травлення",me:"Нервова система й органи дихання",ve:"Нирки та гормональна система",ma:"Кров і м'язи (схильність до запалень)",ju:"Печінка й обмін речовин",sa:"Кістки, суглоби і зуби"};
+const EL_TXT={fire:"енергійний, «гарячий» тип: сил багато, але є схильність перенапружуватися й «перегріватися» — і фізично, і емоційно",earth:"стійкий, витривалий тип; слабке місце — обмін речовин, який може сповільнюватися, особливо при малорухливому житті",air:"рухливий, легкий тип з дуже чутливою нервовою системою: втома і стрес швидко позначаються на сні та самопочутті",water:"чутливий, сприйнятливий тип: самопочуття сильно залежить від емоційного стану й атмосфери довкола"};
+function plainSummary(C,p,now){
+  const su=SG(sIdx(C.pos.su)),mo=SG(sIdx(C.pos.mo)),sa=SG(sIdx(C.pos.sa)),E=ELEM[C.domEl],as=C.H?SG(C.ascS):null,six=C.H?SG(sIdx(C.H.cusps[5])):null;
+  const strong=["su","mo","me","ve","ma","ju","sa"].filter(k=>{const d=dignity(k,sIdx(C.pos[k]));return d&&d.strong&&!C.weak[k]});
+  const F=formulas(C,now).filter(f=>f.ind.length>=3);
+  const zones=[];const add=t=>{if(!zones.some(z=>z.toLowerCase().split(" — ")[0]===t.toLowerCase().split(" — ")[0]))zones.push(t)};
+  add(`${capf(su.org.toLowerCase())} — від народження найчутливіша зона вашого організму`);
+  add(`${capf(sa.org.toLowerCase())} — тут з роками найімовірніші хронічні проблеми, тож профілактика саме цієї зони найважливіша`);
+  for(const f of F)add(`${FPLAIN[f.id]} — на цю систему вказує одразу кілька ознак; варто регулярно обстежуватися`);
+  if(six)add(`${capf(six.org.toLowerCase())} — ця зона першою реагує на перевтому і порушення режиму`);
+  Object.keys(C.weak).slice(0,2).forEach(k=>add(`${WPLAIN[k]} — потребують підтримки`));
+  const cp=cyclePoints(p,now),td=startDay(now),age=(now-C.t)/(365.25*DAY),ag=AGES.find(a=>age>=a[0]&&age<a[1]);
+  const next=cp.pts.filter(x=>x.t>=td).sort((a,b)=>a.t-b.t)[0],q2=cp.pts[3].t>=td?cp.pts[3].t:addMonths(cp.pts[3].t,12);
+  const help=[E.rec,su.food];if(ag&&/обстеж/i.test(ag[4]))help.push(ag[4]+" — краще за 2 тижні до дня народження");else{help.push("Щорічне профілактичне обстеження — за 2 тижні до дня народження");if(ag)help.push(ag[4])}
+  const when=next.t===q2?`найближча і водночас найважча критична точка року — ${fmtDate(q2)}`:`найближча критична точка — ${fmtDate(next.t)}; найважчий період року — близько ${fmtDate(q2)}`;
+  const nm=esc(p.name&&p.name!=="Моя карта"?p.name:"");
+  const txt=[
+    `ВИСНОВОК ПРО ЗДОРОВ'Я${nm?" — "+p.name:""}`,
+    `Загальний тип: ${EL_TXT[C.domEl]}.${as?` Природна будова тіла — ${ELEM[as.el].con.toLowerCase()}.`:""}`,
+    `Сильні сторони: ${strong.length?strong.map(k=>STRONG_TXT[k]).join("; "):"рівний організм без яскраво виражених сильних чи слабких сторін — багато залежить від способу життя"}.`,
+    `На що звертати увагу:\n${zones.map(z=>"• "+z).join("\n")}`,
+    `Емоції і стрес: стрес найперше відбивається на таких органах: ${mo.org.toLowerCase()}. Типовий внутрішній конфлікт: ${mo.ps.replace(/^«/,"«")}. Уміння відпочивати й говорити про свої почуття — частина вашої профілактики.`,
+    `Що допоможе:\n${help.map(x=>"• "+capf(x.replace(/\.$/,""))).join("\n")}`,
+    `Коли бути уважнішим: ${when}; також місяць перед днем народження (з ${fmtDM(cp.nextBd-30*DAY)}).`,
+    `Це не діагноз, а схильності: вони підказують, де варто бути уважнішим. Будь-які симптоми обговорюйте з лікарем.`];
+  return `<div class="card" style="border-color:#e7bd5c66;box-shadow:0 0 0 1px #e7bd5c33,0 8px 24px #0006"><h2>💬 Висновок простою мовою</h2>
+   <p class="small"><b>Загальний тип.</b> ${capf(EL_TXT[C.domEl])}.${as?` Природна будова тіла — ${ELEM[as.el].con.toLowerCase()}.`:""}</p>
+   <p class="small"><b>Сильні сторони.</b> ${strong.length?capf(strong.map(k=>STRONG_TXT[k]).join("; ")):"Рівний організм без яскраво виражених сильних чи слабких сторін — багато залежить від способу життя"}.</p>
+   <p class="small" style="margin-bottom:2px"><b>На що звертати увагу:</b></p>${ul(zones)}
+   <p class="small"><b>Емоції і стрес.</b> Стрес найперше відбивається на таких органах: ${mo.org.toLowerCase()}. Типовий внутрішній конфлікт: ${mo.ps}. Уміння відпочивати й говорити про свої почуття — частина вашої профілактики.</p>
+   <p class="small" style="margin-bottom:2px"><b>Що допоможе:</b></p>${ul(help.map(x=>capf(x.replace(/\.$/,""))))}
+   <p class="small"><b>Коли бути уважнішим.</b> ${capf(when)}; також місяць перед днем народження (з ${fmtDM(cp.nextBd-30*DAY)}).</p>
+   <p class="tiny mute">Це не діагноз, а схильності: вони підказують, де варто бути уважнішим. Будь-які симптоми обговорюйте з лікарем.</p>
+   <button class="btn sm sec" id="b-sumcopy">📋 Копіювати висновок</button></div>
+   <textarea id="sum-txt" style="display:none">${esc(txt.join("\n\n"))}</textarea>`}
 function transitsCard(C,now){const T=AST.positions(now),out=[];
   const conj=(tk,lon,orb)=>{let d=Math.abs(n360(T[tk].lon-lon));if(d>180)d=360-d;return d<=orb};
   if(C.H){const hs=k=>AST.houseOf(T[k].lon,C.H.cusps);
