@@ -1295,8 +1295,8 @@ function galaxy(ctx,cx,cy,r,rnd,dense){ctx.save();ctx.beginPath();ctx.arc(cx,cy,
   ctx.globalCompositeOperation="source-over";
   const n=Math.round((dense||1)*r*r/180);for(let i=0;i<n;i++){const x=cx+(rnd()*2-1)*r,y=cy+(rnd()*2-1)*r,s=rnd()<0.92?r*0.0016+rnd()*r*0.002:r*0.004+rnd()*r*0.004;ctx.globalAlpha=0.35+rnd()*0.65;ctx.fillStyle=rnd()<0.85?"#ffffff":(rnd()<0.5?"#ffe7a8":"#bcd2ff");ctx.beginPath();ctx.arc(x,y,s,0,7);ctx.fill()}
   ctx.globalAlpha=1;ctx.restore()}
-function arcText(ctx,text,cx,cy,radius,centerAngle,size,top,fill){ctx.save();ctx.font=`700 ${size}px "Noto Serif", Georgia, "Times New Roman", serif`;ctx.textAlign="center";ctx.textBaseline="middle";
-  const chars=[...text],ws=chars.map(c=>ctx.measureText(c).width),total=ws.reduce((a,b)=>a+b,0)+ (chars.length-1)*size*0.04;let ang=centerAngle-(top?1:-1)*total/radius/2;
+function arcText(ctx,text,cx,cy,radius,centerAngle,size,top,fill,arcMax){ctx.save();ctx.font=`700 ${size}px "Noto Serif", Georgia, "Times New Roman", serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+  let chars=[...text],ws=chars.map(c=>ctx.measureText(c).width),total=ws.reduce((a,b)=>a+b,0)+(chars.length-1)*size*0.04;const maxArc=radius*(arcMax||2.0);if(total>maxArc){const k=maxArc/total;size*=k;ctx.font=`700 ${size}px "Noto Serif", Georgia, "Times New Roman", serif`;ws=chars.map(c=>ctx.measureText(c).width);total=ws.reduce((a,b)=>a+b,0)+(chars.length-1)*size*0.04}let ang=centerAngle-(top?1:-1)*total/radius/2;
   for(let i=0;i<chars.length;i++){const w=ws[i],a=ang+(top?1:-1)*w/2/radius;ctx.save();ctx.translate(cx+radius*Math.cos(a),cy+radius*Math.sin(a));ctx.rotate(a+(top?Math.PI/2:-Math.PI/2));
     ctx.shadowColor="#000a";ctx.shadowBlur=size*0.18;ctx.shadowOffsetY=size*0.05;ctx.fillStyle=fill;ctx.fillText(chars[i],0,0);ctx.shadowColor="transparent";ctx.lineWidth=size*0.02;ctx.strokeStyle="#6b4410aa";ctx.strokeText(chars[i],0,0);ctx.restore();
     ang+=(top?1:-1)*(w+size*0.04)/radius}ctx.restore()}
@@ -1318,11 +1318,16 @@ async function drawMagnet(C,p,opt){const pxmm=MAG.dpi/25.4,full=MAG.dia+2*MAG.bl
   // підпис: ім'я дугою вгорі, дата/місто внизу
   const nm=(opt.name||"").trim();if(nm)arcText(ctx,nm,c,c,R*0.845,-Math.PI/2,mm(4.1)*Math.min(1,10/Math.max(6,nm.length)),true,goldGrad(ctx,c-R,c-R,c+R,c-R*0.6));
   ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";ctx.shadowColor="#000a";ctx.shadowBlur=mm(0.5);
-  if(opt.date){ctx.font=`700 ${mm(2.7)}px "Noto Serif", Georgia, serif`;ctx.fillStyle=goldGrad(ctx,c-R*0.3,0,c+R*0.3,0);ctx.fillText(opt.date,c,c+R*0.815)}
-  if(opt.city){ctx.font=`700 ${mm(2.1)}px "Noto Serif", Georgia, serif`;ctx.fillStyle="#f1cf73";ctx.fillText(opt.city,c,c+R*0.9)}ctx.restore();
+  /* рядок по центру, що гарантовано вміщується всередині золотого кільця */
+  const rIn=R-mm(2.3);
+  const fitLine=(txt,y,size)=>{let f=size;ctx.font=`700 ${f}px "Noto Serif", Georgia, serif`;const dy=Math.abs(y-c)+f*0.45,maxW=2*Math.sqrt(Math.max(0,rIn*rIn-dy*dy))*0.92;const w=ctx.measureText(txt).width;
+    if(w>maxW){f*=maxW/w;ctx.font=`700 ${f}px "Noto Serif", Georgia, serif`}return f};
+  if(opt.date){const t=opt.date.trim(),y=c+R*0.785;fitLine(t,y,mm(2.6));ctx.fillStyle=goldGrad(ctx,c-R*0.3,0,c+R*0.3,0);ctx.fillText(t,c,y)}
+  ctx.restore();
+  if(opt.city&&opt.city.trim())arcText(ctx,opt.city.trim(),c,c,R*0.872,Math.PI/2,mm(2.2),false,"#f1cf73",1.15);
   // місяці та зорі в обідку
-  drawGlyph(ctx,"☽",c-R*0.38,c+R*0.83,mm(3.2),"#f3c95a");ctx.save();ctx.translate(c+R*0.38,c+R*0.83);ctx.scale(-1,1);drawGlyph(ctx,"☽",0,0,mm(3.2),"#f3c95a");ctx.restore();
-  const spk=[[200,1.3],[340,1.3],[180,1.7],[0,1.7],[230,1],[310,1],[150,1.1],[30,1.1],[130,.8],[50,.8],[118,.7],[62,.7]];
+  {const a=48*Math.PI/180;drawGlyph(ctx,"☽",c-Math.sin(a)*R*0.85,c+Math.cos(a)*R*0.85,mm(3.0),"#f3c95a")}ctx.save();{const a=48*Math.PI/180;ctx.translate(c+Math.sin(a)*R*0.85,c+Math.cos(a)*R*0.85)};ctx.scale(-1,1);drawGlyph(ctx,"☽",0,0,mm(3.0),"#f3c95a");ctx.restore();
+  const spk=[[200,1.3],[340,1.3],[180,1.7],[0,1.7],[230,1],[310,1],[155,1.1],[25,1.1]];
   for(const [deg,s] of spk){const a=deg*Math.PI/180;sparkle(ctx,c+R*0.83*Math.cos(a),c+R*0.83*Math.sin(a),mm(1.0*s),"#ffd76a")}
   // кільце знаків
   const segCol=["#7b2fd0","#1f58c8","#139aa8"];
