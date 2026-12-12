@@ -72,6 +72,7 @@ function openPoint(code){const p=PT[code];if(!p)return;openSheet(()=>{
   return{t:`${code} · ${esc(p.name)}`,h:`
   <div class="row wrap" style="gap:6px;margin-bottom:8px"><span class="pill grey">${esc(p.py)}</span>${suCode(p)?`<span class="pill blue">вітч. ${esc(suCode(p))}</span>`:""}${ex?'<span class="pill grey">позамеридіанна</span>':`<span class="pill" data-m="${m.id}" style="cursor:pointer;background:${MCOL(m)}22;color:${MCOL(m)}">${esc(m.full.split(" —")[0])} ›</span>`}</div>
   ${tags?`<div class="tags" style="margin-bottom:10px">${tags}</div>`:""}
+  ${figCard({hl:code,h:"46vh"})}
   <div class="card"><dl class="kv"><dt>Локалізація</dt><dd>${lk(esc(p.loc))}</dd><dt>Техніка</dt><dd>${esc(p.depth)}</dd><dt>Показання</dt><dd>${lk(esc(p.ind))}</dd></dl></div>
   ${warn?`<div class="warn">⚠️ ${lk(esc(warn))}</div>`:""}${note?`<div class="note">${lk(esc(note))}</div>`:""}${grp}${sp}
   <div class="row" style="margin-top:10px"><button class="btn ${inRx?"sec":""} grow" data-act="rxToggle" data-c="${code}">${inRx?"✓ У рецепті — прибрати":"＋ Додати до рецепту"}</button>${!ex?`<button class="btn sec" data-m="${m.id}">Меридіан</button>`:""}</div>
@@ -85,7 +86,7 @@ function merSpecial(m){if(!m.shu5)return"";const w=wx(m),pair=MID[m.pair];
   <tr><td>Юань / ло / сі</td><td>${lk(m.id+m.yuan)} / ${lk(m.id+m.luo)} / ${lk(m.id+m.xi)}</td></tr>
   <tr><td>Му / шу</td><td>${lk(m.mu)} / ${lk(m.bshu)}</td></tr>${m.lhe?`<tr><td>Нижня хе</td><td>${lk(m.lhe)}</td></tr>`:""}
   <tr><td>Парний меридіан</td><td><span class="pc" data-m="${pair.id}">${pair.id} — ${pair.n}</span> (юань–ло: ${lk(m.id+m.yuan)} + ${lk(pair.id+pair.luo)})</td></tr></table></div>`}
-function openMer(id){const m=MID[id];if(id==="EX"){openSheet(()=>({t:"Позамеридіанні точки",h:`<p class="small mute">Найуживаніші позамеридіанні («нові») точки за стандартом ВООЗ (EX) з вітчизняними відповідниками (PC — «punctum curiosum»).</p><div class="card">${PLIST.EX.map(p=>ptRow(p,true)).join("")}</div>`}));return}
+function openMer(id){const m=MID[id];if(id==="EX"){openSheet(()=>({t:"Позамеридіанні точки",h:`<p class="small mute">Найуживаніші позамеридіанні («нові») точки за стандартом ВООЗ (EX) з вітчизняними відповідниками (PC — «punctum curiosum»).</p>${figCard({mer:"EX"},"🧍 Схема")}<div class="card">${PLIST.EX.map(p=>ptRow(p,true)).join("")}</div>`}));return}
   openSheet(()=>{const opp=m.h!=null?ORDER12.find(k=>MID[k].h===(m.h+12)%24):null;
   return{t:`${m.id} · ${esc(m.n)}`,h:`
   <div class="card" style="border-left:6px solid ${MCOL(m)}"><div class="row wrap" style="gap:6px">
@@ -94,8 +95,50 @@ function openMer(id){const m=MID[id];if(id==="EX"){openSheet(()=>({t:"Позам
    ${m.limb?`<span class="pill grey">${m.lvl}, ${m.limb}</span>`:""}${m.h!=null?`<span class="pill">🕒 ${hh(m.h)} год</span>`:""}<span class="pill grey">${PLIST[id].length} точок</span></div>
    <p class="small" style="margin:10px 0 0">${esc(m.course)}</p>
    ${m.h!=null?`<p class="small mute" style="margin:6px 0 0">Максимум активності ${hh(m.h)} год, мінімум ${hh(m.h+12)} год; протилежний меридіан («полудень — північ») — <span class="pc" data-m="${opp}">${opp}</span>.</p>`:""}</div>
+  ${figCard({mer:id},"🧍 Схема меридіана")}
   ${merSpecial(m)}
   <div class="card">${PLIST[id].map(p=>ptRow(p)).join("")}</div>`}})}
+
+/* ---------- схеми ---------- */
+const BREAKS=new Set(["BL30","BL40","BL54","ST4","ST7","GV28"]);
+const XSEG={head:[["ST5","ST9"]],back:[["BL54","BL40"]]};
+function merLines(id,view){const segs=[];let cur=[];
+  (PLIST[id]||[]).forEach(p=>{const m=(MAP[p.code]||[]).find(a=>a[0]===view);if(!m){if(cur.length>1)segs.push(cur);cur=[];return}
+    if(view==="face"&&p.code==="GV29"){if(cur.length>1)segs.push(cur);cur=[];return}
+    cur.push([m[1],m[2]]);if(BREAKS.has(p.code)){if(cur.length>1)segs.push(cur);cur=[]}});
+  if(cur.length>1)segs.push(cur);
+  (XSEG[view]||[]).forEach(([a,b])=>{if(a.replace(/\d+/,"")!==id)return;const A=(MAP[a]||[]).find(x=>x[0]===view),B=(MAP[b]||[]).find(x=>x[0]===view);if(A&&B)segs.push([[A[1],A[2]],[B[1],B[2]]])});
+  return segs}
+function viewsOf(codes){const v=[];["front","back","face","head"].forEach(w=>{if(codes.some(c=>(MAP[c]||[]).some(a=>a[0]===w)))v.push(w)});return v}
+function figSVG(view,o){const F=FIG[view],vb=F.vb.split(" ").map(Number);
+  const mers=o.mer?[o.mer]:MER.map(m=>m.id).concat(o.all?["EX"]:[]);
+  const codes=o.mer?PLIST[o.mer].map(p=>p.code):o.hl?[o.hl]:Object.keys(MAP);
+  let box=vb;
+  if(o.crop){const pts=codes.flatMap(c=>(MAP[c]||[]).filter(a=>a[0]===view));
+    if(pts.length){let x0=Math.min(...pts.map(a=>a[1])),x1=Math.max(...pts.map(a=>a[1])),y0=Math.min(...pts.map(a=>a[2])),y1=Math.max(...pts.map(a=>a[2]));
+      const minW=o.hl?70:90,pad=14;let h=Math.max(y1-y0+2*pad,minW*1.15),w=Math.max(x1-x0+2*pad,minW,h*.62);
+      const cx=(x0+x1)/2,cy=(y0+y1)/2;w=Math.min(w,vb[2]);h=Math.min(h,vb[3]);
+      let bx=Math.min(Math.max(cx-w/2,vb[0]),vb[0]+vb[2]-w),by=Math.min(Math.max(cy-h/2,vb[1]),vb[1]+vb[3]-h);box=[bx,by,w,h]}}
+  const k=Math.max(box[2]/120,box[3]/200),r=Math.max(1.1,1.9*k),fs=Math.max(3.2,4.6*k);
+  let s=`<svg viewBox="${box.map(v=>v.toFixed(1)).join(" ")}" xmlns="http://www.w3.org/2000/svg" font-family="Manrope,sans-serif" style="max-height:${o.h||"62vh"}"><path d="${F.body}" fill="#f4f0e6" stroke="#a49d8f" stroke-width="${.9*k}"/>${F.det.map(d=>`<path d="${d}" fill="none" stroke="#c4bdb0" stroke-width="${.6*k}"/>`).join("")}`;
+  const hlMer=o.hl?PT[o.hl].mer:null;
+  mers.forEach(id=>{if(id==="EX")return;const col=MCOL(MID[id]),faint=o.hl&&id!==hlMer;
+    merLines(id,view).forEach(seg=>{s+=`<polyline points="${seg.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${col}" stroke-width="${(o.mer||o.hl?1.1:.8)*k}" stroke-opacity="${faint?.18:.8}" stroke-linejoin="round" stroke-linecap="round"/>`})});
+  const dots=o.mer?codes:o.hl?Object.keys(MAP).filter(c=>PT[c]&&(PT[c].mer===hlMer)):Object.keys(MAP);
+  dots.forEach(c=>{const p=PT[c];if(!p)return;const col=p.mer==="EX"?"#777":MCOL(MID[p.mer]);
+    (MAP[c]||[]).filter(a=>a[0]===view).forEach(([,x,y])=>{
+      if(c===o.hl)return;
+      s+=`<g data-p="${c}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${r*2.2}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" stroke="#fff" stroke-width="${.35*k}"/>${o.mer?`<text x="${x+r*1.3}" y="${y-r*.6}" font-size="${fs}" font-weight="800" fill="#1f2d28" stroke="#fffefb" stroke-width="${.8*k}" paint-order="stroke">${p.n||c}</text>`:""}</g>`})});
+  if(o.hl)(MAP[o.hl]||[]).filter(a=>a[0]===view).forEach(([,x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="${r*3.4}" fill="#b8322a" fill-opacity=".18"><animate attributeName="r" values="${r*2.2};${r*4.4};${r*2.2}" dur="1.6s" repeatCount="indefinite"/></circle><circle cx="${x}" cy="${y}" r="${r*1.5}" fill="#b8322a" stroke="#fff" stroke-width="${.5*k}"/><text x="${x+r*2.2}" y="${y-r*1.2}" font-size="${fs*1.25}" font-weight="800" fill="#b8322a" stroke="#fffefb" stroke-width="${k}" paint-order="stroke">${o.hl}</text>`});
+  return s+"</svg>"}
+function figCard(o,title){const codes=o.mer?PLIST[o.mer].map(p=>p.code):o.hl?[o.hl]:Object.keys(MAP);const vs=viewsOf(codes);
+  if(!vs.length)return `<div class="note tiny">Для цієї точки схеми немає — орієнтуйтеся на опис локалізації.</div>`;
+  const id="fg"+Math.random().toString(36).slice(2,7);
+  setTimeout(()=>{const box=document.getElementById(id);if(!box)return;let v=vs[0],crop=!!(o.mer||o.hl);
+    const draw=()=>{box.querySelector(".fgs").innerHTML=figSVG(v,Object.assign({},o,{crop}));
+      box.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));const z=box.querySelector("[data-z]");if(z)z.textContent=crop?"⤢ Уся фігура":"🔍 Наблизити"};
+    box.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){v=b.dataset.v;draw()}if(e.target.closest("[data-z]")){crop=!crop;draw()}});draw()},0);
+  return `<div class="card" id="${id}">${title?`<h2>${title}</h2>`:""}<div class="chips">${vs.map(w=>`<button data-v="${w}">${FIG[w].t}</button>`).join("")}${o.mer||o.hl?`<button data-z="1"></button>`:""}</div><div class="fgs svgw"></div><p class="tiny mute" style="margin:6px 0 0">Схема орієнтовна; точки показано з одного боку (симетричні). Точне місце — за описом і пальпацією.</p></div>`}
 /* ---------- головна ---------- */
 function renderHome(){const d=new Date(),h=d.getHours(),a=merAt(h),mn=merAt((h+12)%24),ma=MID[a],mm=MID[mn];
   $("#v-home").innerHTML=`
@@ -122,7 +165,7 @@ function renderHome(){const d=new Date(),h=d.getHours(),a=merAt(h),mn=merAt((h+1
   $("#hs").addEventListener("change",e=>{if(e.target.value.trim())openSearch(e.target.value.trim())})}
 /* ---------- атлас ---------- */
 function renderAtlas(){$("#v-atlas").innerHTML=`
-  <div class="card"><h2>📍 Меридіани</h2><p class="small mute" style="margin:0 0 10px">${PCOUNT} класичні точки (361 + GV29 Інь-тан), коди ВООЗ і вітчизняні (за Мачерет–Самосюк).</p>
+  ${figCard({all:true,h:"70vh"},"🧍 Усі меридіани")}<div class="card"><h2>📍 Меридіани</h2><p class="small mute" style="margin:0 0 10px">${PCOUNT} класичні точки (361 + GV29 Інь-тан), коди ВООЗ і вітчизняні (за Мачерет–Самосюк).</p>
   <div class="mgrid">${MER.map(m=>`<div class="mcell" style="--c:${MCOL(m)}" data-m="${m.id}"><b>${m.id} <span class="tiny mute">${m.su}(${ROMAN[m.id]})</span></b><span>${esc(m.n)}</span><span>${m.el?ELEM[m.el].i+" ":""}${PLIST[m.id].length} т.${m.h!=null?" · "+hh(m.h):""}</span></div>`).join("")}
   <div class="mcell" style="--c:#888" data-m="EX"><b>EX</b><span>Позамеридіанні</span><span>${PLIST.EX.length} т.</span></div></div></div>
   <div class="row" style="margin-bottom:12px"><button class="btn sec grow" data-act="cun">📏 Пропорційні цуні</button><button class="btn sec grow" data-act="search">🔍 Пошук</button></div>

@@ -13,5 +13,5 @@ head='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Рефлексотерапевт">'''
 tail='<script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>'
 h=h.replace("/*FONTS*/",fonts).replace("<!--HEAD-->",head).replace("<!--TAIL-->",tail)
-h=h.replace("/*DATA*/","\n".join(R(f) for f in ("meridians.js","points1.js","points2.js","points3.js","content.js"))).replace("/*APP*/",R("app.js"))
+h=h.replace("/*DATA*/","\n".join(R(f) for f in ("meridians.js","points1.js","points2.js","points3.js","content.js","figures.js"))).replace("/*APP*/",R("app.js"))
 open(sys.argv[1],"w",encoding="utf-8").write(h);print("ok",len(h))
