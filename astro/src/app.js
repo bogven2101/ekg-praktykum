@@ -322,7 +322,7 @@ function stonesCard(C){const si=sIdx(C.pos.su),st=SIGN_STONES[si],su=SIGNS[si];
    ${C.H?`<b>Камінь Асцендента</b><span>${SIGN_STONES[C.ascS][0].split(",")[0]} (${SIGNS[C.ascS].n})</span>`:""}
    ${wk.length?`<b>Для підсилення</b><span>${wk.slice(0,2).map(k=>`${PLANET_STONES[k][0].split(" (")[0].split(",")[0]} (${PL[k].n})`).join("; ")} <span class="tiny mute">(ведична традиція)</span></span>`:""}</div>
    <div class="tiny mute" style="margin-top:6px">${STONES_NOTE}</div>
-   <button class="btn" style="margin-top:12px;width:100%" onclick="openPendant()">🔷 Кулон з натальною картою (файли для лазера)</button></div>`}
+   <div class="grid2" style="margin-top:12px"><button class="btn" onclick="openPendant()">🔷 Кулон<br><span class="tiny">для лазера (SVG)</span></button><button class="btn" style="background:linear-gradient(135deg,#8b5cf6,#3b2a9e);color:#fff" onclick="openMagnet()">🌌 Магніт 5,5 см<br><span class="tiny">кольоровий, для друку</span></button></div></div>`}
 /* ---------- Висновок простою мовою ---------- */
 const capf=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const STRONG_TXT={su:"добрий запас життєвих сил і здатність швидко відновлюватися",mo:"гарне відчуття потреб власного тіла",me:"гнучка нервова система, яка швидко пристосовується до змін",ve:"добрий гормональний баланс",ma:"фізична витривалість і швидке загоєння",ju:"потужні сили відновлення",sa:"дисциплінованість і задатки довголіття"};
