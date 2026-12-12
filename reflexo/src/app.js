@@ -139,6 +139,22 @@ function figCard(o,title){const codes=o.mer?PLIST[o.mer].map(p=>p.code):o.hl?[o.
       box.querySelectorAll("[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));const z=box.querySelector("[data-z]");if(z)z.textContent=crop?"⤢ Уся фігура":"🔍 Наблизити"};
     box.addEventListener("click",e=>{const b=e.target.closest("[data-v]");if(b){v=b.dataset.v;draw()}if(e.target.closest("[data-z]")){crop=!crop;draw()}});draw()},0);
   return `<div class="card" id="${id}">${title?`<h2>${title}</h2>`:""}<div class="chips">${vs.map(w=>`<button data-v="${w}">${FIG[w].t}</button>`).join("")}${o.mer||o.hl?`<button data-z="1"></button>`:""}</div><div class="fgs svgw"></div><p class="tiny mute" style="margin:6px 0 0">Схема орієнтовна; точки показано з одного боку (симетричні). Точне місце — за описом і пальпацією.</p></div>`}
+
+/* ---------- діагностика ---------- */
+function abdSVG(){const pts=[["LU1",58,26,"легені"],["CV17",100,58,"перикард"],["CV15",100,92,"серце"],["LR14",132,98,"печінка"],["CV12",100,120,"шлунок"],["LR13",150,128,"селезінка"],["GB24",126,110,"ж. міхур"],["ST25",124,170,"т. кишка"],["CV5",100,192,"3 обігрівачі"],["CV4",100,204,"т. кишка (тонка)"],["CV3",100,216,"сеч. міхур"]];
+  let s=`<svg viewBox="-24 -10 248 262" xmlns="http://www.w3.org/2000/svg" font-family="Manrope,sans-serif"><path d="M30 14Q100 0 170 14L176 70Q186 150 160 210Q130 244 100 246Q70 244 40 210Q14 150 24 70Z" fill="#f4f0e6" stroke="#a49d8f"/><path d="M62 84Q100 120 138 84" fill="none" stroke="#c4bdb0" stroke-dasharray="3 3"/><circle cx="100" cy="170" r="4" fill="none" stroke="#a49d8f"/><line x1="100" y1="40" x2="100" y2="236" stroke="#c4bdb0" stroke-dasharray="2 3"/>`;
+  pts.forEach(([c,x,y,t])=>{const l=x<=100;s+=`<g data-p="${c}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="4" fill="#1f7a64" stroke="#fff"/><text x="${l?x-7:x+7}" y="${y+3}" text-anchor="${l?"end":"start"}" font-size="8" font-weight="800" fill="#1f2d28">${c} ${t}</text></g>`});
+  s+=`<g font-size="8" fill="#b8322a" font-weight="800"><ellipse cx="100" cy="100" rx="16" ry="11" fill="#b8322a" fill-opacity=".12"/><text x="100" y="80" text-anchor="middle">серце</text><ellipse cx="62" cy="140" rx="13" ry="20" fill="#2f6fa8" fill-opacity=".12"/><text x="62" y="166" text-anchor="middle" fill="#2f6fa8">легені</text><ellipse cx="140" cy="148" rx="13" ry="20" fill="#3f8f4a" fill-opacity=".12"/><text x="140" y="174" text-anchor="middle" fill="#3f8f4a">печінка</text><ellipse cx="100" cy="140" rx="13" ry="15" fill="#c9952e" fill-opacity=".15"/><ellipse cx="100" cy="226" rx="16" ry="10" fill="#2f6fa8" fill-opacity=".15"/><text x="100" y="242" text-anchor="middle" fill="#2f6fa8">нирки</text></g>`;
+  return s+`<text x="100" y="-2" text-anchor="middle" font-size="7.5" fill="#6f7d77">сигнальні точки й органні поля</text><text x="100" y="7" text-anchor="middle" font-size="7" fill="#6f7d77">(за «Ней-цзін»: печінка — ліворуч, легені — праворуч)</text></svg>`}
+function tongueSVG(){return `<svg viewBox="0 0 220 230" xmlns="http://www.w3.org/2000/svg" font-family="Manrope,sans-serif"><path d="M40 20H180Q196 20 196 40V120Q196 215 110 222Q24 215 24 120V40Q24 20 40 20Z" fill="#f2c4c0" stroke="#b77d78" stroke-width="1.5"/>
+ <path d="M58 72H162M58 150H162" stroke="#b77d78" stroke-dasharray="4 3"/><path d="M58 30V182M162 30V182" stroke="#b77d78" stroke-dasharray="4 3"/>
+ <g font-size="10" font-weight="800" fill="#5b2420" text-anchor="middle"><text x="110" y="50">Нирки</text><text x="110" y="62" font-size="8" font-weight="600">корінь — нижній обігрівач</text>
+ <text x="110" y="106">Селезінка, шлунок</text><text x="110" y="118" font-size="8" font-weight="600">середина — середній обігрівач</text>
+ <text x="110" y="180">Серце, легені</text><text x="110" y="192" font-size="8" font-weight="600">кінчик — верхній обігрівач</text>
+ <text x="41" y="112" transform="rotate(-90 41 112)">Печінка, ж. міхур</text><text x="179" y="112" transform="rotate(90 179 112)">Печінка, ж. міхур</text></g></svg>`}
+function openDiag(tab){openSheet(()=>({t:"🔎 Традиційна діагностика",h:`<div class="chips"><button data-dg="abd" class="${tab!=="tongue"?"on":""}">Живіт</button><button data-dg="tongue" class="${tab==="tongue"?"on":""}">Язик</button></div><div id="dgb"></div><p class="tiny mute">За Собецьким В.В. «Клиническая рефлексотерапия» (1995), переказ і власні схеми. Традиційна діагностика доповнює, але не замінює клінічного обстеження.</p>`,
+  after(){const draw=t=>{$("#dgb").innerHTML=`<div class="card small">${lk(t==="tongue"?DIAG_TONGUE:DIAG_ABD)}</div>`;const a=$("#abdSvg");if(a)a.innerHTML=abdSVG();const g=$("#tongueSvg");if(g)g.innerHTML=tongueSVG();document.querySelectorAll("#sbox [data-dg]").forEach(b=>b.classList.toggle("on",b.dataset.dg===t))};
+    draw(tab||"abd");document.querySelectorAll("#sbox [data-dg]").forEach(b=>b.addEventListener("click",()=>draw(b.dataset.dg)))}}))}
 /* ---------- головна ---------- */
 function renderHome(){const d=new Date(),h=d.getHours(),a=merAt(h),mn=merAt((h+12)%24),ma=MID[a],mm=MID[mn];
   $("#v-home").innerHTML=`
@@ -152,6 +168,8 @@ function renderHome(){const d=new Date(),h=d.getHours(),a=merAt(h),mn=merAt((h+1
    <div class="tile" data-act="builder"><i>🧮</i>Конструктор рецепту</div>
    <div class="tile" data-act="myRx"><i>📝</i>Мій рецепт${RX.length?` (${RX.length})`:""}</div>
    <div class="tile" data-act="cun"><i>📏</i>Цуні</div>
+   <div class="tile" data-act="diag"><i>🔎</i>Діагностика: живіт, язик</div>
+   <div class="tile" data-act="emerg"><i>🚑</i>Невідкладна допомога</div>
    <div class="tile" data-act="quiz"><i>🎓</i>Тест</div>
    <div class="tile" data-act="about"><i>ⓘ</i>Про довідник</div></div>
   <div class="card"><h2>🧭 Модулі довідника</h2>
@@ -213,7 +231,7 @@ function specialBox(){return `<h3>Вісім гуй-точок (впливови
  <h3>Вісім дивних меридіанів (ключ + пара)</h3><div class="tw"><table class="t"><tr><th>Меридіан</th><th>Ключ</th><th>Пара</th><th>Зона дії пари</th></tr>${EXTRA8.map(e=>`<tr><td>${e[0]}<br>${e[2]}</td><td>${lk(e[1])}<br>${lk(e[3])}</td><td>${lk(e[3])}<br>${lk(e[1])}</td><td class="tiny">${esc(e[4])}</td></tr>`).join("")}</table></div>`}
 function renderRules(){$("#v-rules").innerHTML=`
   <div class="card hero"><h2>📜 Правила складання рецепту</h2><p class="small" style="margin:0">Класичні китайські правила вибору і поєднання точок у викладі вітчизняної школи (Мачерет Є.Л., Самосюк І.З.) з сучасними коментарями.</p>
-  <button class="btn full" style="margin-top:10px" data-act="builder">🧮 Конструктор рецепту</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn grow" data-act="builder">🧮 Конструктор</button><button class="btn sec grow" data-act="diag">🔎 Діагностика</button></div></div>
   ${RULES.map(r=>`<details class="acc" id="r-${r.id}"><summary><span style="font-size:20px">${r.i}</span>${esc(r.t)}</summary><div class="in">${lk(r.h)}</div></details>`).join("")}`;
   const fill=()=>{const c=$("#clockSvg");if(c)c.innerHTML=`<div class="svgw">${clockSVG()}</div>`;const w=$("#wxSvg");if(w)w.innerHTML=`<div class="svgw">${wxSVG()}</div>`;
     const t=$("#tonTable");if(t)t.innerHTML=tonTable();const s=$("#shumuTable");if(s)s.innerHTML=shumuTable();const b=$("#specialBox");if(b)b.innerHTML=specialBox()};fill();
@@ -290,6 +308,8 @@ function openAbout(){openSheet(()=>({t:"ⓘ Про довідник",h:`
   <div class="card"><h2>📚 Джерела</h2><ul class="small" style="padding-left:18px;margin:0">
   <li>Мачерет Є.Л., Самосюк І.З. Руководство по рефлексотерапии. — 3-тє вид. — К.: Вища школа, 1989. — показання, методи, вітчизняна система позначень, рецепти при нозологіях (переклад і скорочення українською).</li>
   <li>WHO Standard Acupuncture Point Locations in the Western Pacific Region. — WHO, 2008 — локалізація точок.</li>
+  <li>Собецький В.В. Клиническая рефлексотерапия. — К.: Здоров'я, 1995 — діагностика за животом і язиком, невідкладна голкорефлексотерапія, кровопускання, метод «цвітіння», прижигання, точковий масаж, дозування (переказ).</li>
+  <li>Чжу Лянь. Руководство по современной чжэнь-цзю-терапии. — СПб.: Ирлен, 1992.</li>
   <li>Simons D.G., Travell J.G. Myofascial Pain and Dysfunction: The Trigger Point Manual.</li>
   <li>Кокрейнівські огляди: Linde 2016 (мігрень, головний біль напруги), Lee 2015 (PC6), White 2014 (куріння); Vickers 2018 (метааналіз IPD); NICE NG193 (2021); ACP (2017).</li>
   <li>Han J.S. Acupuncture and endorphins (2003–2004).</li></ul></div>
@@ -297,7 +317,7 @@ function openAbout(){openSheet(()=>({t:"ⓘ Про довідник",h:`
   <p class="tiny mute">Версія 1.0 · працює офлайн · дані зберігаються лише на пристрої.</p>`}))}
 /* ---------- дії ---------- */
 const ACT={
-  goAtlas(){go("atlas")},search(){openSearch("")},builder(){openBuilder()},myRx(){openRx()},cun(){openCun()},quiz(){openQuiz()},about(){openAbout()},
+  goAtlas(){go("atlas")},search(){openSearch("")},builder(){openBuilder()},myRx(){openRx()},cun(){openCun()},diag(){openDiag()},emerg(){go("noso");NG="emerg";renderNoso()},quiz(){openQuiz()},about(){openAbout()},
   noso(a){openNoso(+a.dataset.i)},
   rxToggle(a){const c=a.dataset.c;RX=RX.includes(c)?RX.filter(x=>x!==c):RX.concat(c);LS.set("rx",RX);toast(RX.includes(c)?"Додано до рецепту":"Прибрано з рецепту");renderSheet();renderHome()},
   rxAdd(a){let n=0;a.dataset.c.split(",").forEach(c=>{if(PT[c]&&!RX.includes(c)){RX.push(c);n++}});LS.set("rx",RX);toast(n?`Додано точок: ${n}`:"Ці точки вже в рецепті");renderHome()},
