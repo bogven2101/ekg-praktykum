@@ -1,14 +1,15 @@
 /* ---------- Кулон з натальною картою: векторні файли для лазера ---------- */
 const PEN={cut:"#FF0000",eng:"#000000",cutW:0.05};
 const f2=v=>(Math.round(v*1000)/1000).toString();
+const f6=v=>(Math.round(v*1e7)/1e7).toString();
 /* символ (заливка) по центру в точці x,y; size — висота «кегля» у мм */
 function glyphAt(ch,x,y,size,set){const g=(set||GSYM)[ch];if(!g)return "";const k=size/GLYPH_UPM,[x0,y0,x1,y1]=g[2];
-  const cx=(x0+x1)/2,cy=(y0+y1)/2;return `<path fill="${PEN.eng}" stroke="none" transform="translate(${f2(x-cx*k)} ${f2(y+cy*k)}) scale(${f2(k)} ${f2(-k)})" d="${g[0]}"/>`}
+  const cx=(x0+x1)/2,cy=(y0+y1)/2;return `<path fill="${PEN.eng}" stroke="none" transform="translate(${f2(x-cx*k)} ${f2(y+cy*k)}) scale(${f6(k)} ${f6(-k)})" d="${g[0]}"/>`}
 /* рядок тексту жирним шрифтом, по центру; повертає {svg,w} */
 function textLine(str,cx,baseY,size,maxW){str=String(str||"").replace(/'/g,"’");let k=size/GLYPH_UPM;
   const chars=[...str].map(c=>GTXT[c]||GTXT["?"]);let w=chars.reduce((a,g)=>a+g[1],0)*k;
   if(maxW&&w>maxW){k*=maxW/w;w=maxW}
-  let x=cx-w/2,out="";for(const g of chars){if(g[0])out+=`<path fill="${PEN.eng}" stroke="none" transform="translate(${f2(x)} ${f2(baseY)}) scale(${f2(k)} ${f2(-k)})" d="${g[0]}"/>`;x+=g[1]*k}
+  let x=cx-w/2,out="";for(const g of chars){if(g[0])out+=`<path fill="${PEN.eng}" stroke="none" transform="translate(${f2(x)} ${f2(baseY)}) scale(${f6(k)} ${f6(-k)})" d="${g[0]}"/>`;x+=g[1]*k}
   return {svg:out,w,size:k*GLYPH_UPM}}
 /* контур кулона з вушком (різка) */
 function pendantOutline(R){const rb=Math.max(2.8,R*0.18),y0=-(R+rb*0.62),y=(R*R-rb*rb+y0*y0)/(2*y0),x=Math.sqrt(Math.max(0,R*R-y*y));
@@ -41,7 +42,7 @@ function pendantBack(C,p,D,lines){const R=D/2,lw=Math.max(0.25,D*0.008);const O=
   const su=SIGNS[sIdx(C.pos.su)];b+=glyphAt(su.g,0,-R*0.48,R*0.42);
   const maxW=R*1.55;let y=-R*0.02;
   const L=lines.filter(x=>x&&x.t.trim());const sizes={name:R*0.24,info:R*0.15};
-  for(const l of L){const t=textLine(l.t,0,y+sizes[l.k]*0.72,sizes[l.k],l.k==="name"?maxW:maxW*0.92);b+=t.svg;y+=t.size*1.25}
+  for(const l of L){const t=textLine(l.t,0,y+sizes[l.k]*0.72,sizes[l.k],l.k==="name"?maxW:maxW*0.92);b+=t.svg;y+=t.size*1.45}
   return svgWrap(D,O.top,b,"Кулон — зворотний бік")}
 function pendantSpec(C,p,D,opt){const su=SIGNS[sIdx(C.pos.su)],st=SIGN_STONES[sIdx(C.pos.su)];
   return `ТЗ: кулон з натальною картою (акрил, лазер)
@@ -55,14 +56,25 @@ function pendantSpec(C,p,D,opt){const su=SIGNS[sIdx(C.pos.su)],st=SIGN_STONES[sI
 • Мінімальна товщина ліній ≈ ${Math.max(0.25,D*0.008).toFixed(2).replace(".",",")} мм.
 • Якщо гравіюєте зсередини прозорого акрилу (з тильного боку), віддзеркальте лицьовий малюнок.
 • Кільце й ланцюжок — за домовленістю.`}
+/* прев'ю PNG обох боків (щоб бачити у Viber / галереї) */
+function svgToImg(svg){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
+async function previewPNG(front,back,title,D){const W=1400,H=860,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#ffffff";x.fillRect(0,0,W,H);
+  const strip=s=>s.replace(/^<\?xml[^>]*>\s*/,"").replace(/stroke="#FF0000" stroke-width="[^"]*"/g,'stroke="#c9a227" stroke-width="0.35"').replace(/width="[^"]*mm" height="[^"]*mm"/,'width="620" height="700"');
+  const [a,b]=await Promise.all([svgToImg(strip(front)),svgToImg(strip(back))]);
+  x.drawImage(a,40,60,620,700);x.drawImage(b,740,60,620,700);
+  x.fillStyle="#3a3a40";x.font="600 30px Manrope, sans-serif";x.textAlign="center";x.fillText(title,W/2,44);
+  x.font="500 22px Manrope, sans-serif";x.fillStyle="#7a7a80";x.fillText("лицьовий бік",350,800);x.fillText("зворотний бік",1050,800);x.fillText(`діаметр ${D} мм · золотий контур — лінія різки`,W/2,840);
+  return c.toDataURL("image/png")}
 /* збереження/надсилання файлів: APK → «Поділитися», браузер → завантаження */
 async function saveFiles(files){
   const cap=window.Capacitor,FS=cap&&cap.Plugins&&cap.Plugins.Filesystem,SH=cap&&cap.Plugins&&cap.Plugins.Share;
   if(cap&&cap.isNativePlatform&&cap.isNativePlatform()&&FS&&SH){const uris=[];
-    for(const f of files){const r=await FS.writeFile({path:f.name,data:f.text,directory:"CACHE",encoding:"utf8"});uris.push(r.uri)}
+    for(const f of files){const r=f.b64?await FS.writeFile({path:f.name,data:f.b64,directory:"CACHE"}):await FS.writeFile({path:f.name,data:f.text,directory:"CACHE",encoding:"utf8"});uris.push(r.uri)}
     await SH.share({title:"Кулон з натальною картою",text:"Файли для лазерного різання (SVG)",files:uris,dialogTitle:"Надіслати або зберегти файли"});return "shared"}
-  try{const F=files.map(f=>new File([f.text],f.name,{type:f.type||"image/svg+xml"}));if(navigator.canShare&&navigator.canShare({files:F})){await navigator.share({files:F,title:"Кулон з натальною картою"});return "shared"}}catch(e){if(e&&e.name==="AbortError")return "cancel"}
-  for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([f.text],{type:f.type||"image/svg+xml"}));a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+  const blobOf=f=>f.b64?new Blob([Uint8Array.from(atob(f.b64),ch=>ch.charCodeAt(0))],{type:f.type}):new Blob([f.text],{type:f.type||"image/svg+xml"});
+  try{const F=files.map(f=>new File([blobOf(f)],f.name,{type:f.type||"image/svg+xml"}));if(navigator.canShare&&navigator.canShare({files:F})){await navigator.share({files:F,title:"Кулон з натальною картою"});return "shared"}}catch(e){if(e&&e.name==="AbortError")return "cancel"}
+  for(const f of files){const a=document.createElement("a");a.href=URL.createObjectURL(blobOf(f));a.download=f.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
   return "downloaded"}
 function openPendant(){const p=activeProfile();if(!p)return;const C=computeChartCached(p);
   const st=store.get("astro-pendant",{D:35,aspects:true});
@@ -76,9 +88,9 @@ function openPendant(){const p=activeProfile();if(!p)return;const C=computeChart
    <label class="f">Напис на звороті — ім'я</label><input id="pd-n" value="${esc(defName)}" maxlength="24" placeholder="Напр.: Тамара">
    <label class="f">Дата (і час)</label><input id="pd-t" value="${esc(dstr)}" maxlength="30">
    <label class="f">Місце (необов'язково)</label><input id="pd-c" value="${esc(p.city==="__"?"":p.city)}" maxlength="24">
-   <div class="grid2" style="margin-top:14px"><button class="btn" id="pd-save">⬇ Зберегти / надіслати SVG</button><button class="btn sec" id="pd-spec">📋 ТЗ для майстра</button></div>
+   <button class="btn" id="pd-save" style="width:100%;margin-top:14px">⬇ Надіслати майстру (SVG + картинка + ТЗ)</button><div class="grid2" style="margin-top:8px"><button class="btn sec" id="pd-png">🖼 Лише картинка</button><button class="btn sec" id="pd-spec">📋 ТЗ для майстра</button></div>
    <div id="pd-msg" class="small mute" style="margin-top:8px"></div>
-   <div class="tiny mute" style="margin-top:8px">Файли відкриваються в LightBurn, CorelDRAW, Inkscape, RDWorks. У застосунку на Android кнопка відкриває «Поділитися» — надішліть файли майстру у Viber, Telegram або на пошту.</div>`);
+   <div class="tiny mute" style="margin-top:8px">Файли відкриваються в LightBurn, CorelDRAW, Inkscape, RDWorks. SVG — креслення для верстата: Viber і галерея його не показують, тому до набору додається звичайна картинка для перегляду. Відкрити SVG на телефоні можна в Chrome.</div>`);
   let D=st.D,asp=st.aspects;
   const gen=()=>{const lines=[{k:"name",t:$("pd-n").value},{k:"info",t:$("pd-t").value},{k:"info",t:$("pd-c").value}];
     return {front:pendantFront(C,D,{aspects:asp}),back:pendantBack(C,p,D,lines)}};
@@ -87,7 +99,9 @@ function openPendant(){const p=activeProfile();if(!p)return;const C=computeChart
   $("pd-d").querySelectorAll("button").forEach(b=>b.onclick=()=>{D=+b.dataset.d;$("pd-d").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));draw()});
   $("pd-a").onchange=e=>{asp=e.target.checked;draw()};["pd-n","pd-t","pd-c"].forEach(id=>$(id).oninput=draw);
   $("pd-save").onclick=async()=>{const g=gen();$("pd-msg").textContent="Готую файли…";
-    try{const r=await saveFiles([{name:`kulon-${D}mm-lytse.svg`,text:g.front},{name:`kulon-${D}mm-zvorot.svg`,text:g.back},{name:"kulon-TZ.txt",text:pendantSpec(C,p,D,{aspects:asp}),type:"text/plain"}]);
+    try{let png=null;try{png=(await previewPNG(g.front,g.back,"Кулон з натальною картою"+($("pd-n").value.trim()?" — "+$("pd-n").value.trim():""),D)).split(",")[1]}catch(e){}
+      const r=await saveFiles([...(png?[{name:`kulon-${D}mm-pereglyad.png`,b64:png,type:"image/png"}]:[]),{name:`kulon-${D}mm-lytse.svg`,text:g.front},{name:`kulon-${D}mm-zvorot.svg`,text:g.back},{name:"kulon-TZ.txt",text:pendantSpec(C,p,D,{aspects:asp}),type:"text/plain"}]);
       $("pd-msg").textContent=r==="downloaded"?"Файли збережено в «Завантаження».":r==="cancel"?"":"Готово."}catch(e){$("pd-msg").textContent="Не вдалося зберегти: "+(e.message||e)}};
+  $("pd-png").onclick=async()=>{const g=gen();$("pd-msg").textContent="Готую картинку…";try{const png=(await previewPNG(g.front,g.back,"Кулон з натальною картою"+($("pd-n").value.trim()?" — "+$("pd-n").value.trim():""),D)).split(",")[1];const r=await saveFiles([{name:`kulon-${D}mm-pereglyad.png`,b64:png,type:"image/png"}]);$("pd-msg").textContent=r==="downloaded"?"Картинку збережено в «Завантаження».":r==="cancel"?"":"Готово."}catch(e){$("pd-msg").textContent="Не вдалося: "+(e.message||e)}};
   $("pd-spec").onclick=async()=>{const t=pendantSpec(C,p,D,{aspects:asp});try{await navigator.clipboard.writeText(t);$("pd-msg").textContent="ТЗ скопійовано — вставте в повідомлення майстру."}catch(e){openSheet("ТЗ для майстра",`<textarea rows="14" style="width:100%">${esc(t)}</textarea>`)}};
   draw()}
