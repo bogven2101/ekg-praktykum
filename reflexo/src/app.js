@@ -175,7 +175,7 @@ function renderHome(){const d=new Date(),h=d.getHours(),a=merAt(h),mn=merAt((h+1
   <div class="card"><h2>🧭 Модулі довідника</h2>
    <div class="mod" data-act="goAtlas"><div class="e">🪡</div><div class="grow"><b>Акупунктура</b><div class="tiny mute">${PCOUNT} точок 14 меридіанів + ${PLIST.EX.length} позамеридіанних, правила, ${NOSO.length} нозологій, сучасні методи</div></div><span class="pill">відкрито</span></div>
    <div class="mod off"><div class="e">👂</div><div class="grow"><b>Аурикулотерапія</b><div class="tiny mute">карта вушної раковини, протоколи</div></div><span class="pill grey">скоро</span></div>
-   <div class="mod" data-act="sujok"><div class="e">✋</div><div class="grow"><b>Мікросистеми, Су-Джок</b><div class="tiny mute">трипочаткова хронопунктура (калькулятор суглобів часу); системи відповідності — скоро</div></div><span class="pill">відкрито</span></div>
+   <div class="mod" data-act="sujok"><div class="e">✋</div><div class="grow"><b>Мікросистеми, Су-Джок</b><div class="tiny mute">системи відповідності кисті, «комаха», мінісистеми, хронопунктура</div></div><span class="pill">відкрито</span></div>
    <div class="mod off"><div class="e">👐</div><div class="grow"><b>Точковий масаж і акупресура</b><div class="tiny mute">самодопомога для пацієнтів</div></div><span class="pill grey">скоро</span></div>
    <div class="mod off"><div class="e">🔥</div><div class="grow"><b>Термо-, лазеро-, фармакопунктура</b><div class="tiny mute">методики й дозування</div></div><span class="pill grey">скоро</span></div></div>
   <div class="note tiny">Довідник для лікарів-рефлексотерапевтів і студентів. Не замінює навчання, обстеження і клінічного рішення лікаря.</div>`;

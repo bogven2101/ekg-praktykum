@@ -63,11 +63,12 @@ const SJ_INFO=`
 <li><b>Твіст-терапія</b> — скручування суглоба в найкомфортнішому напрямку, фіксація на кілька хвилин.</li></ol>
 <p class="small">Лікувати можна на будь-якій кисті; автор радить ліву (для всіх) або диференційовано: чоловікам — ліву, жінкам — праву. Сезонні хвороби (понад місяць) — голка в кінчик пальця сезону (на межі інь-ян).</p>
 <div class="warn">Методика має езотеричне обґрунтування й не має наукових доказів ефективності. Використовуйте як доповнення до встановленого діагнозу й стандартного лікування; гострі стани — за протоколами.</div>`;
-function openSuJok(tab){openSheet(()=>({t:"✋ Су-Джок",h:`<div class="chips"><button data-sj="calc">⏱ Хронопунктура</button><button data-sj="info">Про метод</button><button data-sj="soon">Невідкладна допомога</button></div><div id="sjb"></div>`,
+function openSuJok(tab){openSheet(()=>({t:"✋ Су-Джок",h:`<div class="chips"><button data-sj="std">🖐 Системи відповідності</button><button data-sj="calc">⏱ Хронопунктура</button><button data-sj="info">Про метод</button><button data-sj="soon">Невідкладна допомога</button></div><div id="sjb"></div>`,
   after(){const draw=t=>{document.querySelectorAll("#sbox [data-sj]").forEach(b=>b.classList.toggle("on",b.dataset.sj===t));
     if(t==="info"){$("#sjb").innerHTML=`<div class="card small">${SJ_INFO}</div>`;$("#sjPts").innerHTML=sjPointsSVG();return}
-    if(t==="soon"){$("#sjb").innerHTML=`<div class="card small"><p>Розділ за книгою Пак Чже Ву «Су Джок терапия в экстренных ситуациях» (2001) з'явиться після фото розділів I, II, IV і V: стандартна система відповідності кисті й стопи, «комаха», техніки, невідкладні стани з «червоними прапорцями».</p><div class="warn">При зупинці кровообігу — лише стандартна СЛР за ERC 2025 (30:2, 100–120/хв, АЗД); стимуляція зон Су-Джок не замінює й не повинна переривати реанімацію.</div></div>`;return}
-    sjCalcUI()};draw(tab||"calc");document.querySelectorAll("#sbox [data-sj]").forEach(b=>b.addEventListener("click",()=>draw(b.dataset.sj)))}}))}
+    if(t==="soon"){$("#sjb").innerHTML=`<div class="card small"><p>Невідкладні стани за книгою Пак Чже Ву «Су Джок терапия в экстренных ситуациях» (2001) з'являться після фото розділів II, IV і V (техніки, внутрішні хвороби, нещасні випадки) — з «червоними прапорцями».</p><div class="warn">При зупинці кровообігу — лише стандартна СЛР за ERC 2025 (30:2, 100–120/хв, АЗД); стимуляція зон Су-Джок не замінює й не повинна переривати реанімацію.</div></div>`;return}
+    if(t==="std"){sjStdUI();return}
+    sjCalcUI()};draw(tab||"std");document.querySelectorAll("#sbox [data-sj]").forEach(b=>b.addEventListener("click",()=>draw(b.dataset.sj)))}}))}
 let SJ=LS.get("sj",{v:"obj",bd:"",bt:"12:00"});
 function sjCalcUI(){const now=new Date(),pad=n=>String(n).padStart(2,"0");
   $("#sjb").innerHTML=`<div class="card"><label class="f">Варіант розрахунку</label><select id="sjv"><option value="homo">Гомо-варіант (простий, фіксований)</option><option value="obj">Об'єктивний (від календарного року)</option><option value="subj">Суб'єктивний (від дати народження)</option></select>

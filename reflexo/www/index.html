@@ -1242,7 +1242,7 @@ function renderHome(){const d=new Date(),h=d.getHours(),a=merAt(h),mn=merAt((h+1
   <div class="card"><h2>🧭 Модулі довідника</h2>
    <div class="mod" data-act="goAtlas"><div class="e">🪡</div><div class="grow"><b>Акупунктура</b><div class="tiny mute">${PCOUNT} точок 14 меридіанів + ${PLIST.EX.length} позамеридіанних, правила, ${NOSO.length} нозологій, сучасні методи</div></div><span class="pill">відкрито</span></div>
    <div class="mod off"><div class="e">👂</div><div class="grow"><b>Аурикулотерапія</b><div class="tiny mute">карта вушної раковини, протоколи</div></div><span class="pill grey">скоро</span></div>
-   <div class="mod" data-act="sujok"><div class="e">✋</div><div class="grow"><b>Мікросистеми, Су-Джок</b><div class="tiny mute">трипочаткова хронопунктура (калькулятор суглобів часу); системи відповідності — скоро</div></div><span class="pill">відкрито</span></div>
+   <div class="mod" data-act="sujok"><div class="e">✋</div><div class="grow"><b>Мікросистеми, Су-Джок</b><div class="tiny mute">системи відповідності кисті, «комаха», мінісистеми, хронопунктура</div></div><span class="pill">відкрито</span></div>
    <div class="mod off"><div class="e">👐</div><div class="grow"><b>Точковий масаж і акупресура</b><div class="tiny mute">самодопомога для пацієнтів</div></div><span class="pill grey">скоро</span></div>
    <div class="mod off"><div class="e">🔥</div><div class="grow"><b>Термо-, лазеро-, фармакопунктура</b><div class="tiny mute">методики й дозування</div></div><span class="pill grey">скоро</span></div></div>
   <div class="note tiny">Довідник для лікарів-рефлексотерапевтів і студентів. Не замінює навчання, обстеження і клінічного рішення лікаря.</div>`;
@@ -1468,11 +1468,12 @@ const SJ_INFO=`
 <li><b>Твіст-терапія</b> — скручування суглоба в найкомфортнішому напрямку, фіксація на кілька хвилин.</li></ol>
 <p class="small">Лікувати можна на будь-якій кисті; автор радить ліву (для всіх) або диференційовано: чоловікам — ліву, жінкам — праву. Сезонні хвороби (понад місяць) — голка в кінчик пальця сезону (на межі інь-ян).</p>
 <div class="warn">Методика має езотеричне обґрунтування й не має наукових доказів ефективності. Використовуйте як доповнення до встановленого діагнозу й стандартного лікування; гострі стани — за протоколами.</div>`;
-function openSuJok(tab){openSheet(()=>({t:"✋ Су-Джок",h:`<div class="chips"><button data-sj="calc">⏱ Хронопунктура</button><button data-sj="info">Про метод</button><button data-sj="soon">Невідкладна допомога</button></div><div id="sjb"></div>`,
+function openSuJok(tab){openSheet(()=>({t:"✋ Су-Джок",h:`<div class="chips"><button data-sj="std">🖐 Системи відповідності</button><button data-sj="calc">⏱ Хронопунктура</button><button data-sj="info">Про метод</button><button data-sj="soon">Невідкладна допомога</button></div><div id="sjb"></div>`,
   after(){const draw=t=>{document.querySelectorAll("#sbox [data-sj]").forEach(b=>b.classList.toggle("on",b.dataset.sj===t));
     if(t==="info"){$("#sjb").innerHTML=`<div class="card small">${SJ_INFO}</div>`;$("#sjPts").innerHTML=sjPointsSVG();return}
-    if(t==="soon"){$("#sjb").innerHTML=`<div class="card small"><p>Розділ за книгою Пак Чже Ву «Су Джок терапия в экстренных ситуациях» (2001) з'явиться після фото розділів I, II, IV і V: стандартна система відповідності кисті й стопи, «комаха», техніки, невідкладні стани з «червоними прапорцями».</p><div class="warn">При зупинці кровообігу — лише стандартна СЛР за ERC 2025 (30:2, 100–120/хв, АЗД); стимуляція зон Су-Джок не замінює й не повинна переривати реанімацію.</div></div>`;return}
-    sjCalcUI()};draw(tab||"calc");document.querySelectorAll("#sbox [data-sj]").forEach(b=>b.addEventListener("click",()=>draw(b.dataset.sj)))}}))}
+    if(t==="soon"){$("#sjb").innerHTML=`<div class="card small"><p>Невідкладні стани за книгою Пак Чже Ву «Су Джок терапия в экстренных ситуациях» (2001) з'являться після фото розділів II, IV і V (техніки, внутрішні хвороби, нещасні випадки) — з «червоними прапорцями».</p><div class="warn">При зупинці кровообігу — лише стандартна СЛР за ERC 2025 (30:2, 100–120/хв, АЗД); стимуляція зон Су-Джок не замінює й не повинна переривати реанімацію.</div></div>`;return}
+    if(t==="std"){sjStdUI();return}
+    sjCalcUI()};draw(tab||"std");document.querySelectorAll("#sbox [data-sj]").forEach(b=>b.addEventListener("click",()=>draw(b.dataset.sj)))}}))}
 let SJ=LS.get("sj",{v:"obj",bd:"",bt:"12:00"});
 function sjCalcUI(){const now=new Date(),pad=n=>String(n).padStart(2,"0");
   $("#sjb").innerHTML=`<div class="card"><label class="f">Варіант розрахунку</label><select id="sjv"><option value="homo">Гомо-варіант (простий, фіксований)</option><option value="obj">Об'єктивний (від календарного року)</option><option value="subj">Суб'єктивний (від дати народження)</option></select>
@@ -1495,6 +1496,81 @@ function sjCalcUI(){const now=new Date(),pad=n=>String(n).padStart(2,"0");
      <div class="okb small"><b>«Відкрита» точка:</b> голки перпендикулярно в зазначені точки ${r.yf?"року, ":""}місяця, дня й години, послідовно і ритмічно, на 20–30 хв. Для цілеспрямованого лікування — трипочаткова акупунктура, 4 болючі точки відповідності по колу суглоба або твіст-терапія на суглобі дня чи години.</div>
      <p class="tiny mute">Пунктиром — траєкторія 12 суглобів${months?"; сірим — місяці цього року на суглобах":""}. За кн.: Пак Чже Ву. Триначальная хронопунктура. Перевірено на прикладах автора.</p></div>`};
   ["#sjv","#sjd","#sjt","#sjbd","#sjbt"].forEach(s=>$(s).addEventListener("input",run));run()}
+
+/* ===== Су-Джок: стандартна система відповідності (за Пак Чже Ву «Су Джок терапия в экстренных ситуациях», 2001, розд. I) — власні схеми ===== */
+/* ліва кисть, долонна (інь) поверхня, друге стандартне положення: пальці донизу, великий палець праворуч (як дивитися на власну кисть) */
+const SJH={w:{x:115,y:22},fingers:{2:{x:176,w:25,len:92,n:"Вказівний — ліва рука"},3:{x:136,w:27,len:108,n:"Середній — ліва нога"},4:{x:96,w:26,len:100,n:"Безіменний — права нога"},5:{x:57,w:23,len:76,n:"Мізинець — права рука"}},base:192};
+const SJ_ZONES=[
+ {id:"head",c:"#7a4fb0",t:"Голова (обличчя)",d:"Нігтьова фаланга великого пальця. На долонній поверхні — обличчя (очі, ніс, рот), на тильній — тім'яна й потилична ділянки. Перша зона при головному болю, запамороченні, непритомності.",s:`<ellipse cx="236" cy="186" rx="15" ry="22" transform="rotate(-28 236 186)"/>`},
+ {id:"neck",c:"#9a6fd0",t:"Шия",d:"Проксимальна фаланга великого пальця. На долоні — гортань, глотка, щитоподібна залоза, м'язи й судини шиї, частина стравоходу й трахеї; на тилі — шийний відділ хребта.",s:`<ellipse cx="216" cy="146" rx="13" ry="19" transform="rotate(-28 216 146)"/>`},
+ {id:"trach",c:"#2f6fa8",t:"Трахея, бронхи",d:"Уздовж лінії симетрії підвищення великого пальця (від основи великого пальця до зап'ястя). Межа верхньої та середньої третин лінії — місце поділу трахеї на головні бронхи.",s:`<path d="M201 116L172 64" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+ {id:"heart",c:"#b8322a",t:"Серце",d:"У нижній половині лінії симетрії грудної клітки, переважно ліворуч — над основою першої п'ясткової кістки. Стимулюють при болю в серці, порушеннях ритму, непритомності.",s:`<ellipse cx="164" cy="62" rx="12" ry="11"/>`},
+ {id:"lungR",c:"#5b9bd0",t:"Права легеня",d:"Решта площі проекції грудної клітки праворуч від лінії симетрії (з боку зап'ястя). Кашель, напад астми, задишка.",s:`<ellipse cx="154" cy="92" rx="17" ry="24" transform="rotate(-30 154 92)"/>`},
+ {id:"lungL",c:"#3f7fb8",t:"Ліва легеня",d:"Проекція грудної клітки ліворуч від лінії симетрії (з боку великого пальця).",s:`<ellipse cx="194" cy="74" rx="15" ry="26" transform="rotate(-30 194 74)"/>`},
+ {id:"liver",c:"#8a5a2b",t:"Печінка, жовчний міхур",d:"Верхня третина долоні (біля зап'ястя) з боку мізинця — права половина тіла. Біль у правому підребер'ї, жовчна коліка.",s:`<path d="M42 34Q80 26 112 36L106 60Q74 72 46 66Z"/>`},
+ {id:"stom",c:"#c9952e",t:"Шлунок, дванадцятипала кишка",d:"Верхня третина долоні біля лінії симетрії; дванадцятипала кишка — під шлунком. Біль в епігастрії, нудота, блювання.",s:`<ellipse cx="124" cy="50" rx="15" ry="12"/>`},
+ {id:"spleen",c:"#c86f2e",t:"Селезінка, підшлункова залоза",d:"Верхня третина долоні з боку великого пальця (ліва половина тіла); підшлункова — горизонтально під шлунком.",s:`<path d="M112 70H146" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="146" cy="40" rx="8" ry="10"/>`},
+ {id:"colon",c:"#6c8a3a",t:"Товста кишка",d:"Обрамлює зону тонкої кишки зверху й з боків у середній третині долоні: висхідна — з боку мізинця, поперечна — зверху, низхідна — з боку великого пальця.",s:`<path d="M56 152V86H146V150L128 168" stroke-width="8" fill="none" stroke-linejoin="round"/>`},
+ {id:"small",c:"#9bb35a",t:"Тонка кишка, пупок",d:"Середня третина долоні; у центрі долоні — проекція пупка (за канонами східної медицини — зона накопичення й циркуляції життєвої енергії; масаж цієї зони — при невідкладних станах).",s:`<ellipse cx="100" cy="124" rx="34" ry="26"/>`},
+ {id:"pelvis",c:"#d0608a",t:"Органи малого таза, сечовий міхур",d:"Нижня третина долоні біля основи пальців; сечовий міхур і статеві органи — на лінії симетрії, між основами середнього й безіменного пальців. Ниркова коліка, затримка сечі, дисменорея.",s:`<ellipse cx="115" cy="178" rx="22" ry="10"/>`}];
+const SJ_DORS=[
+ {id:"occ",c:"#7a4fb0",t:"Потилиця, тім'я",d:"Нігтьова фаланга великого пальця на тильній поверхні.",s:`<ellipse cx="24" cy="186" rx="15" ry="22" transform="rotate(28 24 186)"/>`},
+ {id:"cerv",c:"#9a6fd0",t:"Шийний відділ хребта",d:"Проксимальна фаланга великого пальця на тильній поверхні (по лінії симетрії).",s:`<path d="M34 134L50 160" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+ {id:"th18",c:"#2f6fa8",t:"I–VIII грудні хребці й ребра",d:"Перша п'ясткова кістка на тилі. Біль у грудному відділі, міжреберна невралгія.",s:`<path d="M58 112L92 52" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+ {id:"th912",c:"#3f7fb8",t:"IX–XII грудні хребці й ребра",d:"Від IX грудного хребця проекція хребта переходить на лінію симетрії тилу кисті — між III і IV п'ястковими кістками, ближче до зап'ястя.",s:`<path d="M155 30V70" stroke-width="7" fill="none" stroke-linecap="round"/>`},
+ {id:"lumb",c:"#c9952e",t:"Поперековий відділ, нирки",d:"Середина тилу кисті на лінії симетрії; нирки — обабіч проекції верхніх поперекових хребців. Біль у попереку, ниркова коліка.",s:`<path d="M155 76V130" stroke-width="7" fill="none" stroke-linecap="round"/><ellipse cx="138" cy="88" rx="7" ry="11"/><ellipse cx="172" cy="88" rx="7" ry="11"/>`},
+ {id:"sacr",c:"#d0608a",t:"Крижі, куприк, таз",d:"Нижня частина лінії симетрії тилу до шкірної складки біля основи пальців; тазові кістки — обабіч.",s:`<path d="M155 136V176" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M132 150Q155 172 178 150" stroke-width="5" fill="none"/>`}];
+function sjHandPalm(sel){const F=SJH.fingers;let s=`<svg viewBox="0 0 270 330" xmlns="http://www.w3.org/2000/svg" font-family="Manrope,sans-serif">
+ <path d="M40 22H192Q206 60 206 96L238 150Q262 190 250 214Q238 228 224 212L206 176Q200 188 196 192H34Q36 120 40 22Z" fill="#f6e3d6" stroke="#b99a86" stroke-width="1.4"/>`;
+  for(const k in F){const f=F[k];s+=`<rect x="${f.x-f.w/2}" y="${SJH.base-10}" width="${f.w}" height="${f.len+10}" rx="${f.w/2}" fill="#f6e3d6" stroke="#b99a86" stroke-width="1.4"/>`;
+    [0.34,0.66].forEach(t=>{const y=SJH.base+f.len*t;s+=`<path d="M${f.x-f.w/2+4} ${y}H${f.x+f.w/2-4}" stroke="#c9ab97" stroke-width="1.2"/>`})}
+  s+=`<path d="M30 22H200" stroke="#a07c66" stroke-width="2"/><text x="115" y="15" text-anchor="middle" font-size="8" fill="#6f7d77">зап'ясткова складка — нижня лінія діафрагми</text>
+  <path d="M206 150Q150 128 136 70Q132 40 140 24" stroke="#a07c66" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>
+  <line x1="115" y1="24" x2="115" y2="192" stroke="#1f7a64" stroke-width="1" stroke-dasharray="3 3"/>`;
+  SJ_ZONES.forEach(z=>{const on=sel===z.id;s+=`<g data-z="${z.id}" style="cursor:pointer" fill="${z.c}" stroke="${z.c}" fill-opacity="${on?.75:.38}" stroke-opacity="${on?.95:.55}">${z.s}</g>`});
+  for(const k in F){const f=F[k];s+=`<text x="${f.x}" y="${SJH.base+f.len+12}" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7a5a48">${["","","II","III","IV","V"][k]}</text>`}
+  return s+`<g font-size="7" fill="#6f7d77"><text x="176" y="314" text-anchor="middle">л. рука</text><text x="136" y="324" text-anchor="middle">л. нога</text><text x="96" y="316" text-anchor="middle">пр. нога</text><text x="57" y="294" text-anchor="middle">пр. рука</text><text x="250" y="240" text-anchor="middle">голова</text><text x="150" y="146" fill="#a07c66">верхня лінія діафрагми</text></g></svg>`}
+function sjHandBack(sel){let s=`<svg viewBox="0 0 270 330" xmlns="http://www.w3.org/2000/svg" font-family="Manrope,sans-serif"><g transform="translate(270 0) scale(-1 1)">
+ <path d="M40 22H192Q206 60 206 96L238 150Q262 190 250 214Q238 228 224 212L206 176Q200 188 196 192H34Q36 120 40 22Z" fill="#f3dccd" stroke="#b99a86" stroke-width="1.4"/>`;
+  const F=SJH.fingers;for(const k in F){const f=F[k];s+=`<rect x="${f.x-f.w/2}" y="${SJH.base-10}" width="${f.w}" height="${f.len+10}" rx="${f.w/2}" fill="#f3dccd" stroke="#b99a86" stroke-width="1.4"/><rect x="${f.x-f.w/2+4}" y="${SJH.base+f.len-18}" width="${f.w-8}" height="14" rx="5" fill="#fff" stroke="#c9ab97"/>`}
+  s+=`<rect x="226" y="196" width="18" height="16" rx="5" transform="rotate(-28 235 204)" fill="#fff" stroke="#c9ab97"/></g><line x1="155" y1="24" x2="155" y2="190" stroke="#1f7a64" stroke-width="1" stroke-dasharray="3 3"/>`;
+  SJ_DORS.forEach(z=>{const on=sel===z.id;s+=`<g data-z="${z.id}" style="cursor:pointer" fill="${z.c}" stroke="${z.c}" fill-opacity="${on?.75:.38}" stroke-opacity="${on?.95:.6}">${z.s}</g>`});
+  return s+`<text x="135" y="15" text-anchor="middle" font-size="8" fill="#6f7d77">ліва кисть, тильна (ян) поверхня — спина</text></svg>`}
+function sjInsectSVG(){return `<svg viewBox="0 0 260 200" xmlns="http://www.w3.org/2000/svg" font-family="Manrope,sans-serif">
+ <rect x="40" y="20" width="46" height="170" rx="23" fill="#f6e3d6" stroke="#b99a86" stroke-width="1.4"/><path d="M46 76H80M46 132H80" stroke="#c9ab97" stroke-width="1.3"/>
+ <g font-size="9" font-weight="800"><rect x="44" y="24" width="38" height="50" rx="18" fill="#7a4fb0" fill-opacity=".3"/><rect x="44" y="78" width="38" height="52" fill="#2f6fa8" fill-opacity=".3"/><rect x="44" y="134" width="38" height="52" rx="14" fill="#c9952e" fill-opacity=".3"/>
+ <text x="63" y="52" text-anchor="middle">голова</text><text x="63" y="108" text-anchor="middle">груди</text><text x="63" y="164" text-anchor="middle">живіт</text>
+ <text x="100" y="40">нігтьова фаланга</text><text x="100" y="52" font-weight="600" font-size="8">долоня — обличчя, тил — потилиця</text>
+ <text x="100" y="96">середня фаланга</text><text x="100" y="108" font-weight="600" font-size="8">органи грудей · грудний відділ хребта;</text><text x="100" y="119" font-weight="600" font-size="8">руки — на бічних поверхнях</text>
+ <text x="100" y="152">проксимальна фаланга</text><text x="100" y="164" font-weight="600" font-size="8">органи живота · поперек;</text><text x="100" y="175" font-weight="600" font-size="8">ноги — на бічних поверхнях</text></g>
+ <text x="63" y="14" text-anchor="middle" font-size="8" fill="#6f7d77">будь-який палець</text></svg>`}
+const SJ_STD=`
+<p>Кисть і стопа подібні до тіла: 5 виступних частин (голова й 4 кінцівки), по 3 сегменти в кожній кінцівці й пальці, два сегменти великого пальця — голова й шия; великий палець спрямований інакше, ніж решта, — як голова щодо кінцівок; «ноги» (III і IV пальці) найближчі до лінії симетрії, «руки» (II і V) — найдальші.</p>
+<ul><li><b>Великий палець</b> — голова (нігтьова фаланга) і шия (проксимальна фаланга).</li>
+<li><b>II і V пальці</b> — руки: проксимальна фаланга — плече, середня — передпліччя, нігтьова — кисть; суглоби — плечовий, ліктьовий, променево-зап'ястковий.</li>
+<li><b>III і IV пальці</b> — ноги: стегно, гомілка, стопа; суглоби — кульшовий, колінний, гомілковостопний.</li>
+<li><b>Долоня (інь)</b> — передня поверхня тулуба; <b>тил кисті (ян)</b> — спина, хребет.</li>
+<li><b>Ліва/права половина:</b> на лівій кисті ліва половина тіла — з боку великого пальця від лінії симетрії; на правій кисті — дзеркально.</li></ul>
+<h3>Орієнтири</h3><ul>
+<li><b>Лінії симетрії:</b> передня серединна лінія — від кінчика великого пальця через підвищення великого пальця до середини зап'ястя (мечоподібний відросток) і далі по долоні до основи між III і IV пальцями (статеві органи); задня — по тилу кисті між III і IV п'ястковими кістками (від VIII грудного міжхребцевого диска до ануса).</li>
+<li><b>Верхня лінія діафрагми</b> — частина «лінії життя» навколо підвищення великого пальця (на тилі — під основою I п'ясткової кістки); обмежує проекцію грудної клітки.</li>
+<li><b>Нижня лінія діафрагми</b> — дистальна складка променево-зап'ясткового суглоба (на долоні й тилі); обмежує зверху проекцію черевної порожнини.</li>
+<li><b>Перше стандартне положення</b> (великий палець догори, долоня вперед) — для пошуку відповідностей вище діафрагми; <b>друге</b> (усі пальці донизу, долоня вперед) — для кінцівок і ділянок нижче діафрагми (як на схемі).</li></ul>
+<h3>Стопа</h3><p>Стопа подібна до тіла найбільше після кисті: великий палець — голова й шия, подушечка великого пальця — груди (верхня лінія діафрагми — шкірна складка біля основи великого пальця, на тилі — основа I плеснової кістки), підошва — живіт (ті самі три «поверхи», що й на долоні), II і V пальці — руки, III і IV — ноги, тил стопи — спина.</p>`;
+const SJ_MINI=`<p><b>Система «комахи»:</b> кожен палець кисті й стопи повторює тіло вертикально: нігтьова фаланга — голова, середня — груди, проксимальна — живіт; на долонній поверхні — внутрішні органи, на тильній — хребет. Кінцівки проектуються на бічні поверхні зігнутих пальців: руки — на середніх фалангах, ноги — на проксимальних. Шкірні складки міжфалангових суглобів відповідають шиї й діафрагмі, складка п'ястково-фалангового суглоба — ділянці малого таза.</p>
+<div class="svgw" id="sjIns"></div>
+<p><b>Мінісистеми:</b> на нігтьових фалангах <b>I, II і V</b> пальців кисті й стопи — зменшена копія стандартної системи <b>кисті</b>, на нігтьових фалангах <b>III і IV</b> пальців — копія системи <b>стопи</b> (з верхньою і нижньою лініями діафрагми). Зручні в невідкладних ситуаціях — напр., кінчики всіх пальців у системах «комахи» відповідають головному мозку.</p>`;
+let SJ_SEL=null,SJ_VIEW="palm";
+function sjStdUI(){const all=SJ_VIEW==="palm"?SJ_ZONES:SJ_DORS,z=all.find(x=>x.id===SJ_SEL);
+  $("#sjb").innerHTML=`<div class="card"><div class="chips"><button data-sv="palm" class="${SJ_VIEW==="palm"?"on":""}">Долоня (інь)</button><button data-sv="back" class="${SJ_VIEW==="back"?"on":""}">Тил (ян)</button><button data-sv="info">Опис системи</button><button data-sv="mini">«Комаха», мінісистеми</button></div>
+   <div class="svgw" id="sjHand">${SJ_VIEW==="palm"?sjHandPalm(SJ_SEL):sjHandBack(SJ_SEL)}</div>
+   <div id="sjZ">${z?`<div class="okb small"><b style="color:${z.c}">${z.t}</b><br>${z.d}</div>`:`<p class="tiny mute" style="margin:6px 0 0">Натисніть на зону схеми. Ліва кисть, друге стандартне положення (пальці донизу, як дивитися на власну кисть); на правій кисті — дзеркально.</p>`}</div>
+   <div class="row wrap" style="gap:4px;margin-top:8px">${all.map(x=>`<span class="pill" data-z="${x.id}" style="cursor:pointer;background:${x.c}22;color:${x.c}">${x.t}</span>`).join("")}</div></div>
+   <div class="note tiny">Пошук точки: у зоні відповідності діагностичною паличкою (або кінчиком ручки, сірника) рівномірно натискають і знаходять найболючішу точку — її й стимулюють (натискання, масаж, насіння, магніт, прогрівання). За кн.: Пак Чже Ву. Су Джок терапия в экстренных ситуациях (2001), розд. I; схема власна, спрощена.</div>`;
+  $("#sjb").querySelectorAll("[data-sv]").forEach(b=>b.addEventListener("click",()=>{const v=b.dataset.sv;if(v==="info"){$("#sjb").innerHTML=`<div class="card small">${SJ_STD}<button class="btn sec full" id="sjBack">‹ До схеми</button></div>`;$("#sjBack").onclick=sjStdUI;return}
+    if(v==="mini"){$("#sjb").innerHTML=`<div class="card small">${SJ_MINI}<button class="btn sec full" id="sjBack">‹ До схеми</button></div>`;$("#sjIns").innerHTML=sjInsectSVG();$("#sjBack").onclick=sjStdUI;return}
+    SJ_VIEW=v;SJ_SEL=null;sjStdUI()}));
+  $("#sjb").querySelectorAll("[data-z]").forEach(g=>g.addEventListener("click",e=>{e.stopPropagation();SJ_SEL=g.dataset.z;sjStdUI()}))}
 
 </script>
 <script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
