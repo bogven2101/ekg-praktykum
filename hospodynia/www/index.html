@@ -465,6 +465,7 @@ function openRecipe(id){const r=REC(id);if(!r)return;const sv=curServ[id]||defau
    ${r.ing.map(([pid,q])=>{const P=PROD[pid],have=fridgeQty(pid),st=!q||isStaple(pid)?"":have>=q*k?"ok":have>0?"part":"no";
      return `<div class="ing"><span>${P?P.e:"•"}</span><span>${P?esc(P.n):pid}</span>${st==="ok"?`<span class="ok">✓</span>`:st==="part"?`<span class="no" title="Не вистачає">½</span>`:st==="no"?`<span class="no">✗</span>`:""}<span class="q">${fmtQty(pid,q*k)}</span></div>`}).join("")}
    <div class="row" style="margin-top:10px"><div class="grow small">Вартість ≈ <b>${money(c)}</b>${r.c!=="preserve"?` · <span class="mute">${money(c/sv)} на порцію</span>`:""}</div></div>
+   ${r.c!=="preserve"?`<div class="small" style="margin-top:6px">🔥 На порцію ≈ <b>${recipeNutr(r).kcal} ккал</b> · <span class="mute">білки ${recipeNutr(r).p} г · жири ${recipeNutr(r).f} г · вуглеводи ${recipeNutr(r).c} г</span></div>`:""}
    ${mt.miss.length?`<button class="btn sm ol" style="margin-top:8px" onclick="addMissing('${id}')">🛒 Додати відсутнє в покупки (${mt.miss.length})</button>`:S.fridge.length?`<div class="small" style="color:var(--ol);margin-top:6px">✓ Усе потрібне є вдома</div>`:""}</div>
    <div class="card"><h2>👩‍🍳 Приготування</h2>${r.st.map((s,i)=>`<div class="step"><span class="n">${i+1}</span><div class="grow">${esc(s)}</div></div>`).join("")}${r.tip?`<div class="small" style="background:var(--gold-soft);border-radius:12px;padding:10px;margin-top:8px">💡 ${esc(r.tip)}</div>`:""}</div>
    <button class="btn full" onclick="startCook('${id}')">▶ Готувати крок за кроком</button>
@@ -558,7 +559,8 @@ RENDER.menu=function(){const days=weekDays(mWeek);if(!days.includes(mDay))mDay=d
   let h=`<div class="card"><div class="row"><button class="btn sm sec" id="mw-p">‹</button><b class="grow" style="text-align:center">${fmtD(days[0])} — ${fmtD(days[6])}</b><button class="btn sm sec" id="mw-n">›</button></div>
    <div class="week" style="margin-top:10px">${days.map(d=>{const dt=new Date(parseYmd(d));const has=Object.values(S.menu[d]||{}).some(a=>a&&a.length);return `<button class="${d===mDay?"on":""} ${has?"has":""}" data-d="${d}">${WD[dt.getDay()]}<b>${dt.getDate()}</b></button>`}).join("")}</div></div>
    <div class="card"><h2>${WDL[new Date(parseYmd(mDay)).getDay()]}, ${fmtD(mDay)}${mDay===today()?` <span class="pill">сьогодні</span>`:""}</h2>
-   ${["b","l","d"].map(k=>`<div class="sec-h">${MEALS[k]}</div>${(m[k]||[]).map((id,i)=>{const r=REC(id);return r?`<div class="li"><span class="e">${r.e}</span><div class="grow" onclick="openRecipe('${id}')"><b>${esc(r.n)}</b><div class="tiny mute">≈ ${money(recipeCost(r,defaultServ(r)/r.sv))}</div></div><button class="x" data-rm="${k}:${i}">✕</button></div>`:""}).join("")}<button class="btn sm sec" style="margin:4px 0" data-add="${k}">＋ ${k==="l"&&!(m[k]||[]).length?"Додати страву":"Ще страву"}</button>`).join("")}</div>
+   ${["b","l","d"].map(k=>`<div class="sec-h">${MEALS[k]}</div>${(m[k]||[]).map((id,i)=>{const r=REC(id);return r?`<div class="li"><span class="e">${r.e}</span><div class="grow" onclick="openRecipe('${id}')"><b>${esc(r.n)}</b><div class="tiny mute">≈ ${money(recipeCost(r,defaultServ(r)/r.sv))} · ${recipeNutr(r).kcal} ккал/порц.</div></div><button class="x" data-rm="${k}:${i}">✕</button></div>`:""}).join("")}<button class="btn sm sec" style="margin:4px 0" data-add="${k}">＋ ${k==="l"&&!(m[k]||[]).length?"Додати страву":"Ще страву"}</button>`).join("")}</div>
+   ${menuNutrCard(days,mDay)}
    <div class="card"><div class="small">Меню на тиждень ≈ <b>${money(wc)}</b> на ${famSize()} ${plural(famSize(),"особу","особи","осіб")}</div>
    <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn ol" id="m-auto">✨ Заповнити тиждень</button><button class="btn" id="m-shop">🛒 Список покупок</button></div><button class="btn sm sec" style="margin-top:8px" id="m-clr">Очистити тиждень</button></div>`;
   $("v-menu").innerHTML=h;
@@ -566,6 +568,7 @@ RENDER.menu=function(){const days=weekDays(mWeek);if(!days.includes(mDay))mDay=d
   $("v-menu").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{mDay=b.dataset.d;RENDER.menu()});
   $("v-menu").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>pickMeal(mDay,b.dataset.add));
   $("v-menu").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.rm.split(":");S.menu[mDay][k].splice(+i,1);save();RENDER.menu()});
+  $("m-norm").onclick=()=>{const i=mainMemberIdx();openNorm(i>=0?i:null)};
   $("m-auto").onclick=()=>autoWeek(days);$("m-shop").onclick=()=>menuToShop(days);
   $("m-clr").onclick=()=>{if(!confirm("Очистити меню цього тижня?"))return;days.forEach(d=>delete S.menu[d]);save();RENDER.menu()}};
 const MEAL_CATS={b:["breakfast"],l:["soup","main"],d:["main","salad"]};
@@ -656,16 +659,17 @@ function openFamily(){const M=S.family.members||[];
   openSheet("Моя сім'я",`<div class="card"><label class="f">Як до вас звертатися</label><input id="fm-name" value="${esc(S.name||"")}" placeholder="Ім'я">
    <label class="f">Скільки людей зазвичай їсть (порції за замовчуванням)</label><div class="stepper"><button id="fm-m">−</button><span id="fm-s">${famSize()}</span><button id="fm-p">+</button></div></div>
    <div class="card"><h2>👨‍👩‍👧 Члени сім'ї та вподобання</h2><div class="small mute">Вкажіть, хто чого не їсть (алергія, дієта, «не любить») — рецепти з цими продуктами позначатимуться ⚠, а автоменю їх оминатиме.</div>
-   <div id="fm-list">${M.map((m,i)=>`<div class="li"><div class="grow"><b>${esc(m.name)}</b><div class="tiny mute">не їсть: ${esc(m.excl||"—")}</div></div><button class="x" data-del="${i}">✕</button></div>`).join("")}</div>
-   <div class="grid2" style="margin-top:8px"><input id="fm-mn" placeholder="Ім'я"><input id="fm-mx" placeholder="Не їсть: цибуля, гриби"></div><button class="btn sm sec" style="margin-top:8px" id="fm-add">＋ Додати</button></div>
+   <div id="fm-list">${M.map((m,i)=>{const n=calcNorm(m);return `<div class="li"><div class="grow"><b>${esc(m.name)}</b><div class="tiny mute">не їсть: ${esc(m.excl||"—")}${n?` · норма ${n.goal} ккал`:""}</div></div><button class="btn sm sec" data-nrm="${i}">🔥</button><button class="x" data-del="${i}">✕</button></div>`}).join("")}</div>
+   <div class="grid2" style="margin-top:8px"><input id="fm-mn" placeholder="Ім'я"><input id="fm-mx" placeholder="Не їсть: цибуля, гриби"></div><button class="btn sm sec" style="margin-top:8px" id="fm-add">＋ Додати</button> <button class="btn sm sec" style="margin-top:8px" id="fm-norm">🔥 Норма калорій</button></div>
    <div class="card"><h2>🧂 Базові запаси</h2><div class="small mute">Ці продукти вважаються завжди наявними — їх не додаватиме в покупки з меню.</div><div class="chips" style="flex-wrap:wrap">${["salt","sugar","oil","flour","blackpepper","peppercorn","bayleaf","soda","vinegar","paprika","cumin","cinnamon","vanilla","bakingpowder","starch","herbsdry","clove","citric","water"].map(p=>`<button class="${S.staples.includes(p)?"on":""}" data-st="${p}">${PROD[p].e} ${PROD[p].n}</button>`).join("")}</div></div>
    <button class="btn full" id="fm-ok">Зберегти</button>`);
   let sz=famSize();$("fm-m").onclick=()=>{sz=Math.max(1,sz-1);$("fm-s").textContent=sz};$("fm-p").onclick=()=>{sz=Math.min(20,sz+1);$("fm-s").textContent=sz};
   $("sh-b").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const p=b.dataset.st;S.staples=S.staples.includes(p)?S.staples.filter(x=>x!==p):[...S.staples,p];b.classList.toggle("on")});
   $("sh-b").querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.family.members.splice(+b.dataset.del,1);save();openFamily()});
+  $("sh-b").querySelectorAll("[data-nrm]").forEach(b=>b.onclick=()=>openNorm(+b.dataset.nrm));$("fm-norm").onclick=()=>openNorm(null);
   $("fm-add").onclick=()=>{const n=$("fm-mn").value.trim();if(!n)return;S.family.members=M.concat([{name:n,excl:$("fm-mx").value.trim()}]);S.family.size=sz;S.name=$("fm-name").value.trim();save();openFamily()};
   $("fm-ok").onclick=()=>{S.family.size=sz;S.name=$("fm-name").value.trim();save();closeSheet();toast("Збережено");refresh()}}
-function openMenu(){openSheet("Меню",`<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile" onclick="openHouse('chores')"><i>🧹</i>Господарство</div><div class="tile" onclick="openHouse('season')"><i>🫙</i>Сезон і заготовки</div><div class="tile" onclick="openFamily()"><i>👨‍👩‍👧</i>Моя сім'я</div><div class="tile" onclick="openAI()"><i>🤖</i>Розумні функції (ШІ)</div><div class="tile" onclick="openBackup()"><i>💾</i>Резервна копія</div><div class="tile" onclick="openAbout()"><i>ℹ️</i>Про застосунок</div></div>`)}
+function openMenu(){openSheet("Меню",`<div class="tiles" style="grid-template-columns:1fr 1fr"><div class="tile" onclick="openHouse('chores')"><i>🧹</i>Господарство</div><div class="tile" onclick="openHouse('season')"><i>🫙</i>Сезон і заготовки</div><div class="tile" onclick="openFamily()"><i>👨‍👩‍👧</i>Моя сім'я</div><div class="tile" onclick="openNorm(mainMemberIdx()>=0?mainMemberIdx():null)"><i>🔥</i>Норма калорій</div><div class="tile" onclick="openAI()"><i>🤖</i>Розумні функції (ШІ)</div><div class="tile" onclick="openBackup()"><i>💾</i>Резервна копія</div><div class="tile" onclick="openAbout()"><i>ℹ️</i>Про застосунок</div></div>`)}
 $("b-menu").onclick=openMenu;
 function openBackup(){const data=JSON.stringify({v:1,app:"hospodynia",date:today(),S,key:undefined});
   openSheet("Резервна копія",`<p class="small">Усі ваші дані (холодильник, меню, покупки, свої рецепти, щоденні справи) зберігаються лише на цьому телефоні. Зробіть копію, щоб перенести їх на інший телефон або не втратити при перевстановленні.</p>
@@ -728,6 +732,69 @@ function showAIResult(items,img){if(!items.length){$("ai-r").innerHTML=`<div cla
 if(S.custom)Object.assign(PROD,S.custom);
 badges();go("home");
 setInterval(()=>{if(curView==="home"&&!$("sheet").classList.contains("on"))RENDER.home()},10*60000);
+
+/* ===== Харчова цінність і норма калорій ===== */
+/* [ккал, білки, жири, вуглеводи] на 100 г / 100 мл; для продуктів у «шт» — на 1 шт (пучок, банку, буханець) */
+const NUTR={potato:[77,2,.4,16.3],beet:[43,1.6,.2,9.6],carrot:[41,.9,.2,9.6],onion:[40,1.1,.1,9.3],garlic:[149,6.4,.5,33],cabbage:[25,1.3,.1,5.8],tomato:[18,.9,.2,3.9],cucumber:[15,.7,.1,3.6],pepper:[27,1,.3,6],zucchini:[17,1.2,.3,3.1],pumpkin:[26,1,.1,6.5],mushroom:[22,3.1,.3,3.3],
+ dill:[11,.9,.3,1.8],parsley:[9,.7,.2,1.6],greenonion:[16,.9,.1,3.7],sorrel:[22,2,.7,3.2],lemon:[29,1.1,.3,9],apple:[52,.3,.2,14],banana:[89,1.1,.3,23],berries:[40,.8,.3,9],apricot:[48,1.4,.4,11],plum:[46,.7,.3,11],eggplant:[25,1,.2,6],horseradish:[59,3.2,.4,10.5],dillumb:[2,.1,0,.3],chili:[4,.2,0,.9],celery:[42,1.5,.3,9],leek:[90,2.2,.5,21],
+ corn_c:[200,6,2.5,40],peas_c:[200,12,1,34],pork:[260,16,21,0],beef:[187,19,12,0],chicken:[190,18.6,12.5,0],fillet:[113,23.6,1.9,0],legs:[180,17,12,0],mince:[260,17,21,0],liver:[136,20,6,.7],salo:[770,2.4,85,0],sausage:[257,12,22,1.8],smoked:[400,15,37,0],hake:[86,16.6,2.2,0],herring:[430,36,31,0],bacon:[460,12,45,0],
+ egg:[78,6.3,5.3,.6],milk:[52,2.8,2.5,4.7],kefir:[51,2.9,2.5,4],sourcream:[206,2.8,20,3.2],cottage:[159,16.7,9,2],cheese:[360,25,28,0],butter:[748,.5,82.5,.8],bryndza:[260,18,20,.4],cream:[205,2.8,20,3.7],mayo:[620,1,67,3],
+ flour:[334,10.3,1.1,70],sugar:[398,0,0,99.8],salt:[0,0,0,0],oil:[827,0,92,0],buckwheat:[313,12.6,3.3,62],rice:[344,6.7,.7,78.9],millet:[342,11.5,3.3,66.5],oats:[352,12.3,6.1,61.8],pasta:[344,10.4,1.1,71.5],noodles:[340,10,1.2,70],semolina:[333,10.3,1,70.6],cornmeal:[337,8.3,1.2,71],peas:[298,20.5,2,49.5],beans:[298,21,2,47],
+ yeast:[325,40,7,41],bakingpowder:[0,0,0,0],soda:[0,0,0,0],vanilla:[398,0,0,99],cocoa:[289,24,15,10],honey:[304,.3,0,82],poppy:[525,18,46,28],raisins:[299,3.1,.5,79],nuts:[654,15.2,65,7],driedfruit:[240,2.5,.5,58],starch:[343,.1,0,85],gelatin:[355,87,.4,.7],vinegar:[0,0,0,0],tpaste:[99,4.8,.5,19],tjuice:[18,.8,.1,3.5],beans_c:[230,16,1,40],
+ bread:[1320,42,7,276],baton:[1310,37.5,14.5,256],breadcrumbs:[347,9.7,1.9,77.6],blackpepper:[251,10,3.3,64],peppercorn:[0,0,0,0],bayleaf:[0,0,0,0],paprika:[282,14,13,54],cumin:[375,18,22,44],cinnamon:[247,4,1.2,81],citric:[0,0,0,0],clove:[0,0,0,0],mustard:[143,9.9,12.7,5.3],herbsdry:[270,9,4,64],tea:[0,0,0,0],coffee:[0,0,0,0],water:[0,0,0,0],
+ frozenveg:[40,2,.3,7],frozenberries:[45,.8,.3,10],dumplings:[240,9,9,31],chickpea:[364,19,6,61],lovage:[1,0,0,0],savory:[270,7,6,69],borsh:[20,.5,0,4.5],sauerkraut:[19,.9,.1,4.4],cucumber_p:[11,.8,.1,1.7]};
+function recipeNutr(r){const t=[0,0,0,0];let unk=0;for(const [pid,q] of r.ing){if(!q)continue;const N=NUTR[pid],P=PROD[pid];if(!N||!P){unk++;continue}const k=P.u==="шт"?q:q/100;for(let i=0;i<4;i++)t[i]+=N[i]*k}
+  const sv=Math.max(1,r.sv);return{kcal:Math.round(t[0]/sv),p:Math.round(t[1]/sv),f:Math.round(t[2]/sv),c:Math.round(t[3]/sv),unk}}
+function nutrLine(r){const n=recipeNutr(r);return `${n.kcal} ккал · Б ${n.p} · Ж ${n.f} · В ${n.c} г`}
+/* меню: на 1 людину — по одній порції кожної страви */
+function dayNutr(d){const m=S.menu[d]||{};const t={kcal:0,p:0,f:0,c:0,n:0};Object.values(m).flat().forEach(id=>{const r=REC(id);if(!r)return;const n=recipeNutr(r);t.kcal+=n.kcal;t.p+=n.p;t.f+=n.f;t.c+=n.c;t.n++});return t}
+/* ---- норма за формулою Міффліна — Сан-Жеора ---- */
+const ACT=[[1.2,"Сидячий, малорухливий спосіб життя"],[1.375,"Легка активність: щоденні прогулянки, хатні справи, 1–3 тренування на тиждень"],[1.55,"Помірна: активна робота або 3–5 занять на тиждень"],[1.725,"Висока: важка фізична праця або щоденні тренування"],[1.9,"Дуже висока: професійний спорт, дуже важка праця"]];
+const GOALS={keep:["Підтримати вагу",1],lose:["Плавно схуднути (−15 %)",.85],gain:["Набрати вагу (+10 %)",1.1]};
+function calcNorm(m){const sex=m.sex||"m",a=+m.age,h=+m.h,w=+m.w;if(!(a>0&&h>0&&w>0))return null;
+  const bmr=10*w+6.25*h-5*a+(sex==="m"?5:-161),act=ACT[m.act??1]?ACT[m.act??1][0]:1.375,g=GOALS[m.goal||"keep"]||GOALS.keep;
+  const keep=bmr*act,goal=keep*g[1],floor=sex==="m"?1500:1200,bmi=w/((h/100)**2);
+  const pk=a>=65?[1,1.2]:[.8,1.2],prot=[Math.round(w*pk[0]),Math.round(w*pk[1])];
+  return{bmr:Math.round(bmr),keep:Math.round(keep),goal:Math.round(Math.max(goal,m.goal==="lose"?floor:0)),rawGoal:Math.round(goal),floor,low:m.goal==="lose"&&goal<floor,prot,bmi:Math.round(bmi*10)/10,table:ACT.slice(0,3).map(([k,t])=>[k,t,Math.round(bmr*k),Math.round(bmr*k*.85)])}}
+function bmiText(b){return b<18.5?"недостатня маса тіла":b<25?"норма":b<30?"надлишкова маса тіла":"ожиріння"}
+function normOf(i){const M=S.family.members||[];const m=M[i];return m?calcNorm(m):null}
+function mainMemberIdx(){const M=S.family.members||[];const i=M.findIndex(m=>m.main&&calcNorm(m));return i>=0?i:M.findIndex(m=>calcNorm(m))}
+function normResult(m,n){if(!n)return `<div class="card small mute">Заповніть вік, зріст і вагу — розрахунок з'явиться одразу.</div>`;
+  return `<div class="card"><h2>📊 Результат</h2>
+    <div class="row wrap" style="gap:6px"><span class="pill">Базовий обмін ${n.bmr} ккал</span><span class="pill gold">ІМТ ${n.bmi} — ${bmiText(n.bmi)}</span></div>
+    <div style="font-size:30px;font-weight:800;margin:10px 0 0">${n.goal} <span style="font-size:15px">ккал/день</span></div><div class="small">${GOALS[m.goal||"keep"][0].toLowerCase()} · підтримання ваги — ${n.keep} ккал</div>
+    ${n.low?`<div class="small" style="color:#b8322a;margin-top:6px">⚠ Розрахунок дає ${n.rawGoal} ккал — нижче безпечної межі ${n.floor} ккал; показано межу. Сильніше обмеження — лише під наглядом лікаря.</div>`:""}
+    <div class="small" style="margin-top:8px">🥚 Білок: <b>${n.prot[0]}–${n.prot[1]} г</b> на день${+m.age>=65?" (після 65 років — 1,0–1,2 г/кг для збереження м'язів)":" (0,8–1,2 г/кг)"}</div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px"><tr style="color:#8a7a6a"><th style="text-align:left;padding:4px">Рухливість</th><th>Підтримання</th><th>Зниження −15 %</th></tr>${n.table.map(([k,t,a,b])=>`<tr style="border-top:1px solid #0000000d"><td style="padding:4px">${t.split(":")[0]} (${k})</td><td style="text-align:center"><b>${a}</b></td><td style="text-align:center">${Math.max(b,n.floor)}</td></tr>`).join("")}</table></div>
+   <div class="card small"><h2>🍽 Практичні орієнтири</h2><ul style="padding-left:18px;margin:0">
+    <li>Безпечна нижня межа без нагляду лікаря — ${n.floor} ккал/день (${m.sex==="f"?"жінки":"чоловіки"}), щоб не втрачати м'язи й енергію.</li>
+    <li>Джерело білка — до кожного основного прийому їжі: риба, птиця, яйця, кисломолочний сир, бобові.</li>
+    <li>Тарілка: ½ — овочі, ¼ — білкова страва, ¼ — цільнозернові крупи або картопля; олію й соуси міряйте ложкою (1 ст. л. олії ≈ 120 ккал).</li>
+    <li>Формула має похибку ~10 %: стежте за середньою вагою 2–3 тижні й за потреби змінюйте раціон на 100–150 ккал.</li>
+    <li>При цукровому діабеті, хворобах нирок, щитоподібної залози, серця — норму калорій і білка узгодьте з лікарем.</li></ul></div>`}
+function openNorm(idx){const M=S.family.members||(S.family.members=[]);const blank={name:"",sex:"m",age:"",h:"",w:"",act:1,goal:"keep"};let m=idx!=null&&M[idx]?{...M[idx]}:{...blank};
+  openSheet("🔥 Норма калорій",`<div class="card"><div class="small mute">Розрахунок за формулою Міффліна — Сан-Жеора (найточніша для дорослих). Дані зберігаються в «Моїй сім'ї».</div>
+   ${M.length?`<label class="f">Член сім'ї</label><select id="nm-who"><option value="">— новий —</option>${M.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join("")}</select>`:""}
+   <label class="f">Ім'я</label><input id="nm-n" placeholder="Напр., Богдан">
+   <div class="grid2"><div><label class="f">Стать</label><select id="nm-s"><option value="m">чоловік</option><option value="f">жінка</option></select></div><div><label class="f">Вік, років</label><input id="nm-a" type="number" inputmode="numeric"></div>
+   <div><label class="f">Зріст, см</label><input id="nm-h" type="number" inputmode="numeric"></div><div><label class="f">Вага, кг</label><input id="nm-w" type="number" step="0.1" inputmode="decimal"></div></div>
+   <label class="f">Рухливість</label><select id="nm-act">${ACT.map(([k,t],i)=>`<option value="${i}">${k} — ${t}</option>`).join("")}</select>
+   <label class="f">Мета</label><select id="nm-g">${Object.entries(GOALS).map(([k,[t]])=>`<option value="${k}">${t}</option>`).join("")}</select></div>
+   <div id="nm-res"></div><button class="btn full" id="nm-ok">💾 Зберегти в «Мою сім'ю»</button>`);
+  const fill=()=>{$("nm-n").value=m.name||"";$("nm-s").value=m.sex==="f"?"f":"m";$("nm-a").value=m.age||"";$("nm-h").value=m.h||"";$("nm-w").value=m.w||"";$("nm-act").value=String(m.act??1);$("nm-g").value=m.goal||"keep";if($("nm-who"))$("nm-who").value=idx!=null?String(idx):""};
+  const rd=()=>{m.name=$("nm-n").value.trim();m.sex=$("nm-s").value;m.age=$("nm-a").value;m.h=$("nm-h").value;m.w=$("nm-w").value;m.act=+$("nm-act").value;m.goal=$("nm-g").value};
+  const upd=()=>{rd();$("nm-res").innerHTML=normResult(m,calcNorm(m))};
+  fill();upd();["nm-n","nm-a","nm-h","nm-w"].forEach(i=>$(i).oninput=upd);["nm-s","nm-act","nm-g"].forEach(i=>$(i).onchange=upd);
+  if($("nm-who"))$("nm-who").onchange=e=>{const v=e.target.value;idx=v===""?null:+v;m=idx!=null?{...M[idx]}:{...blank};fill();upd()};
+  $("nm-ok").onclick=()=>{rd();if(!m.name){toast("Вкажіть ім'я");return}if(idx!=null&&M[idx])M[idx]={...M[idx],...m};else{M.push({excl:"",...m});idx=M.length-1}S.family.members=M;save();toast("Збережено");refresh()}}
+/* блок калорійності для меню */
+function menuNutrCard(days,day){const mi=mainMemberIdx(),M=S.family.members||[],n=mi>=0?calcNorm(M[mi]):null;
+  const d=dayNutr(day),filled=days.map(dayNutr).filter(x=>x.n),avg=filled.length?{kcal:Math.round(filled.reduce((a,x)=>a+x.kcal,0)/filled.length),p:Math.round(filled.reduce((a,x)=>a+x.p,0)/filled.length)}:null;
+  const bar=(v,goal)=>goal?`<div class="bar" style="margin-top:4px"><i style="width:${Math.min(100,v/goal*100)}%;${v>goal*1.1?"background:#c8402e":""}"></i></div>`:"";
+  return `<div class="card"><div class="row"><h2 style="margin:0;flex:1">🔥 Калорійність (на 1 особу)</h2><button class="btn sm sec" id="m-norm">${n?esc(M[mi].name):"Моя норма"}</button></div>
+   <div class="small" style="margin-top:8px">За цей день: <b>${d.kcal} ккал</b> · білок ${d.p} г · жири ${d.f} г · вуглеводи ${d.c} г${n?` — норма ${n.goal} ккал, білок ${n.prot[0]}–${n.prot[1]} г`:""}</div>${bar(d.kcal,n&&n.goal)}
+   ${avg?`<div class="small" style="margin-top:8px">Середнє за тиждень (${filled.length} ${plural(filled.length,"день","дні","днів")} з меню): <b>${avg.kcal} ккал</b>, білок ${avg.p} г${n?` · ${avg.kcal<n.goal*0.9?"менше за норму":avg.kcal>n.goal*1.1?"більше за норму":"у межах норми"}`:""}</div>`:""}
+   <div class="tiny mute" style="margin-top:6px">Орієнтовно: одна порція кожної страви; хліб, напої, перекуси й олія, що лишилась на сковороді, не враховані.${n?"":" Натисніть «Моя норма», щоб розрахувати добову потребу."}</div></div>`}
 
 </script>
 <script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
