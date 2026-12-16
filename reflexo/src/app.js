@@ -176,6 +176,7 @@ function renderHome(){const d=new Date(),h=d.getHours(),a=merAt(h),mn=merAt((h+1
    <div class="mod" data-act="goAtlas"><div class="e">🪡</div><div class="grow"><b>Акупунктура</b><div class="tiny mute">${PCOUNT} точок 14 меридіанів + ${PLIST.EX.length} позамеридіанних, правила, ${NOSO.length} нозологій, сучасні методи</div></div><span class="pill">відкрито</span></div>
    <div class="mod" data-act="auri"><div class="e">👂</div><div class="grow"><b>Аурикулотерапія</b><div class="tiny mute">карта вушної раковини (104 точки), рецептури, методика</div></div><span class="pill">відкрито</span></div>
    <div class="mod" data-act="sujok"><div class="e">✋</div><div class="grow"><b>Мікросистеми, Су-Джок</b><div class="tiny mute">системи відповідності кисті, «комаха», мінісистеми, хронопунктура</div></div><span class="pill">відкрито</span></div>
+   <div class="mod" data-act="lmas"><div class="e">💆</div><div class="grow"><b>Лікувальний масаж</b><div class="tiny mute">прийоми, сегментарний масаж, ~60 методик при захворюваннях, протипоказання</div></div><span class="pill">відкрито</span></div>
    <div class="mod" data-act="acup"><div class="e">👐</div><div class="grow"><b>Точковий масаж і шиацу</b><div class="tiny mute">12 рецептів самомасажу з таймером, шиацу, правила</div></div><span class="pill">відкрито</span></div>
    <div class="mod" data-act="farm"><div class="e">💉</div><div class="grow"><b>Фармакопунктура і біотерапія</b><div class="tiny mute">техніка й безпека, антигомотоксикологія за Реквегом, довідник засобів, мої схеми</div></div><span class="pill">відкрито</span></div>
    <div class="mod off"><div class="e">🔥</div><div class="grow"><b>Термо- й лазеропунктура</b><div class="tiny mute">методики й дозування</div></div><span class="pill grey">скоро</span></div></div>
@@ -319,7 +320,7 @@ function openAbout(){openSheet(()=>({t:"ⓘ Про довідник",h:`
   <p class="tiny mute">Версія 1.0 · працює офлайн · дані зберігаються лише на пристрої.</p>`}))}
 /* ---------- дії ---------- */
 const ACT={
-  goAtlas(){go("atlas")},search(){openSearch("")},builder(){openBuilder()},myRx(){openRx()},cun(){openCun()},diag(){openDiag()},sujok(){openSuJok()},auri(){openAuri()},farm(){openFarm()},acup(){openAcup()},emerg(){go("noso");NG="emerg";renderNoso()},quiz(){openQuiz()},about(){openAbout()},
+  goAtlas(){go("atlas")},search(){openSearch("")},builder(){openBuilder()},myRx(){openRx()},cun(){openCun()},diag(){openDiag()},sujok(){openSuJok()},auri(){openAuri()},farm(){openFarm()},acup(){openAcup()},lmas(){openLmas()},emerg(){go("noso");NG="emerg";renderNoso()},quiz(){openQuiz()},about(){openAbout()},
   noso(a){openNoso(+a.dataset.i)},
   rxToggle(a){const c=a.dataset.c;RX=RX.includes(c)?RX.filter(x=>x!==c):RX.concat(c);LS.set("rx",RX);toast(RX.includes(c)?"Додано до рецепту":"Прибрано з рецепту");renderSheet();renderHome()},
   rxAdd(a){let n=0;a.dataset.c.split(",").forEach(c=>{if(PT[c]&&!RX.includes(c)){RX.push(c);n++}});LS.set("rx",RX);toast(n?`Додано точок: ${n}`:"Ці точки вже в рецепті");renderHome()},
