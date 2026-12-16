@@ -1412,7 +1412,14 @@ const PR_SIZES=[
  {id:"A3",n:"A3 (29,7×42 см)",w:297,h:420,u:"mm",dpi:300},
  {id:"20x30",n:"20×30 см (2:3)",w:200,h:300,u:"mm",dpi:300},
  {id:"30x40",n:"30×40 см (3:4)",w:300,h:400,u:"mm",dpi:300},
- {id:"40x60",n:"40×60 см (2:3)",w:400,h:600,u:"mm",dpi:200}];
+ {id:"40x60",n:"40×60 см (2:3)",w:400,h:600,u:"mm",dpi:200},
+ {id:"12x16",n:"12×16 in (3:4)",w:12,h:16,u:"in",dpi:300},
+ {id:"12x18",n:"12×18 in (2:3)",w:12,h:18,u:"in",dpi:250},
+ {id:"24x36",n:"24×36 in (2:3)",w:24,h:36,u:"in",dpi:150},
+ {id:"50x70",n:"50×70 см (5:7)",w:500,h:700,u:"mm",dpi:150}];
+/* розміри постерів Gelato + поля під обріз */
+const PR_GELATO=["8x10","11x14","12x16","12x18","16x20","18x24","24x36","A4","A3","30x40","50x70"];
+function prBleed(s,mm){if(!mm)return s;const [a,b]=prIn(s);return {...s,id:s.id,u:"mm",w:a*25.4+2*mm,h:b*25.4+2*mm}}
 const PR_ETSY_SET=["8x10","11x14","16x20","A4","A3"];
 const prIn=s=>s.u==="in"?[s.w,s.h]:[s.w/25.4,s.h/25.4];
 const prPx=s=>{const [a,b]=prIn(s);return [Math.round(a*s.dpi),Math.round(b*s.dpi)]};
@@ -1535,6 +1542,15 @@ function prEdit(x){x=x||{id:"o"+Date.now(),order:"",name:"",y:1995,m:6,d:15,h:12
    <div class="tiny mute">Etsy приймає до 5 файлів по 20 МБ на цифрове замовлення: для комплекту обирайте лише JPG (або лише PDF).</div>
    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="pr-exp">⬇ Створити файли</button><button class="btn sec" id="pr-wm">🔒 Прев'ю з водяним знаком</button></div>
    <div id="pr-msg" class="small" style="margin-top:8px"></div></div>
+  <div class="card" style="margin-top:12px"><h2>🖨 Друк через Gelato</h2>
+   <div class="small">Для оголошень з друкованим постером: Gelato друкує й надсилає покупцю.</div>
+   <label class="row small" style="gap:6px;margin-top:8px">Розмір, який замовив покупець: <select id="pr-gsz">${PR_GELATO.map(i=>{const z=PR_SIZES.find(q=>q.id===i);return `<option value="${i}">${z.n} · ${z.dpi} dpi</option>`}).join("")}</select></label>
+   <label class="row small" style="gap:6px;margin-top:6px"><input type="checkbox" id="pr-gbl" checked> Поля під обріз 3 мм з кожного боку (рекомендовано)</label>
+   <button class="btn" id="pr-gel" style="margin-top:10px">⬇ Файл для Gelato (PDF)</button>
+   <div id="pr-gmsg" class="small" style="margin-top:8px"></div>
+   <details class="small" style="margin-top:8px"><summary>Як передати в друк</summary>
+    <ol style="margin:6px 0 0 18px;padding:0"><li>Замовлення з Etsy саме з'являється в кабінеті Gelato (Orders).</li><li>Відкрийте його й завантажте цей PDF як макет (той самий розмір, що в замовленні).</li><li>Перевірте прев'ю й підтвердьте — Gelato надрукує, відправить і передасть трек-номер в Etsy.</li></ol>
+    <div class="tiny mute" style="margin-top:6px">Яскраві фіолетові й бірюзові відтінки на папері виходять трохи м'якшими, ніж на екрані, — це нормально для друку. Перше замовлення варто зробити собі як пробне.</div></details></div>
   <div class="row" style="gap:8px;margin-top:10px"><select id="pr-st">${Object.entries(PR_ST).map(([k,v])=>`<option value="${k}" ${x.st===k?"selected":""}>${v}</option>`).join("")}</select><button class="btn sec" id="pr-save">💾 Зберегти</button><button class="btn sec" id="pr-del">🗑</button></div>
   <button class="btn sec" style="margin-top:8px" id="pr-back">← До списку</button>`);
   $("pr-unk").onchange=e=>{$("pr-time").disabled=e.target.checked;chk()};
@@ -1563,6 +1579,13 @@ function prEdit(x){x=x||{id:"o"+Date.now(),order:"",name:"",y:1995,m:6,d:15,h:12
       const r=await saveFiles(files);if(x.st==="new")x.st="made";upsert();$("pr-st").value=x.st;
       $("pr-msg").innerHTML=`${r==="downloaded"?"Файли збережено в «Завантаження»":"Готово"}: ${files.length} шт.${big.length?`<br>⚠️ Більше 20 МБ (Etsy не прийме): ${big.join(", ")} — оберіть JPG.`:""}`}
     catch(e){$("pr-msg").textContent="Не вдалося: "+(e.message||e)+" — спробуйте менший розмір."}};
+  $("pr-gel").onclick=async()=>{const C=chk();if(!C)return;const id=$("pr-gsz").value,bl=$("pr-gbl").checked?3:0,s0=PR_SIZES.find(z=>z.id===id),s1=prBleed(s0,bl);
+    $("pr-gmsg").textContent="⏳ Малюю файл для друку…";
+    try{await new Promise(r=>setTimeout(r,30));const cv=await prRender(C,opts(),s1);const jb=jpgDpi(b64ToBytes(cv.toDataURL("image/jpeg",0.95).split(",")[1]),s1.dpi);const [wi,hi]=prIn(s1);
+      const name=`${base()}_GELATO_${id}${bl?"_bleed3mm":""}.pdf`;const pdf=pdfFromJpeg(jb,cv.width,cv.height,wi*72,hi*72);prFree(cv);
+      const r=await saveFiles([{name,b64:bytesToB64(pdf),type:"application/pdf"}]);if(x.st==="new")x.st="made";upsert();$("pr-st").value=x.st;
+      $("pr-gmsg").innerHTML=`${r==="downloaded"?"Збережено в «Завантаження»":"Готово"}: <b>${esc(name)}</b> · ${(wi*25.4).toFixed(0)}×${(hi*25.4).toFixed(0)} мм · ${(pdf.length/1048576).toFixed(1)} МБ`}
+    catch(e){$("pr-gmsg").textContent="Не вдалося: "+(e.message||e)}};
   const upsert=()=>{const i=prOrders.findIndex(q=>q.id===x.id);if(x.st==="done"&&!x.doneAt)x.doneAt=Date.now();if(i>=0)prOrders[i]=x;else prOrders.push(x);prSave()};
   $("pr-save").onclick=()=>{const r=read();if(r.err){$("pr-chk").innerHTML=`<span style="color:#ff9a9a">⚠️ ${r.err}</span>`;return}upsert();$("pr-msg").textContent="Збережено."};
   $("pr-del").onclick=()=>{if(!confirm("Видалити замовлення?"))return;prOrders=prOrders.filter(q=>q.id!==x.id);prSave();openProd()};
