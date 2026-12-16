@@ -14,7 +14,7 @@ head='''<link rel="manifest" href="manifest.webmanifest">
 tail='<script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>'
 h=h.replace("/*FONTS*/",fonts).replace("<!--HEAD-->",head).replace("<!--TAIL-->",tail)
 h=h.replace("/*ENGINE*/",R("engine.js")).replace("/*DATA*/",R("data.js")).replace("/*LIBS*/",R("qrgen.min.js")+"\n"+R("jsqr.min.js"))
-h=h.replace("/*APP*/",R("glyphs.js")+"\n"+R("app.js")+"\n"+R("share.js")+"\n"+R("pendant.js")+"\n"+R("magnet.js")+"\n"+R("prod.js"))
+h=h.replace("/*APP*/",R("glyphs.js")+"\n"+R("app.js")+"\n"+R("share.js")+"\n"+R("pendant.js")+"\n"+R("magnet.js")+"\n"+R("prtext.js")+R("prod.js"))
 out=sys.argv[1]
 open(out,"w",encoding="utf-8").write(h)
 print("ok",out,len(h))

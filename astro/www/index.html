@@ -1389,6 +1389,61 @@ function openMagnet(){const p=activeProfile();if(!p)return;const C=computeChartC
   $("mg-spec").onclick=async()=>{const s=magnetSpec(p);try{await navigator.clipboard.writeText(s);$("mg-msg").textContent="ТЗ скопійовано."}catch(e){openSheet("ТЗ для друку",`<textarea rows="10" style="width:100%">${esc(s)}</textarea>`)}};
   render()}
 
+/* Тексти «Велика трійка» для постерів (англ.) + переклад для перевірки автором.
+   Порядок знаків: Овен … Риби. Редагуйте вільно — по 2–3 речення, до ~220 символів. */
+const PR_TXT={
+ su:[
+  ["A born pioneer with a fearless heart. You lead by example, love a challenge and light up every room with bold, honest energy.","Природжений першопроходець із безстрашним серцем. Ви ведете за собою власним прикладом, любите виклики й наповнюєте кожну кімнату сміливою, щирою енергією."],
+  ["Steady, loyal and deeply sensual. You build lasting beauty, treasure simple pleasures and give others a feeling of calm and safety.","Стабільна, вірна й чуттєва натура. Ви створюєте довговічну красу, цінуєте прості радощі й даруєте іншим відчуття спокою та безпеки."],
+  ["A curious mind with a quick wit. You connect people and ideas, learn with joy and bring lightness and conversation wherever you go.","Допитливий розум і швидка дотепність. Ви поєднуєте людей та ідеї, навчаєтеся з радістю і всюди приносите легкість і жваву розмову."],
+  ["A caring soul guided by the heart. You create a true home for those you love and protect them with quiet, intuitive strength.","Турботлива душа, яку веде серце. Ви створюєте справжній дім для рідних і оберігаєте їх тихою, інтуїтивною силою."],
+  ["Warm, generous and radiant. You were born to create and to shine, and your big heart inspires everyone around you.","Тепла, щедра й сяйлива натура. Ви народжені творити й сяяти, а ваше велике серце надихає всіх довкола."],
+  ["Thoughtful, precise and kind. You notice what others miss, love to help and make the world better one careful detail at a time.","Вдумлива, точна й добра людина. Ви помічаєте те, що інші пропускають, любите допомагати й робите світ кращим — деталь за деталлю."],
+  ["A natural diplomat with a love of beauty. You seek harmony and fairness, and your charm turns strangers into friends.","Природжений дипломат, що любить красу. Ви шукаєте гармонії та справедливості, а ваш шарм перетворює незнайомців на друзів."],
+  ["Intense, magnetic and deeply loyal. You feel everything fully, see beneath the surface and have the power to transform.","Глибока, магнетична й безмежно віддана натура. Ви відчуваєте все на повну, бачите суть речей і маєте силу змінювати."],
+  ["An optimist and explorer at heart. You chase meaning and adventure, speak your truth and fill life with laughter.","Оптиміст і мандрівник у душі. Ви шукаєте сенсу й пригод, говорите правду і наповнюєте життя сміхом."],
+  ["Ambitious, wise and dependable. You climb toward your goals with patience, and your quiet strength becomes a support for others.","Цілеспрямована, мудра й надійна людина. Ви терпляче йдете до мети, а ваша тиха сила стає опорою для інших."],
+  ["Original, free-spirited and visionary. You think ahead of your time, value friendship and dream of a better world.","Оригінальна, вільна духом натура з баченням майбутнього. Ви мислите на крок попереду, цінуєте дружбу й мрієте про кращий світ."],
+  ["Gentle, imaginative and deeply compassionate. You feel the world with your whole soul and bring dreams, art and kindness to life.","Лагідна, мрійлива й співчутлива душа. Ви відчуваєте світ усім серцем і втілюєте мрії, мистецтво й доброту в життя."]],
+ mo:[
+  ["Your emotions are quick and fiery. You need freedom, action and honest feelings, and you bounce back from any setback.","Ваші емоції швидкі й палкі. Вам потрібні свобода, дія і щирі почуття, а після будь-якої невдачі ви швидко підводитеся."],
+  ["You find comfort in stability, nature and good food. Your love is calm, faithful and grows deeper with time.","Ви знаходите затишок у стабільності, природі й смачній їжі. Ваша любов спокійна, вірна й з роками стає глибшою."],
+  ["You process feelings through words and ideas. Conversation, books and variety keep your heart light and happy.","Ви проживаєте почуття через слова й думки. Розмови, книги й різноманіття тримають ваше серце легким і щасливим."],
+  ["Your heart is deep, tender and intuitive. Family, memories and a cozy home are your greatest source of strength.","Ваше серце глибоке, ніжне й інтуїтивне. Родина, спогади й затишний дім — ваше найбільше джерело сили."],
+  ["You feel with warmth and generosity. You need love, appreciation and a little spotlight, and you give your heart fully.","Ви відчуваєте тепло й щедро. Вам потрібні любов, визнання й трохи уваги, а своє серце ви віддаєте повністю."],
+  ["You show love through care and small helpful acts. Order and a sense of usefulness bring you inner peace.","Ви виявляєте любов через турботу й маленькі корисні справи. Порядок і відчуття, що ви потрібні, дарують вам внутрішній спокій."],
+  ["You need harmony and partnership to feel at ease. Beauty, kindness and fair relationships nourish your soul.","Щоб почуватися спокійно, вам потрібні гармонія й партнерство. Краса, доброта й чесні стосунки живлять вашу душу."],
+  ["Your feelings run deep and true. You love with total devotion, value trust above all and heal through transformation.","Ваші почуття глибокі й справжні. Ви кохаєте з повною відданістю, понад усе цінуєте довіру й зцілюєтеся через переміни."],
+  ["Your heart longs for freedom and wide horizons. Travel, learning and laughter keep your spirit bright.","Ваше серце прагне свободи й широких горизонтів. Подорожі, пізнання й сміх тримають вашу душу світлою."],
+  ["You keep your feelings composed and strong. Security, respect and real achievements give you emotional peace.","Ви тримаєте почуття зібраними й сильними. Безпека, повага й справжні досягнення дарують вам душевний спокій."],
+  ["You need space to be yourself. Friendship, new ideas and a sense of belonging to something bigger fill your heart.","Вам потрібен простір, щоб бути собою. Дружба, нові ідеї й відчуття причетності до чогось більшого наповнюють ваше серце."],
+  ["You feel everything deeply and with great empathy. Music, dreams and quiet moments help your soul recharge.","Ви відчуваєте все глибоко й з великим співчуттям. Музика, мрії й тихі хвилини допомагають вашій душі відновитися."]],
+ asc:[
+  ["You meet the world head-on with energy and courage. People see you as direct, dynamic and ready for anything.","Ви зустрічаєте світ сміливо й енергійно. Люди бачать вас прямою, динамічною й готовою до всього."],
+  ["You come across as calm, grounded and pleasant to be around. Others trust your steady, reliable presence.","Ви справляєте враження спокійної, врівноваженої й приємної людини. Інші довіряють вашій надійній присутності."],
+  ["You greet life with curiosity and a ready smile. People see you as lively, witty and easy to talk to.","Ви зустрічаєте життя з цікавістю й усмішкою. Люди бачать вас жвавою, дотепною й легкою у спілкуванні."],
+  ["You appear gentle, warm and protective. People feel at home with you and sense your caring nature at once.","Ви здаєтеся лагідною, теплою й турботливою. Поруч із вами люди почуваються як удома й одразу відчувають вашу дбайливість."],
+  ["You enter a room with natural charisma. People see you as confident, radiant and generous.","Ви входите в кімнату з природною харизмою. Люди бачать вас упевненою, сяйливою й щедрою."],
+  ["You come across as modest, attentive and composed. People rely on your clear mind and practical help.","Ви справляєте враження скромної, уважної й зібраної людини. Люди покладаються на ваш ясний розум і практичну допомогу."],
+  ["You approach life with grace and good manners. People see you as charming, elegant and easy to like.","Ви йдете по життю з витонченістю й тактом. Люди бачать вас чарівною, елегантною й приємною."],
+  ["You carry an air of mystery and quiet power. People sense your depth and find you magnetic.","Від вас віє таємничістю й тихою силою. Люди відчувають вашу глибину й тягнуться до вас."],
+  ["You meet life with optimism and open arms. People see you as friendly, adventurous and full of good humor.","Ви зустрічаєте життя з оптимізмом і відкритим серцем. Люди бачать вас привітною, відчайдушною й веселою."],
+  ["You present yourself as serious, capable and mature. People respect your responsibility and inner discipline.","Ви справляєте враження серйозної, здібної й зрілої людини. Люди поважають вашу відповідальність і внутрішню дисципліну."],
+  ["You stand out as unique and independent. People see you as friendly, open-minded and refreshingly different.","Ви вирізняєтеся неповторністю й незалежністю. Люди бачать вас дружньою, відкритою до нового й приємно незвичайною."],
+  ["You come across as soft, dreamy and kind. People feel your empathy and are drawn to your gentle charm.","Ви справляєте враження м'якої, мрійливої й доброї людини. Люди відчувають ваше співчуття й тягнуться до вашого лагідного шарму."]]};
+const prTxt=(k,lon)=>PR_TXT[k][Math.floor(((lon%360)+360)%360/30)][0];
+function prWrap(ctx,t,maxW){const out=[];let line="";for(const w of t.split(" ")){const s=line?line+" "+w:w;if(ctx.measureText(s).width>maxW&&line){out.push(line);line=w}else line=s}if(line)out.push(line);return out}
+/* три колонки з поясненнями під колесом */
+function drawBig3Text(ctx,W,H,C,T,y0,y1){const u=Math.min(W,H)/100,items=[["su",C.pos.su],["mo",C.pos.mo]];if(C.H)items.push(["asc",C.H.asc]);
+  const n=items.length,gap=3*u,inner=W*0.80,cw=(inner-gap*(n-1))/n,x0=(W-inner)/2;let fs=2.5*u,lines,used=0;
+  const gold=T.medal?goldGrad(ctx,0,y0,W,y0+4*u):T.acc;
+  for(let k=0;k<12;k++){ctx.font=`400 ${fs}px ${SERIF}`;lines=items.map(([kk,l])=>prWrap(ctx,prTxt(kk,l),cw));const mx=Math.max(...lines.map(q=>q.length));used=5*u+mx*fs*1.42;if(used<=y1-y0)break;fs*=0.95}const off=Math.max(0,(y1-y0-used)*0.4);
+  items.forEach(([k,l],i)=>{const cx=x0+i*(cw+gap)+cw/2;let y=y0+off+1.2*u;
+    const head=`${k==="asc"?"RISING":PL_EN[k].toUpperCase()} IN ${SIGN_EN[Math.floor(l/30)].toUpperCase()}`;
+    if(k==="asc"){ctx.font=`700 ${1.7*u}px ${SERIF}`;ctx.fillStyle=gold;ctx.fillText("AC",cx,y)}else drawGlyph(ctx,PL_G[k],cx,y,2.6*u,gold);
+    y+=2.8*u;let hs=Math.max(1.85*u,fs*0.82);ctx.font=`700 ${hs}px ${SERIF}`;while(ctx.measureText(head).width+hs*0.12*head.length>cw&&hs>u)hs*=0.95;ctx.font=`700 ${hs}px ${SERIF}`;ctx.fillStyle=gold;prSpaced(ctx,head,cx,y,hs*0.12);
+    y+=1.2*u+fs*0.9;ctx.font=`400 ${fs}px ${SERIF}`;ctx.fillStyle=T.fg;for(const ln of lines[i]){ctx.fillText(ln,cx,y);y+=fs*1.42}
+    if(i<n-1){ctx.strokeStyle=T.dim;ctx.lineWidth=u*0.08;ctx.beginPath();ctx.moveTo(x0+(i+1)*(cw+gap)-gap/2,y0+off+u);ctx.lineTo(x0+(i+1)*(cw+gap)-gap/2,y0+off+used-u);ctx.stroke()}})}
 /* ===== Виробництво: персоналізовані постери натальної карти для Etsy (англійською) ===== */
 const SIGN_EN=["Aries","Taurus","Gemini","Cancer","Leo","Virgo","Libra","Scorpio","Sagittarius","Capricorn","Aquarius","Pisces"];
 const SIGN_G=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"];
@@ -1429,9 +1484,10 @@ function prSpaced(ctx,text,x,y,sp){const ch=[...text],ws=ch.map(c=>ctx.measureTe
 function prFit(ctx,text,maxW,size,weight,sp){let s=size;for(let i=0;i<30;i++){ctx.font=`${weight} ${s}px ${SERIF}`;const w=[...text].reduce((a,c)=>a+ctx.measureText(c).width,0)+(sp?sp*s*([...text].length-1):0);if(w<=maxW)break;s*=0.94}return s}
 /* ---- малювання постера ---- */
 function drawPoster(ctx,W,H,C,o){const T=PR_THEMES[o.theme]||PR_THEMES.classic,u=Math.min(W,H)/100,rnd=prRng(o.seed||7);
+  const L=o.texts?{tag:.07,nm:.118,R:Math.min(W*0.33,H*0.215),cy:.365,dt:.615,pl:.643,co:.665,z1:[.04,.16],z2:[.59,.96],h1:[.105,.07],h2:[.8,.24]}:{tag:.085,nm:.14,R:Math.min(W*0.40,H*0.285),cy:.465,dt:.80,pl:.835,co:.862,z1:[.05,.19],z2:[.76,.94],h1:[.12,.075],h2:[.855,.095]};
   const g=ctx.createLinearGradient(0,0,W*0.3,H);g.addColorStop(0,T.bg[0]);g.addColorStop(.55,T.bg[1]);g.addColorStop(1,T.bg[2]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  if(T.medal){galaxy(ctx,W/2,H/2,Math.hypot(W,H)/2,rnd,0.4);for(let i=0;i<26;i++){const x=rnd()*W,y=rnd()*H;if((y>H*0.05&&y<H*0.19)||(y>H*0.76&&y<H*0.94))continue;sparkle(ctx,x,y,u*(0.5+rnd()*1.1),rnd()<0.5?"#ffd76a":"#cfe0ff")}
-    const halo=(yc,rx,ry)=>{ctx.save();ctx.translate(W/2,yc);ctx.scale(1,ry/rx);const g2=ctx.createRadialGradient(0,0,0,0,0,rx);g2.addColorStop(0,"rgba(10,8,40,0.85)");g2.addColorStop(.6,"rgba(10,8,40,0.6)");g2.addColorStop(1,"rgba(8,6,32,0)");ctx.fillStyle=g2;ctx.fillRect(-rx,-rx,2*rx,2*rx);ctx.restore()};halo(H*0.12,W*0.48,H*0.075);halo(H*0.855,W*0.5,H*0.095)}
+  if(T.medal){galaxy(ctx,W/2,H/2,Math.hypot(W,H)/2,rnd,0.4);for(let i=0;i<26;i++){const x=rnd()*W,y=rnd()*H;if((y>H*L.z1[0]&&y<H*L.z1[1])||(y>H*L.z2[0]&&y<H*L.z2[1]))continue;sparkle(ctx,x,y,u*(0.5+rnd()*1.1),rnd()<0.5?"#ffd76a":"#cfe0ff")}
+    const halo=(yc,rx,ry)=>{ctx.save();ctx.translate(W/2,yc);ctx.scale(1,ry/rx);const g2=ctx.createRadialGradient(0,0,0,0,0,rx);g2.addColorStop(0,"rgba(10,8,40,0.85)");g2.addColorStop(.6,"rgba(10,8,40,0.6)");g2.addColorStop(1,"rgba(8,6,32,0)");ctx.fillStyle=g2;ctx.fillRect(-rx,-rx,2*rx,2*rx);ctx.restore()};halo(H*L.h1[0],W*0.48,H*L.h1[1]);halo(H*L.h2[0],W*(o.texts?0.56:0.5),H*L.h2[1])}
   if(T.paper){for(let i=0;i<W*H/900;i++){ctx.fillStyle=`rgba(90,55,20,${rnd()*0.05})`;const r=rnd()*u*0.25;ctx.fillRect(rnd()*W,rnd()*H,r,r)}
     const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.75);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(90,50,10,0.28)");ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}
   if(T.neb){ctx.save();ctx.globalCompositeOperation="lighter";for(let i=0;i<7;i++){const x=rnd()*W,y=rnd()*H,r=(0.25+rnd()*0.35)*Math.max(W,H),c=["#7a2fd0","#3a52e0","#c03fb0","#1fa0d8"][i%4];const q=ctx.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c+"40");q.addColorStop(1,c+"00");ctx.fillStyle=q;ctx.fillRect(0,0,W,H)}ctx.restore()}
@@ -1440,25 +1496,26 @@ function drawPoster(ctx,W,H,C,o){const T=PR_THEMES[o.theme]||PR_THEMES.classic,u
   const m=4*u;ctx.strokeStyle=T.medal?goldGrad(ctx,0,0,W,H):T.ring;ctx.lineWidth=u*(T.medal?0.45:0.25);ctx.strokeRect(m,m,W-2*m,H-2*m);ctx.lineWidth=u*0.08;ctx.strokeRect(m+u*0.9,m+u*0.9,W-2*m-1.8*u,H-2*m-1.8*u);
   ctx.textAlign="center";ctx.textBaseline="middle";
   // заголовок
-  const tag=(o.tag||"THE SKY ON THE DAY YOU WERE BORN").toUpperCase();ctx.fillStyle=T.medal?goldGrad(ctx,W*0.2,0,W*0.8,0):T.acc;let fs=prFit(ctx,tag,W*0.74,2.3*u,600,0.35);ctx.font=`600 ${fs}px ${SERIF}`;prSpaced(ctx,tag,W/2,H*0.085,fs*0.35);
-  const nm=o.name||"";if(nm){ctx.fillStyle=T.medal?goldGrad(ctx,W*0.15,H*0.1,W*0.85,H*0.18):T.fg;if(T.medal){ctx.shadowColor="#000a";ctx.shadowBlur=u*0.8}fs=prFit(ctx,nm,W*0.8,7.2*u,400,0.02);ctx.font=`400 ${fs}px ${SERIF}`;prSpaced(ctx,nm,W/2,H*0.14,fs*0.02);ctx.shadowBlur=0}
+  const tag=(o.tag||"THE SKY ON THE DAY YOU WERE BORN").toUpperCase();ctx.fillStyle=T.medal?goldGrad(ctx,W*0.2,0,W*0.8,0):T.acc;let fs=prFit(ctx,tag,W*0.74,2.3*u,600,0.35);ctx.font=`600 ${fs}px ${SERIF}`;prSpaced(ctx,tag,W/2,H*L.tag,fs*0.35);
+  const nm=o.name||"";if(nm){ctx.fillStyle=T.medal?goldGrad(ctx,W*0.15,H*0.1,W*0.85,H*0.18):T.fg;if(T.medal){ctx.shadowColor="#000a";ctx.shadowBlur=u*0.8}fs=prFit(ctx,nm,W*0.8,7.2*u,400,0.02);ctx.font=`400 ${fs}px ${SERIF}`;prSpaced(ctx,nm,W/2,H*L.nm,fs*0.02);ctx.shadowBlur=0}
   // колесо
-  const R=Math.min(W*0.40,H*0.285),cx=W/2,cy=H*0.465;
+  const R=L.R,cx=W/2,cy=H*L.cy;
   if(T.medal&&o._medal){const M=o._medal,mc=M.width/2,mr=M._r;ctx.save();ctx.shadowColor="#000";ctx.shadowBlur=R*0.06;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fillStyle="#000";ctx.fill();ctx.restore();
     ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();ctx.drawImage(M,mc-mr,mc-mr,2*mr,2*mr,cx-R,cy-R,2*R,2*R);ctx.restore()}
   else drawWheel(ctx,cx,cy,R,C,T,o);
   // підпис
   const p=C.p,dt=`${p.d} ${MON_EN[p.m-1]} ${p.y}`.toUpperCase()+(p.timeKnown?`  ·  ${String(p.h).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}`:"");
-  ctx.fillStyle=T.fg;fs=prFit(ctx,dt,W*0.8,3.1*u,600,0.25);ctx.font=`600 ${fs}px ${SERIF}`;prSpaced(ctx,dt,W/2,H*0.80,fs*0.25);
-  const pl=(o.place||"").toUpperCase();if(pl){fs=prFit(ctx,pl,W*0.8,2.5*u,400,0.28);ctx.font=`400 ${fs}px ${SERIF}`;ctx.fillStyle=T.fg;prSpaced(ctx,pl,W/2,H*0.835,fs*0.28)}
-  if(o.coords){const cs=`${Math.abs(p.lat).toFixed(2)}°${p.lat>=0?"N":"S"}  ·  ${Math.abs(p.lon).toFixed(2)}°${p.lon>=0?"E":"W"}`;ctx.font=`400 ${1.7*u}px ${SERIF}`;ctx.fillStyle=T.acc;prSpaced(ctx,cs,W/2,H*0.862,1.7*u*0.3)}
+  ctx.fillStyle=T.fg;fs=prFit(ctx,dt,W*0.8,3.1*u,600,0.25);ctx.font=`600 ${fs}px ${SERIF}`;prSpaced(ctx,dt,W/2,H*L.dt,fs*0.25);
+  const pl=(o.place||"").toUpperCase();if(pl){fs=prFit(ctx,pl,W*0.8,2.5*u,400,0.28);ctx.font=`400 ${fs}px ${SERIF}`;ctx.fillStyle=T.fg;prSpaced(ctx,pl,W/2,H*L.pl,fs*0.28)}
+  if(o.coords){const cs=`${Math.abs(p.lat).toFixed(2)}°${p.lat>=0?"N":"S"}  ·  ${Math.abs(p.lon).toFixed(2)}°${p.lon>=0?"E":"W"}`;ctx.font=`400 ${1.7*u}px ${SERIF}`;ctx.fillStyle=T.acc;prSpaced(ctx,cs,W/2,H*L.co,1.7*u*0.3)}
+  if(o.texts)drawBig3Text(ctx,W,H,C,T,H*0.69,H*0.935);
   // велика трійка
-  if(o.big3){const items=[["su",C.pos.su],["mo",C.pos.mo]];if(C.H)items.push(["asc",C.H.asc]);const lab=items.map(([k,l])=>[k,`${k==="asc"?"RISING":PL_EN[k].toUpperCase()} IN ${SIGN_EN[Math.floor(l/30)].toUpperCase()}`]);
+  if(o.big3&&!o.texts){const items=[["su",C.pos.su],["mo",C.pos.mo]];if(C.H)items.push(["asc",C.H.asc]);const lab=items.map(([k,l])=>[k,`${k==="asc"?"RISING":PL_EN[k].toUpperCase()} IN ${SIGN_EN[Math.floor(l/30)].toUpperCase()}`]);
     ctx.font=`600 ${2*u}px ${SERIF}`;const gs=2.6*u,gap=3.2*u,ws=lab.map(x=>[...x[1]].reduce((a,c)=>a+ctx.measureText(c).width,0)+2*u*0.18*(x[1].length-1)+gs*1.3);let tot=ws.reduce((a,b)=>a+b,0)+gap*(lab.length-1),sc=Math.min(1,W*0.84/tot);
     ctx.save();ctx.translate(W/2,H*0.905);ctx.scale(sc,sc);let x=-tot/2;lab.forEach(([k,t],i)=>{const gx=x+gs*0.5;if(k==="asc"){ctx.font=`700 ${1.6*u}px ${SERIF}`;ctx.fillStyle=T.acc;ctx.fillText("AC",gx,0)}else drawGlyph(ctx,PL_G[k],gx,0,gs,T.acc);
       ctx.font=`600 ${2*u}px ${SERIF}`;ctx.fillStyle=T.fg;ctx.textAlign="left";let tx=x+gs*1.3;for(const c of t){ctx.fillText(c,tx,0);tx+=ctx.measureText(c).width+2*u*0.18}ctx.textAlign="center";
       x+=ws[i]+gap;if(i<lab.length-1){ctx.fillStyle=T.dim;ctx.beginPath();ctx.arc(x-gap/2,0,u*0.25,0,7);ctx.fill()}});ctx.restore()}
-  if(!C.H&&o.note!==false){ctx.font=`italic 400 ${1.45*u}px ${SERIF}`;ctx.fillStyle=T.dim;ctx.fillText("Birth time unknown — chart cast for noon, houses and rising sign not shown",W/2,H*0.94)}}
+  if(!C.H&&o.note!==false){ctx.font=`italic 400 ${1.45*u}px ${SERIF}`;ctx.fillStyle=T.dim;ctx.fillText("Birth time unknown — chart cast for noon, houses and rising sign not shown",W/2,H*(o.texts?0.95:0.94))}}
 function drawWheel(ctx,cx,cy,R,C,T,o){const u=R/40;const asc=C.H?C.H.asc:0;const A=l=>(180+((l-asc)%360+360)%360)*Math.PI/180;
   const X=(l,r)=>cx+r*Math.cos(A(l)),Y=(l,r)=>cy-r*Math.sin(A(l));
   const r0=R,r1=R*0.84,r2=R*0.80,r3=R*0.44;
@@ -1493,7 +1550,7 @@ function pdfFromJpeg(jpg,wPx,hPx,wPt,hPt){const enc=new TextEncoder(),parts=[],o
   const out=new Uint8Array(len);let p=0;for(const b of parts){out.set(b,p);p+=b.length}return out}
 async function prRender(C,o,s,maxSide){let [W,H]=prPx(s);if(maxSide){const k=maxSide/Math.max(W,H);W=Math.round(W*k);H=Math.round(H*k)}
   const T=PR_THEMES[o.theme]||{};let medal=null;
-  if(T.medal){const R=Math.min(W*0.40,H*0.285),old=MAG.dpi;MAG.dpi=Math.min(1200,2*R/MAG.dia*25.4*1.02);try{medal=await drawMagnet(C,C.p,{name:"",date:"",city:""})}finally{MAG.dpi=old}medal._r=MAG.dia/2*(2*R/MAG.dia*1.02);}
+  if(T.medal){const R=o.texts?Math.min(W*0.33,H*0.215):Math.min(W*0.40,H*0.285),old=MAG.dpi;MAG.dpi=Math.min(1200,2*R/MAG.dia*25.4*1.02);try{medal=await drawMagnet(C,C.p,{name:"",date:"",city:""})}finally{MAG.dpi=old}medal._r=MAG.dia/2*(2*R/MAG.dia*1.02);}
   const cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");drawPoster(ctx,W,H,C,{...o,_medal:medal});if(medal)prFree(medal);return cv}
 function prWatermark(cv){const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/6);ctx.font=`700 ${W*0.11}px ${SERIF}`;ctx.fillStyle="rgba(255,255,255,0.22)";ctx.strokeStyle="rgba(0,0,0,0.18)";ctx.lineWidth=W*0.003;ctx.textAlign="center";ctx.textBaseline="middle";
   for(const dy of [-0.32,0,0.32]){ctx.fillText("PREVIEW",0,dy*H);ctx.strokeText("PREVIEW",0,dy*H)}ctx.restore();return cv}
@@ -1531,7 +1588,7 @@ function prEdit(x){x=x||{id:"o"+Date.now(),order:"",name:"",y:1995,m:6,d:15,h:12
   <label class="f">Підпис місця на постері</label><input id="pr-pl" value="${esc(x.place)}" placeholder="London, United Kingdom">
   <label class="f">Верхній рядок</label><input id="pr-tag" value="${esc(x.tag)}">
   <label class="f">Стиль</label><select id="pr-th">${Object.entries(PR_THEMES).map(([k,t])=>`<option value="${k}" ${x.theme===k?"selected":""}>${t.n}</option>`).join("")}</select>
-  <div class="row small" style="gap:14px;margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" id="pr-b3" ${x.big3?"checked":""}> Sun · Moon · Rising</label><label><input type="checkbox" id="pr-co" ${x.coords?"checked":""}> координати</label><label><input type="checkbox" id="pr-as" ${x.aspects?"checked":""}> аспекти</label></div>
+  <div class="row small" style="gap:14px;margin-top:8px;flex-wrap:wrap"><label><input type="checkbox" id="pr-b3" ${x.big3?"checked":""}> Sun · Moon · Rising</label><label><input type="checkbox" id="pr-tx" ${x.texts?"checked":""}> 📝 з поясненнями</label><label><input type="checkbox" id="pr-co" ${x.coords?"checked":""}> координати</label><label><input type="checkbox" id="pr-as" ${x.aspects?"checked":""}> аспекти</label></div>
   <div id="pr-chk" class="small" style="margin-top:10px"></div>
   <button class="btn" id="pr-prev" style="margin-top:10px">👁 Попередній перегляд</button>
   <div id="pr-pv" style="margin-top:10px;text-align:center"></div>
@@ -1557,7 +1614,7 @@ function prEdit(x){x=x||{id:"o"+Date.now(),order:"",name:"",y:1995,m:6,d:15,h:12
   const read=()=>{const dv=$("pr-date").value;if(!/^\d{4}-\d\d-\d\d$/.test(dv))return {err:"Вкажіть дату народження"};const [y,m,d]=dv.split("-").map(Number);const unk=$("pr-unk").checked;const [h,mi]=($("pr-time").value||"12:00").split(":").map(Number);
     const lat=parseFloat($("pr-lat").value),lon=parseFloat($("pr-lon").value),tz=$("pr-tz").value.trim();
     if(isNaN(lat)||isNaN(lon)||Math.abs(lat)>89.9||Math.abs(lon)>180)return {err:"Знайдіть місто або введіть координати"};if(!tz||AST.tzOffsetMin(Date.UTC(y,m-1,d),tz)==null)return {err:"Вкажіть правильний часовий пояс (напр. Europe/London)"};
-    Object.assign(x,{order:$("pr-ord").value.trim(),name:$("pr-nm").value.trim(),y,m,d,h:unk?12:h,mi:unk?0:mi,timeKnown:!unk,lat,lon,tz,place:$("pr-pl").value.trim()||$("pr-q").value.trim(),tag:$("pr-tag").value.trim(),theme:$("pr-th").value,big3:$("pr-b3").checked,coords:$("pr-co").checked,aspects:$("pr-as").checked,st:$("pr-st").value});return {ok:true}};
+    Object.assign(x,{order:$("pr-ord").value.trim(),name:$("pr-nm").value.trim(),y,m,d,h:unk?12:h,mi:unk?0:mi,timeKnown:!unk,lat,lon,tz,place:$("pr-pl").value.trim()||$("pr-q").value.trim(),tag:$("pr-tag").value.trim(),theme:$("pr-th").value,big3:$("pr-b3").checked,texts:$("pr-tx").checked,coords:$("pr-co").checked,aspects:$("pr-as").checked,st:$("pr-st").value});return {ok:true}};
   const chart=()=>computeChart({y:x.y,m:x.m,d:x.d,h:x.h,mi:x.mi,timeKnown:x.timeKnown,lat:x.lat,lon:x.lon,tz:x.tz,off:""});
   const chk=()=>{const r=read();if(r.err){$("pr-chk").innerHTML=`<span style="color:#ff9a9a">⚠️ ${r.err}</span>`;return null}const C=chart();
     $("pr-chk").innerHTML=`<div class="okb">✔ Перевірка: ${x.timeKnown?`${String(x.h).padStart(2,"0")}:${String(x.mi).padStart(2,"0")} місцевого часу = ${prOffStr(C.t,x.tz)} (з урахуванням літнього часу й історії пояса) → ${new Date(C.t).toISOString().slice(0,16).replace("T"," ")} UTC`:"час невідомий — карта на полудень, без домів і асцендента"}<br>☉ ${SIGN_EN[Math.floor(C.pos.su/30)]} · ☽ ${SIGN_EN[Math.floor(C.pos.mo/30)]}${C.H?` · AC ${SIGN_EN[Math.floor(C.H.asc/30)]}`:""}${!x.timeKnown&&Math.floor(AST.lonAt("mo",C.t-12*3600000)/30)!==Math.floor(AST.lonAt("mo",C.t+12*3600000)/30)?`<br><b>⚠️ Місяць цього дня змінює знак — без часу знак Місяця може бути неточним.</b>`:""}</div>`;return C};
@@ -1567,7 +1624,7 @@ function prEdit(x){x=x||{id:"o"+Date.now(),order:"",name:"",y:1995,m:6,d:15,h:12
       $("pr-res").innerHTML=R.length?R.map((c,i)=>`<div class="it" style="cursor:pointer" data-i="${i}"><div class="gl">📍</div><div><b>${esc(c.name)}</b><small>${esc([c.admin1,c.country].filter(Boolean).join(", "))} · ${c.latitude.toFixed(2)}, ${c.longitude.toFixed(2)} · ${esc(c.timezone||"")}</small></div></div>`).join(""):`<div class="small mute">Не знайдено — введіть координати вручну.</div>`;
       $("pr-res").querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>{const c=R[+e.dataset.i];$("pr-lat").value=c.latitude.toFixed(4);$("pr-lon").value=c.longitude.toFixed(4);$("pr-tz").value=c.timezone||"";$("pr-pl").value=`${c.name}, ${c.country||""}`.replace(/, $/,"");$("pr-res").innerHTML="";chk()})}
     catch(e){$("pr-res").innerHTML=`<div class="small" style="color:#ff9a9a">Немає з'єднання — введіть координати й пояс вручну.</div>`}};
-  const opts=()=>({theme:x.theme,name:x.name,place:x.place,tag:x.tag,big3:x.big3,coords:x.coords,aspects:x.aspects,seed:(x.y*400+x.m*31+x.d)|0});
+  const opts=()=>({theme:x.theme,name:x.name,place:x.place,tag:x.tag,big3:x.big3,texts:x.texts,coords:x.coords,aspects:x.aspects,seed:(x.y*400+x.m*31+x.d)|0});
   const base=()=>`${(x.order||"order").replace(/[^\w-]/g,"")}_${x.theme}`;
   $("pr-prev").onclick=async()=>{const C=chk();if(!C)return;$("pr-pv").innerHTML='<div class="small mute">⏳ Малюю…</div>';const s=PR_SIZES.find(z=>z.id==="8x10");const cv=await prRender(C,opts(),s,1000);$("pr-pv").innerHTML="";const im=new Image();im.src=cv.toDataURL("image/jpeg",0.9);im.style.cssText="width:100%;max-width:520px;border-radius:8px;box-shadow:0 4px 20px #0006";$("pr-pv").appendChild(im);prFree(cv)};
   $("pr-wm").onclick=async()=>{const C=chk();if(!C)return;const cv=prWatermark(await prRender(C,opts(),PR_SIZES[0],1500));const b64=cv.toDataURL("image/jpeg",0.85).split(",")[1];prFree(cv);
