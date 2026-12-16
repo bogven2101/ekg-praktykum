@@ -179,7 +179,7 @@ function renderHome(){const d=new Date(),h=d.getHours(),a=merAt(h),mn=merAt((h+1
    <div class="mod" data-act="lmas"><div class="e">💆</div><div class="grow"><b>Лікувальний масаж</b><div class="tiny mute">прийоми, сегментарний масаж, ~60 методик при захворюваннях, протипоказання</div></div><span class="pill">відкрито</span></div>
    <div class="mod" data-act="acup"><div class="e">👐</div><div class="grow"><b>Точковий масаж і шиацу</b><div class="tiny mute">12 рецептів самомасажу з таймером, шиацу, правила</div></div><span class="pill">відкрито</span></div>
    <div class="mod" data-act="farm"><div class="e">💉</div><div class="grow"><b>Фармакопунктура і біотерапія</b><div class="tiny mute">техніка й безпека, антигомотоксикологія за Реквегом, довідник засобів, мої схеми</div></div><span class="pill">відкрито</span></div>
-   <div class="mod" data-act="thermo"><div class="e">🔥</div><div class="grow"><b>Термо- й лазеропунктура</b><div class="tiny mute">мокса й прилади, лазер: параметри, безпека, калькулятор дози</div></div><span class="pill">відкрито</span></div></div>
+   <div class="mod" data-act="thermo"><div class="e">🔥</div><div class="grow"><b>Термо-, лазеро- й хвильові методи</b><div class="tiny mute">мокса, лазеропунктура, ВЛОК, КВЧ/МРТ, інформотерапія — параметри й доказовість</div></div><span class="pill">відкрито</span></div></div>
   <div class="note tiny">Довідник для лікарів-рефлексотерапевтів і студентів. Не замінює навчання, обстеження і клінічного рішення лікаря.</div>`;
   $("#hs").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.value.trim())openSearch(e.target.value.trim())});
   $("#hs").addEventListener("change",e=>{if(e.target.value.trim())openSearch(e.target.value.trim())})}
