@@ -1397,6 +1397,7 @@ const PL_G={su:"☉",mo:"☽",me:"☿",ve:"♀",ma:"♂",ju:"♃",sa:"♄",ur:"�
 const MON_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const SERIF=`"Noto Serif", Georgia, "Times New Roman", serif`;
 const PR_THEMES={
+ magic:{n:"Magic Galaxy (як магніт)",medal:true,bg:["#120d4a","#1b1a6e","#06061f"],stars:false,neb:false,fg:"#fff3cf",acc:"#f3c95a",ring:"#e6b84eaa",dim:"#f3c95a88",hard:"#7fe9ff",soft:"#46d6c8",inner:"#0a0e2b",gold:true},
  classic:{n:"Classic Gold",bg:["#0b1030","#141a4a","#070a22"],stars:true,neb:false,fg:"#f3e3b3",acc:"#e6bf62",ring:"#e6bf6299",dim:"#e6bf6255",hard:"#e98a7a",soft:"#8fd3b7",inner:"#0a0e2b",gold:true},
  minimal:{n:"Minimal",bg:["#fbfaf7","#fbfaf7","#f3f1ec"],stars:false,neb:false,fg:"#1d1d1f",acc:"#1d1d1f",ring:"#1d1d1f99",dim:"#1d1d1f33",hard:"#1d1d1f",soft:"#1d1d1f88",inner:"#fbfaf7",gold:false},
  vintage:{n:"Vintage",bg:["#efe1c0","#e6d3a8","#d9c08d"],stars:false,neb:false,paper:true,fg:"#4a2e14",acc:"#7a4a1c",ring:"#7a4a1caa",dim:"#7a4a1c44",hard:"#9b3b22",soft:"#4f6b3a",inner:"#ead9b2",gold:false},
@@ -1422,18 +1423,23 @@ function prFit(ctx,text,maxW,size,weight,sp){let s=size;for(let i=0;i<30;i++){ct
 /* ---- малювання постера ---- */
 function drawPoster(ctx,W,H,C,o){const T=PR_THEMES[o.theme]||PR_THEMES.classic,u=Math.min(W,H)/100,rnd=prRng(o.seed||7);
   const g=ctx.createLinearGradient(0,0,W*0.3,H);g.addColorStop(0,T.bg[0]);g.addColorStop(.55,T.bg[1]);g.addColorStop(1,T.bg[2]);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(T.medal){galaxy(ctx,W/2,H/2,Math.hypot(W,H)/2,rnd,0.55);for(let i=0;i<26;i++){const x=rnd()*W,y=rnd()*H;if((y>H*0.05&&y<H*0.19)||(y>H*0.76&&y<H*0.94))continue;sparkle(ctx,x,y,u*(0.5+rnd()*1.1),rnd()<0.5?"#ffd76a":"#cfe0ff")}
+    const band=(y0,y1)=>{const g2=ctx.createLinearGradient(0,y0,0,y1);g2.addColorStop(0,"rgba(8,6,32,0)");g2.addColorStop(.25,"rgba(8,6,32,0.72)");g2.addColorStop(.75,"rgba(8,6,32,0.72)");g2.addColorStop(1,"rgba(8,6,32,0)");ctx.fillStyle=g2;ctx.fillRect(0,y0,W,y1-y0)};band(H*0.045,H*0.19);band(H*0.765,H*0.95)}
   if(T.paper){for(let i=0;i<W*H/900;i++){ctx.fillStyle=`rgba(90,55,20,${rnd()*0.05})`;const r=rnd()*u*0.25;ctx.fillRect(rnd()*W,rnd()*H,r,r)}
     const v=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.3,W/2,H/2,Math.max(W,H)*0.75);v.addColorStop(0,"rgba(0,0,0,0)");v.addColorStop(1,"rgba(90,50,10,0.28)");ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}
   if(T.neb){ctx.save();ctx.globalCompositeOperation="lighter";for(let i=0;i<7;i++){const x=rnd()*W,y=rnd()*H,r=(0.25+rnd()*0.35)*Math.max(W,H),c=["#7a2fd0","#3a52e0","#c03fb0","#1fa0d8"][i%4];const q=ctx.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c+"40");q.addColorStop(1,c+"00");ctx.fillStyle=q;ctx.fillRect(0,0,W,H)}ctx.restore()}
   if(T.stars){for(let i=0;i<W*H/(u*u)*0.9;i++){const x=rnd()*W,y=rnd()*H,r=rnd()**3*u*0.22+u*0.03;ctx.globalAlpha=0.25+rnd()*0.7;ctx.fillStyle=rnd()<0.15?T.acc:"#ffffff";ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}ctx.globalAlpha=1}
   // рамка
-  const m=4*u;ctx.strokeStyle=T.ring;ctx.lineWidth=u*0.25;ctx.strokeRect(m,m,W-2*m,H-2*m);ctx.lineWidth=u*0.08;ctx.strokeRect(m+u*0.9,m+u*0.9,W-2*m-1.8*u,H-2*m-1.8*u);
+  const m=4*u;ctx.strokeStyle=T.medal?goldGrad(ctx,0,0,W,H):T.ring;ctx.lineWidth=u*(T.medal?0.45:0.25);ctx.strokeRect(m,m,W-2*m,H-2*m);ctx.lineWidth=u*0.08;ctx.strokeRect(m+u*0.9,m+u*0.9,W-2*m-1.8*u,H-2*m-1.8*u);
   ctx.textAlign="center";ctx.textBaseline="middle";
   // заголовок
-  const tag=(o.tag||"THE SKY ON THE DAY YOU WERE BORN").toUpperCase();ctx.fillStyle=T.acc;let fs=prFit(ctx,tag,W*0.74,2.3*u,600,0.35);ctx.font=`600 ${fs}px ${SERIF}`;prSpaced(ctx,tag,W/2,H*0.085,fs*0.35);
-  const nm=o.name||"";if(nm){ctx.fillStyle=T.fg;fs=prFit(ctx,nm,W*0.8,7.2*u,400,0.02);ctx.font=`400 ${fs}px ${SERIF}`;prSpaced(ctx,nm,W/2,H*0.14,fs*0.02)}
+  const tag=(o.tag||"THE SKY ON THE DAY YOU WERE BORN").toUpperCase();ctx.fillStyle=T.medal?goldGrad(ctx,W*0.2,0,W*0.8,0):T.acc;let fs=prFit(ctx,tag,W*0.74,2.3*u,600,0.35);ctx.font=`600 ${fs}px ${SERIF}`;prSpaced(ctx,tag,W/2,H*0.085,fs*0.35);
+  const nm=o.name||"";if(nm){ctx.fillStyle=T.medal?goldGrad(ctx,W*0.15,H*0.1,W*0.85,H*0.18):T.fg;if(T.medal){ctx.shadowColor="#000a";ctx.shadowBlur=u*0.8}fs=prFit(ctx,nm,W*0.8,7.2*u,400,0.02);ctx.font=`400 ${fs}px ${SERIF}`;prSpaced(ctx,nm,W/2,H*0.14,fs*0.02);ctx.shadowBlur=0}
   // колесо
-  const R=Math.min(W*0.40,H*0.285),cx=W/2,cy=H*0.465;drawWheel(ctx,cx,cy,R,C,T,o);
+  const R=Math.min(W*0.40,H*0.285),cx=W/2,cy=H*0.465;
+  if(T.medal&&o._medal){const M=o._medal,mc=M.width/2,mr=M._r;ctx.save();ctx.shadowColor="#000";ctx.shadowBlur=R*0.06;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fillStyle="#000";ctx.fill();ctx.restore();
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();ctx.drawImage(M,mc-mr,mc-mr,2*mr,2*mr,cx-R,cy-R,2*R,2*R);ctx.restore()}
+  else drawWheel(ctx,cx,cy,R,C,T,o);
   // підпис
   const p=C.p,dt=`${p.d} ${MON_EN[p.m-1]} ${p.y}`.toUpperCase()+(p.timeKnown?`  ·  ${String(p.h).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}`:"");
   ctx.fillStyle=T.fg;fs=prFit(ctx,dt,W*0.8,3.1*u,600,0.25);ctx.font=`600 ${fs}px ${SERIF}`;prSpaced(ctx,dt,W/2,H*0.80,fs*0.25);
@@ -1478,13 +1484,15 @@ function pdfFromJpeg(jpg,wPx,hPx,wPt,hPt){const enc=new TextEncoder(),parts=[],o
   obj(5,`<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`,jpg);
   const xref=len;let x=`xref\n0 6\n0000000000 65535 f \n`;for(let i=1;i<=5;i++)x+=String(offs[i]).padStart(10,"0")+" 00000 n \n";push(x+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
   const out=new Uint8Array(len);let p=0;for(const b of parts){out.set(b,p);p+=b.length}return out}
-function prRender(C,o,s,maxSide){let [W,H]=prPx(s);if(maxSide){const k=maxSide/Math.max(W,H);W=Math.round(W*k);H=Math.round(H*k)}
-  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");drawPoster(ctx,W,H,C,o);return cv}
+async function prRender(C,o,s,maxSide){let [W,H]=prPx(s);if(maxSide){const k=maxSide/Math.max(W,H);W=Math.round(W*k);H=Math.round(H*k)}
+  const T=PR_THEMES[o.theme]||{};let medal=null;
+  if(T.medal){const R=Math.min(W*0.40,H*0.285),old=MAG.dpi;MAG.dpi=Math.min(1200,2*R/MAG.dia*25.4*1.02);try{medal=await drawMagnet(C,C.p,{name:"",date:"",city:""})}finally{MAG.dpi=old}medal._r=MAG.dia/2*(2*R/MAG.dia*1.02);}
+  const cv=document.createElement("canvas");cv.width=W;cv.height=H;const ctx=cv.getContext("2d");drawPoster(ctx,W,H,C,{...o,_medal:medal});if(medal)prFree(medal);return cv}
 function prWatermark(cv){const ctx=cv.getContext("2d"),W=cv.width,H=cv.height;ctx.save();ctx.translate(W/2,H/2);ctx.rotate(-Math.PI/6);ctx.font=`700 ${W*0.11}px ${SERIF}`;ctx.fillStyle="rgba(255,255,255,0.22)";ctx.strokeStyle="rgba(0,0,0,0.18)";ctx.lineWidth=W*0.003;ctx.textAlign="center";ctx.textBaseline="middle";
   for(const dy of [-0.32,0,0.32]){ctx.fillText("PREVIEW",0,dy*H);ctx.strokeText("PREVIEW",0,dy*H)}ctx.restore();return cv}
 const prFree=cv=>{cv.width=1;cv.height=1};
 async function prFiles(C,o,sizes,fmts,base){const files=[];
-  for(const id of sizes){const s=PR_SIZES.find(x=>x.id===id);await new Promise(r=>setTimeout(r,30));const cv=prRender(C,o,s);const [wi,hi]=prIn(s);
+  for(const id of sizes){const s=PR_SIZES.find(x=>x.id===id);await new Promise(r=>setTimeout(r,30));const cv=await prRender(C,o,s);const [wi,hi]=prIn(s);
     if(fmts.jpg||fmts.pdf){const jb=jpgDpi(b64ToBytes(cv.toDataURL("image/jpeg",0.92).split(",")[1]),s.dpi);
       if(fmts.jpg)files.push({name:`${base}_${id}.jpg`,b64:bytesToB64(jb),type:"image/jpeg"});
       if(fmts.pdf)files.push({name:`${base}_${id}.pdf`,b64:bytesToB64(pdfFromJpeg(jb,cv.width,cv.height,wi*72,hi*72)),type:"application/pdf"})}
@@ -1502,7 +1510,7 @@ function openProd(){prPurge();openSheet("🛍 Виробництво посте�
   <div class="row" style="gap:8px"><button class="btn" id="pr-new">＋ Нове замовлення</button></div><div id="pr-list" style="margin-top:12px"></div>`);
   const L=$("pr-list");L.innerHTML=prOrders.length?[...prOrders].reverse().map(x=>`<div class="it" style="cursor:pointer" data-o="${x.id}"><div class="gl">🪐</div><div><b>${esc(x.order||"без №")}</b> ${x.purged?"<span class='tiny mute'>(дані видалено)</span>":"· "+esc(x.name||"")}<small>${PR_ST[x.st]||""} · ${PR_THEMES[x.theme]?PR_THEMES[x.theme].n:""} · ${new Date(x.created).toLocaleDateString("uk-UA")}</small></div></div>`).join(""):`<p class="small mute">Замовлень ще немає.</p>`;
   L.querySelectorAll("[data-o]").forEach(e=>e.onclick=()=>{const x=prOrders.find(q=>q.id===e.dataset.o);if(x&&!x.purged)prEdit(x)});$("pr-new").onclick=()=>prEdit(null)}
-function prEdit(x){x=x||{id:"o"+Date.now(),order:"",name:"",y:1995,m:6,d:15,h:12,mi:0,timeKnown:true,place:"",lat:"",lon:"",tz:"",theme:"classic",tag:"THE SKY ON THE DAY YOU WERE BORN",st:"new",created:Date.now(),big3:true,coords:true,aspects:true};
+function prEdit(x){x=x||{id:"o"+Date.now(),order:"",name:"",y:1995,m:6,d:15,h:12,mi:0,timeKnown:true,place:"",lat:"",lon:"",tz:"",theme:"magic",tag:"THE SKY ON THE DAY YOU WERE BORN",st:"new",created:Date.now(),big3:true,coords:true,aspects:true};
   const dv=`${x.y}-${String(x.m).padStart(2,"0")}-${String(x.d).padStart(2,"0")}`,tv=`${String(x.h).padStart(2,"0")}:${String(x.mi).padStart(2,"0")}`;
   openSheet(x.order?`Замовлення ${x.order}`:"Нове замовлення",`
   <label class="f">Номер замовлення Etsy</label><input id="pr-ord" value="${esc(x.order)}" placeholder="напр. 3456789012">
@@ -1545,8 +1553,8 @@ function prEdit(x){x=x||{id:"o"+Date.now(),order:"",name:"",y:1995,m:6,d:15,h:12
     catch(e){$("pr-res").innerHTML=`<div class="small" style="color:#ff9a9a">Немає з'єднання — введіть координати й пояс вручну.</div>`}};
   const opts=()=>({theme:x.theme,name:x.name,place:x.place,tag:x.tag,big3:x.big3,coords:x.coords,aspects:x.aspects,seed:(x.y*400+x.m*31+x.d)|0});
   const base=()=>`${(x.order||"order").replace(/[^\w-]/g,"")}_${x.theme}`;
-  $("pr-prev").onclick=()=>{const C=chk();if(!C)return;const s=PR_SIZES.find(z=>z.id==="8x10");const cv=prRender(C,opts(),s,1000);$("pr-pv").innerHTML="";const im=new Image();im.src=cv.toDataURL("image/jpeg",0.9);im.style.cssText="width:100%;max-width:520px;border-radius:8px;box-shadow:0 4px 20px #0006";$("pr-pv").appendChild(im);prFree(cv)};
-  $("pr-wm").onclick=async()=>{const C=chk();if(!C)return;const cv=prWatermark(prRender(C,opts(),PR_SIZES[0],1500));const b64=cv.toDataURL("image/jpeg",0.85).split(",")[1];prFree(cv);
+  $("pr-prev").onclick=async()=>{const C=chk();if(!C)return;$("pr-pv").innerHTML='<div class="small mute">⏳ Малюю…</div>';const s=PR_SIZES.find(z=>z.id==="8x10");const cv=await prRender(C,opts(),s,1000);$("pr-pv").innerHTML="";const im=new Image();im.src=cv.toDataURL("image/jpeg",0.9);im.style.cssText="width:100%;max-width:520px;border-radius:8px;box-shadow:0 4px 20px #0006";$("pr-pv").appendChild(im);prFree(cv)};
+  $("pr-wm").onclick=async()=>{const C=chk();if(!C)return;const cv=prWatermark(await prRender(C,opts(),PR_SIZES[0],1500));const b64=cv.toDataURL("image/jpeg",0.85).split(",")[1];prFree(cv);
     try{const r=await saveFiles([{name:`${base()}_preview.jpg`,b64,type:"image/jpeg"}]);$("pr-msg").textContent=r==="downloaded"?"Прев'ю збережено в «Завантаження».":"Готово."}catch(e){$("pr-msg").textContent="Помилка: "+(e.message||e)}};
   $("pr-exp").onclick=async()=>{const C=chk();if(!C)return;const mode=document.querySelector('input[name="pr-mode"]:checked').value;const sizes=mode==="etsy"?PR_ETSY_SET:[$("pr-sz").value];
     const f={jpg:$("pr-fj").checked,pdf:$("pr-fp").checked,png:$("pr-fn").checked};if(!f.jpg&&!f.pdf&&!f.png){$("pr-msg").textContent="Оберіть формат";return}
