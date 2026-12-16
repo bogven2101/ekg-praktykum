@@ -208,16 +208,17 @@ RENDER.menu=function(){const days=weekDays(mWeek);if(!days.includes(mDay))mDay=d
    <div class="week" style="margin-top:10px">${days.map(d=>{const dt=new Date(parseYmd(d));const has=Object.values(S.menu[d]||{}).some(a=>a&&a.length);return `<button class="${d===mDay?"on":""} ${has?"has":""}" data-d="${d}">${WD[dt.getDay()]}<b>${dt.getDate()}</b></button>`}).join("")}</div></div>
    <div class="card"><h2>${WDL[new Date(parseYmd(mDay)).getDay()]}, ${fmtD(mDay)}${mDay===today()?` <span class="pill">сьогодні</span>`:""}</h2>
    ${["b","l","d"].map(k=>`<div class="sec-h">${MEALS[k]}</div>${(m[k]||[]).map((id,i)=>{const r=REC(id);return r?`<div class="li"><span class="e">${r.e}</span><div class="grow" onclick="openRecipe('${id}')"><b>${esc(r.n)}</b><div class="tiny mute">≈ ${money(recipeCost(r,defaultServ(r)/r.sv))} · ${recipeNutr(r).kcal} ккал/порц.</div></div><button class="x" data-rm="${k}:${i}">✕</button></div>`:""}).join("")}<button class="btn sm sec" style="margin:4px 0" data-add="${k}">＋ ${k==="l"&&!(m[k]||[]).length?"Додати страву":"Ще страву"}</button>`).join("")}</div>
-   ${menuNutrCard(days,mDay)}
+   ${menuNutrCard(days,mDay)}${menuHealthCard(days)}
    <div class="card"><div class="small">Меню на тиждень ≈ <b>${money(wc)}</b> на ${famSize()} ${plural(famSize(),"особу","особи","осіб")}</div>
-   <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn ol" id="m-auto">✨ Заповнити тиждень</button><button class="btn" id="m-shop">🛒 Список покупок</button></div><button class="btn sm sec" style="margin-top:8px" id="m-clr">Очистити тиждень</button></div>`;
+   <div class="row wrap" style="gap:8px;margin-top:10px"><button class="btn ol" id="m-auto">✨ Заповнити тиждень</button><button class="btn ol" id="m-auto2">🥗 Здоровий тиждень</button><button class="btn" id="m-shop">🛒 Список покупок</button></div><button class="btn sm sec" style="margin-top:8px" id="m-clr">Очистити тиждень</button></div>`;
   $("v-menu").innerHTML=h;
   $("mw-p").onclick=()=>{mWeek--;mDay="";RENDER.menu()};$("mw-n").onclick=()=>{mWeek++;mDay="";RENDER.menu()};
   $("v-menu").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{mDay=b.dataset.d;RENDER.menu()});
   $("v-menu").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>pickMeal(mDay,b.dataset.add));
   $("v-menu").querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.rm.split(":");S.menu[mDay][k].splice(+i,1);save();RENDER.menu()});
+  if($("m-healthy"))$("m-healthy").onclick=()=>healthyWeek(days);
   $("m-norm").onclick=()=>{const i=mainMemberIdx();openNorm(i>=0?i:null)};
-  $("m-auto").onclick=()=>autoWeek(days);$("m-shop").onclick=()=>menuToShop(days);
+  $("m-auto").onclick=()=>autoWeek(days);$("m-auto2").onclick=()=>healthyWeek(days);$("m-shop").onclick=()=>menuToShop(days);
   $("m-clr").onclick=()=>{if(!confirm("Очистити меню цього тижня?"))return;days.forEach(d=>delete S.menu[d]);save();RENDER.menu()}};
 const MEAL_CATS={b:["breakfast"],l:["soup","main"],d:["main","salad"]};
 function pickMeal(day,k){let q="";const draw=()=>{const L=RECIPES.filter(r=>r.c!=="preserve"&&(q?r.n.toLowerCase().includes(q):MEAL_CATS[k].includes(r.c)||S.favs.includes(r.id))).sort((a,b)=>(usesExpiring(b)-usesExpiring(a))||(recipeMatch(b).pct-recipeMatch(a).pct));

@@ -16,11 +16,11 @@ function phenoAge(o){const crp=Math.max(+o.crp,0.1)/10;const xb=-19.907-0.0336*o
   const g=0.0076927,M=1-Math.exp(-Math.exp(xb)*(Math.exp(120*g)-1)/g);return 141.50225+Math.log(-0.00553*Math.log(1-M))/0.090165}
 let HT={tab:"chair",mode:5,run:0,t0:0,n:0,iv:null};
 function openBio(tab){if(tab)HT.tab=tab;hStop();const a=hAgeSex();
-  openSheet("🧬 Біологічний вік",`<div class="chips" style="flex-wrap:wrap"><button data-ht="chair">🪑 Тест зі стільцем</button><button data-ht="blood">🩸 За аналізами</button><button data-ht="more">💪 Інші тести</button></div>
+  openSheet("🧬 Біологічний вік",`<div class="chips" style="flex-wrap:wrap"><button data-ht="chair">🪑 Тест зі стільцем</button><button data-ht="blood">🩸 За аналізами</button><button data-ht="more">💪 Інші тести</button><button data-ht="act">🏃 Рух на тиждень</button></div>
    <div class="tiny mute" style="margin:4px 0 8px">${a.name?`Для: <b>${esc(a.name)}</b>, ${a.age} р. (з «Моєї сім'ї»)`:"Вкажіть вік і стать у «Нормі калорій» або «Моїй сім'ї» — тоді результати порівнюватимуться з нормою."}</div><div id="hb"></div>`);
   $("sh-b").querySelectorAll("[data-ht]").forEach(b=>{b.classList.toggle("on",b.dataset.ht===HT.tab);b.onclick=()=>{hStop();HT.tab=b.dataset.ht;$("sh-b").querySelectorAll("[data-ht]").forEach(x=>x.classList.toggle("on",x===b));hDraw()}});hDraw()}
 function hStop(){if(HT.iv)clearInterval(HT.iv);HT.iv=null;HT.run=0}
-function hDraw(){const b=$("hb");if(!b)return;if(HT.tab==="blood")return hBlood(b);if(HT.tab==="more")return hMore(b);hChair(b)}
+function hDraw(){const b=$("hb");if(!b)return;if(HT.tab==="blood")return hBlood(b);if(HT.tab==="more")return hMore(b);if(HT.tab==="act")return hAct(b);hChair(b)}
 function hChair(b){const a=hAgeSex();
   b.innerHTML=`<div class="card"><div class="chips"><button data-md="5" class="${HT.mode===5?"on":""}">5 разів на час</button><button data-md="30" class="${HT.mode===30?"on":""}">Скільки за 30 секунд</button></div>
    <details style="margin-top:6px"><summary class="small" style="font-weight:800;cursor:pointer">Як виконувати</summary><ol class="small" style="padding-left:18px;margin:6px 0">

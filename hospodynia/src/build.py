@@ -13,5 +13,5 @@ head='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Господиня 365">'''
 tail='<script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>'
 h=h.replace("/*FONTS*/",fonts).replace("<!--HEAD-->",head).replace("<!--TAIL-->",tail)
-h=h.replace("/*DATA*/",R("products.js")+"\n"+R("recipes.js")).replace("/*APP*/",R("app.js")+"\n"+R("nutr.js")+"\n"+R("health.js"))
+h=h.replace("/*DATA*/",R("products.js")+"\n"+R("recipes.js")+"\n"+R("healthy.js")).replace("/*APP*/",R("app.js")+"\n"+R("nutr.js")+"\n"+R("health.js"))
 open(sys.argv[1],"w",encoding="utf-8").write(h);print("ok",len(h))
