@@ -809,7 +809,7 @@ function openBackup(){const data=JSON.stringify({v:1,app:"hospodynia",date:today
   $("bk-dl").onclick=()=>{try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=`hospodynia-${today()}.json`;document.body.appendChild(a);a.click();a.remove()}catch(e){toast("Збереження файлом недоступне — скористайтеся «Копіювати»")}};
   const restore=txt=>{try{const o=JSON.parse(txt);if(o.app!=="hospodynia"||!o.S)throw 0;if(!confirm("Замінити всі поточні дані резервною копією?"))return;S=Object.assign({},DEF,o.S);save();loadRecipes();closeSheet();toast("Дані відновлено");refresh()}catch(e){toast("Це не резервна копія «Господині 365»")}};
   $("bk-res").onclick=()=>restore($("bk-in").value);$("bk-file").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>restore(r.result);r.readAsText(f)}}
-function openAbout(){openSheet("Про застосунок",`<button class="btn" style="width:100%;margin-bottom:12px" onclick="bkUI()">💾 Резервна копія даних</button><div class="hl">🏡</div><div class="card" style="margin-top:12px"><h2>Господиня 365</h2><p class="small">Помічник для дому: ${RECIPES_RAW.length} українських рецептів із перерахунком порцій і вартості, холодильник з термінами придатності, меню на тиждень з автоматичним списком покупок, бюджет, заготовки за сезонами і домашні справи.</p>
+function openAbout(){openSheet("Про застосунок",`<button class="btn" style="width:100%;margin-bottom:12px" onclick="bkUI()">💾 Резервна копія даних</button><button class="btn ol" style="width:100%;margin-bottom:12px" onclick="openPaywall()">👑 Господиня Преміум</button><div class="hl">🏡</div><div class="card" style="margin-top:12px"><h2>Господиня 365</h2><p class="small">Помічник для дому: ${RECIPES_RAW.length} українських рецептів із перерахунком порцій і вартості, холодильник з термінами придатності, меню на тиждень з автоматичним списком покупок, бюджет, заготовки за сезонами і домашні справи.</p>
    <p class="small"><b>Автор:</b> Богдан Венник — лікар медицини невідкладних станів вищої категорії, стаж у системі ЕМД 28 років, розробник медичних мобільних додатків.</p>
    <p class="small">Усі дані зберігаються лише на вашому пристрої. Ціни продуктів орієнтовні — змінюйте їх під свій магазин у «Покупках».</p><p class="tiny mute">Версія 1.0 · ${today().slice(0,4)}</p></div>`)}
 /* ---------- ШІ: фото продуктів ---------- */
@@ -995,6 +995,40 @@ function hMore(b){const a=hAgeSex();const gc=a.sex==="f"?16:27;
   $("g-ok").onclick=()=>{const v=+$("g-v").value;if(!(v>0))return;hSave({t:"grip",v});res("g-r",v<gc?"red":"ol",v<gc?`Нижче ${gc} кг — знижена м'язова сила (критерій EWGSOP2 для ймовірної саркопенії). Перевірте тест зі стільцем, порадьтеся з лікарем; допомагають силові вправи й достатньо білка.`:`Сила кисті ≥ ${gc} кг — у межах норми для ${a.sex==="f"?"жінок":"чоловіків"}.`)};
   $("w-ok").onclick=()=>{const t=+$("w-v").value;if(!(t>0))return;const v=Math.round(4/t*100)/100;hSave({t:"gait",v});res("w-r",v<=0.8?"red":v<1?"gold":"ol",`${v} м/с — ${v<=0.8?"знижена (≤ 0,8 м/с): ознака зниженої фізичної працездатності, підвищеного ризику падінь і госпіталізацій":v<1?"нижче оптимальної (≥ 1 м/с)":"добра (≥ 1 м/с) — пов'язана з кращим прогнозом здоров'я"}.`)};
   $("s-ok").onclick=()=>{const v=+$("s-v").value;if(!(v>=0&&v<=10))return;hSave({t:"srt",v});res("s-r",v<4?"red":v<8?"gold":"ol",`${v} бал. — ${v<4?"0–3,5 бали: у дослідженні Araújo та ін. (2012) — у 5–6 разів вищий ризик смерті порівняно з 8–10 балами; варто обговорити з лікарем і працювати над силою, гнучкістю й рівновагою":v<8?"4–7,5: середній результат; є що покращити (сила ніг, гнучкість, рівновага)":"8–10: відмінний результат"}.`)}}
+
+/* ---------- Господиня Преміум (оплата Google Play) ----------
+   PREM.on=false → усе безкоштовно (як зараз). Коли в Play Console з'явиться товар premium_lifetime —
+   поставити on:true і зібрати нову версію. */
+const PREM={on:false,id:"premium_lifetime",key:"hosp-premium",price:""};
+const PREM_FEAT=[["🥗","Здоровий тиждень","середземноморське меню від лікаря на 7 днів"],["🔥","Калорії й норма","білки, жири, вуглеводи та денна норма для кожного в родині"],["🪑","Тести здоров'я","тест зі стільцем і біологічний вік за аналізами"],["🏃","План активності","тижневий план за рекомендаціями ВООЗ"],["✨","Майбутні розділи","усі нові преміум-функції без доплат"]];
+function isPremium(){return !PREM.on||store.get(PREM.key,false)===true}
+function setPremium(v){store.set(PREM.key,!!v);try{refresh()}catch(e){}}
+function premStore(){return window.CdvPurchase&&window.CdvPurchase.store}
+let premReady=null;
+function premInit(){if(premReady)return premReady;const S=premStore();if(!S||!PREM.on)return premReady=Promise.resolve(false);
+  const {ProductType,Platform}=window.CdvPurchase;
+  S.register([{id:PREM.id,type:ProductType.NON_CONSUMABLE,platform:Platform.GOOGLE_PLAY}]);
+  S.when().approved(t=>t.verify()).verified(r=>r.finish()).finished(()=>{setPremium(true);toast("👑 Дякую! Преміум активовано")})
+   .productUpdated(p=>{if(p.id!==PREM.id)return;if(p.owned)setPremium(true);const o=p.pricing||(p.getOffer()&&p.getOffer().pricingPhases[0]);if(o&&o.price)PREM.price=o.price});
+  return premReady=S.initialize([Platform.GOOGLE_PLAY]).then(()=>true,()=>false)}
+function needPrem(feat,fn){if(isPremium())return fn();openPaywall(feat)}
+function openPaywall(feat){premInit();const S=premStore(),native=!!S&&PREM.on;
+  openSheet("👑 Господиня Преміум",`<div class="card" style="text-align:center"><div style="font-size:42px">👑</div>
+   <h2 style="margin:6px 0">Більше для здоров'я вашої родини</h2>
+   <p class="small mute" style="margin:0">${feat?`«${esc(feat)}» — частина Преміуму. `:""}Одна покупка назавжди: без підписки й без реклами.</p></div>
+   <div class="card">${PREM_FEAT.map(f=>`<div class="row" style="gap:10px;align-items:flex-start;margin:8px 0"><div style="font-size:22px">${f[0]}</div><div><b>${f[1]}</b><div class="small mute">${f[2]}</div></div></div>`).join("")}</div>
+   ${native?`<button class="btn" style="width:100%" id="pw-buy">Отримати Преміум${PREM.price?" · "+esc(PREM.price):""}</button>
+   <button class="btn ol" style="width:100%;margin-top:8px" id="pw-rest">Відновити покупку</button>`
+   :`<div class="card small" style="text-align:center">${PREM.on?"Покупка доступна в застосунку з Google Play.":"Зараз усі функції безкоштовні. Преміум з'явиться разом із виходом у Google Play."}</div>`}
+   <p class="tiny mute" style="text-align:center;margin-top:10px">Оплата через Google Play. Автор: Богдан Венник, лікар.</p>`);
+  if(!native)return;
+  $("pw-buy").onclick=async()=>{await premInit();const p=S.get(PREM.id),o=p&&p.getOffer();if(!o){toast("Товар ще недоступний, спробуйте пізніше");return}const e=await o.order();if(e&&e.code!==window.CdvPurchase.ErrorCode.PAYMENT_CANCELLED)toast("Не вдалося: "+(e.message||e.code))};
+  $("pw-rest").onclick=async()=>{await premInit();await S.restorePurchases();setTimeout(()=>toast(isPremium()?"👑 Преміум відновлено":"Покупку не знайдено на цьому акаунті Google"),1500)}}
+/* обгортки функцій, що входять у Преміум */
+(()=>{const w=(name,feat)=>{const f=window[name];if(typeof f!=="function")return;window[name]=function(...a){return needPrem(feat,()=>f.apply(this,a))}};
+  w("healthyWeek","Здоровий тиждень");w("openNorm","Калорії й норма");w("openBio","Тести здоров'я");
+  const hA=window.hAct;if(typeof hA==="function")window.hAct=function(b){if(isPremium())return hA(b);b.innerHTML=`<div class="card" style="text-align:center"><div style="font-size:34px">🏃</div><b>План активності — у Преміумі</b><p class="small mute">Тижневий план за рекомендаціями ВООЗ із щоденними відмітками.</p><button class="btn" onclick="openPaywall('План активності')">👑 Дізнатися більше</button></div>`}})();
+document.addEventListener("deviceready",()=>premInit(),false);
 
 </script>
 <script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
