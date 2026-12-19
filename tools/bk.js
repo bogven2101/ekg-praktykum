@@ -3,6 +3,8 @@
       яке не залежить від Chrome/WebView. Якщо сховище WebView спорожніло — дані відновлюються автоматично.
    2) bkUI(): вікно «Зберегти копію у файл / Відновити з файлу / з автокопії». */
 (function(){
+window.APP_VER=(function(v){return v.indexOf("__")===0?"веб-версія":v})("__APPVER__");
+document.addEventListener("DOMContentLoaded",function(){if(window.APP_VER!=="веб-версія")[].forEach.call(document.querySelectorAll(".appver"),function(e){e.textContent=window.APP_VER})});
 var APP=window.BK_APP||"app",K="__bk_v1",ready=false,T=null,LS;
 try{LS=window.localStorage}catch(e){return}
 var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem,cl=Storage.prototype.clear;
@@ -43,7 +45,7 @@ window.bkUI=function(){if(box)box.remove();box=document.createElement("div");
   box.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif";
   var b="display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;";
   box.innerHTML='<div style="background:#fff;color:#1b1b24;max-width:420px;width:100%;border-radius:18px;padding:18px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.4)">'+
-   '<div style="font-size:19px;font-weight:800;margin-bottom:6px">💾 Резервна копія даних</div>'+
+   '<div style="font-size:19px;font-weight:800;margin-bottom:6px">💾 Резервна копія даних</div><div style="font-size:12px;color:#888;margin:-4px 0 6px">Версія застосунку: '+window.APP_VER+'</div>'+
    '<div style="font-size:14px;color:#555;line-height:1.4">Усі ваші записи в цьому застосунку. Збережіть копію на Google Диск або в Telegram — її можна відновити після збою чи на новому телефоні.</div>'+
    '<div id="bk-auto" style="font-size:13px;color:#2a7a3a;margin:10px 0 4px">'+(isNative()?"Автокопія: перевіряю…":"Автокопія працює лише в Android-версії.")+'</div>'+
    '<button id="bk-exp" style="'+b+'background:#2f5bd3;color:#fff">⬇ Зберегти копію у файл</button>'+

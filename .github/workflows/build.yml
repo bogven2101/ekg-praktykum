@@ -49,6 +49,7 @@ jobs:
       - name: Встановити залежності і синхронізувати веб-частину
         run: |
           npm ci
+          sed -i "s/__APPVER__/1.0.${{ github.run_number }}/g" www/index.html
           npx cap sync android
 
       - name: Відновити ключ підпису

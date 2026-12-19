@@ -317,7 +317,7 @@ function openAbout(){openSheet(()=>({t:"ⓘ Про довідник",h:`
   <li>Кокрейнівські огляди: Linde 2016 (мігрень, головний біль напруги), Lee 2015 (PC6), White 2014 (куріння); Vickers 2018 (метааналіз IPD); NICE NG193 (2021); ACP (2017).</li>
   <li>Han J.S. Acupuncture and endorphins (2003–2004).</li></ul></div>
   <div class="warn">Довідник призначений для медичних працівників. Рефлексотерапію проводить лише лікар з відповідною підготовкою після встановлення діагнозу; застосунок не замінює клінічного рішення.</div>
-  <p class="tiny mute">Версія 1.0 · працює офлайн · дані зберігаються лише на пристрої.</p>`}))}
+  <p class="tiny mute">Версія ${window.APP_VER&&window.APP_VER!=="веб-версія"?window.APP_VER:"1.0 (веб)"} · працює офлайн · дані зберігаються лише на пристрої.</p>`}))}
 /* ---------- дії ---------- */
 const ACT={
   goAtlas(){go("atlas")},search(){openSearch("")},builder(){openBuilder()},myRx(){openRx()},cun(){openCun()},diag(){openDiag()},sujok(){openSuJok()},auri(){openAuri()},farm(){openFarm()},acup(){openAcup()},lmas(){openLmas()},thermo(){openThermo()},emerg(){go("noso");NG="emerg";renderNoso()},quiz(){openQuiz()},about(){openAbout()},
