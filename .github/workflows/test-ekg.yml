@@ -1,0 +1,52 @@
+# Test build of the ECG app only: no release, no site deploy, no signing secrets.
+# Installs next to the published app as "ЕКГ Тест". Delete this file before merging into main.
+name: Тестова збірка ЕКГ (без публікації)
+
+on:
+  push:
+    branches: [presentation-mode]
+
+permissions:
+  contents: read
+
+jobs:
+  test-apk:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Окрема назва та ID, щоб не замінити робочий застосунок
+        run: |
+          sed -i 's/applicationId "ua.bogven.ekgpraktykum"/applicationId "ua.bogven.ekgpraktykum.test"/' android/app/build.gradle
+          grep -q 'applicationId "ua.bogven.ekgpraktykum.test"' android/app/build.gradle
+          sed -i -E 's#(name="(app_name|title_activity_main)">)[^<]*#\1ЕКГ Тест#' android/app/src/main/res/values/strings.xml
+          grep -q 'ЕКГ Тест' android/app/src/main/res/values/strings.xml
+
+      - name: Синхронізувати веб-частину
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          npm ci
+          sed -i "s/__APPVER__/тест ${{ github.run_number }}/g" www/index.html
+          npx cap sync android
+
+      - name: Зібрати тестовий APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          mv app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/EKG-Test.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EKG-Test
+          path: ${{ runner.temp }}/EKG-Test.apk
+          retention-days: 14
