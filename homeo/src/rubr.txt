@@ -345,6 +345,24 @@
 Пітливість стоп|Extremities, perspiration, foot
 Неспокійні ноги|Extremities, restlessness, leg
 Тремтіння рук|Extremities, trembling, hand
+#gout|🦶|Подагра та суглоби
+Подагричний біль у суглобах|Extremities, pain, joints, gouty
+Подагричний біль у великому пальці стопи|Extremities, pain, toes, first, joints, gouty
+Біль у великому пальці стопи|Extremities, pain, toes, first
+Набряк великого пальця стопи|Extremities, swelling, toes, first
+Почервоніння великого пальця стопи|Extremities, discoloration, toes, first, redness
+Подагричні вузлики (тофуси)|Extremities, arthritic nodosities
+Запалення суглобів|Extremities, inflammation, joints
+Біль у суглобах від руху|Extremities, pain, joints, motion agg.
+Біль у суглобах уночі|Extremities, pain, joints, night
+Мігрівний біль у суглобах|Extremities, pain, joints, wandering
+Біль у суглобах: слабкість, наче параліч|Extremities, pain, joints, paralytic
+Біль у кінцівках краще від холодного|Extremities, pain, cold applied amel.
+Гірше від найменшого дотику|Generalities, touch, slight, agg.
+Гірше від руху ураженої частини|Generalities, motion, of affected part agg.
+Нудота від запаху їжі|Stomach, nausea, food, smell of
+Запах їжі погіршує|Generalities, food, smell of, agg.
+Сеча зі смердючим запахом|Urine, odor offensive
 #skin|🧴|Шкіра
 Свербіж|Skin, itching
 Свербіж із печінням|Skin, itching, burning
