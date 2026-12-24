@@ -24,6 +24,7 @@ jobs:
           - { dir: "astro", name: "Medychna-Astrolohiia" }
           - { dir: "hospodynia", name: "Hospodynia-365" }
           - { dir: "reflexo", name: "Reflexoterapevt" }
+          - { dir: "homeo", name: "Homeopat" }
     defaults:
       run:
         working-directory: ${{ matrix.app.dir }}
@@ -107,6 +108,7 @@ jobs:
             • Медична астрологія — https://github.com/${{ github.repository }}/releases/latest/download/Medychna-Astrolohiia.apk
             • Господиня 365 — https://github.com/${{ github.repository }}/releases/latest/download/Hospodynia-365.apk
             • Довідник рефлексотерапевта — https://github.com/${{ github.repository }}/releases/latest/download/Reflexoterapevt.apk
+            • Гомеопат — https://github.com/${{ github.repository }}/releases/latest/download/Homeopat.apk
 
             Усі застосунки з QR-кодами: https://bogven2101.github.io/ekg-praktykum/apps/
             Файли .aab — для завантаження в Google Play.
@@ -133,6 +135,8 @@ jobs:
           cp -r hospodynia/www/. _site/hospodynia/
           mkdir -p _site/reflexo
           cp -r reflexo/www/. _site/reflexo/
+          mkdir -p _site/homeo
+          cp -r homeo/www/. _site/homeo/
           mkdir -p _site/apps
           cp -r apps/. _site/apps/
       - uses: actions/configure-pages@v5
