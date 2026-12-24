@@ -65,18 +65,18 @@
 Гірше від тепла ліжка|Generalities, warm, bed agg.
 Краще біля печі, від тепла|Generalities, warm, stove, amel.
 Бажання свіжого повітря|Generalities, air, open, desire for
-Краще на свіжому повітрі|Generalities, air, open, amel.
-Гірше на свіжому повітрі|Generalities, air, open agg.
+Краще на свіжому повітрі|Generalities, air, open, amel.|Generalities, air, open agg.
+Гірше на свіжому повітрі|Generalities, air, open agg.|Generalities, air, open, amel.
 Гірше від протягу|Generalities, air, draft agg.
-Гірше від руху|Generalities, motion, agg.
-Краще від руху|Generalities, motion, amel.
+Гірше від руху|Generalities, motion, agg.|Generalities, motion, amel.
+Краще від руху|Generalities, motion, amel.|Generalities, motion, agg.
 Гірше на початку руху|Generalities, motion, at beginning of, agg.
 Краще від тривалого руху|Generalities, motion, continued, amel.
-Гірше лежачи|Generalities, lying, agg.
-Краще лежачи|Generalities, lying, amel.
+Гірше лежачи|Generalities, lying, agg.|Generalities, lying, amel.
+Краще лежачи|Generalities, lying, amel.|Generalities, lying, agg.
 Гірше від дотику|Generalities, touch, agg.
-Гірше від тиску|Generalities, pressure, agg.
-Краще від тиску|Generalities, pressure, amel.
+Гірше від тиску|Generalities, pressure, agg.|Generalities, pressure, amel.
+Краще від тиску|Generalities, pressure, amel.|Generalities, pressure, agg.
 Краще від розтирання|Generalities, rubbing, amel.
 Гірше від струсу|Generalities, jar, stepping
 Гірше після сну|Generalities, sleep, after, agg.
@@ -114,12 +114,19 @@
 Запаморочення загалом|Vertigo
 Вранці|Vertigo, morning
 При вставанні|Vertigo, rising, on agg.
-При повороті голови|Vertigo, turning
-Лежачи|Vertigo, lying
+Від руху|Vertigo, motion, from agg.
+При рухах або повороті головою|Vertigo, turning, or moving the head
+При швидкому русі головою|Vertigo, turning, or moving the head, quickly agg.
+Гірше лежачи|Vertigo, lying, while agg.|Vertigo, lying, amel.
+Краще лежачи|Vertigo, lying, amel.|Vertigo, lying, while agg.
+Мусить лягти|Vertigo, lying down, necessary|Vertigo, lying, while agg.
+Гірше із заплющеними очима|Vertigo, closing eyes, on agg.|Vertigo, closing eyes, on, amel.
+Краще із заплющеними очима|Vertigo, closing eyes, on, amel.|Vertigo, closing eyes, on agg.
 При ходьбі|Vertigo, walking, while agg.
 При нахилянні|Vertigo, stooping, on agg.
 З нудотою|Vertigo, nausea, with
 З головним болем|Vertigo, headache, during
+Обертання предметів|Vertigo, objects seem, to turn in a circle
 Заколисування, їзда в транспорті|Vertigo, riding
 #head|🤕|Голова
 Головний біль загалом|Head, pain
@@ -139,6 +146,11 @@
 Від шуму|Head, pain, noise
 Від руху|Head, pain, motion
 При нахилянні|Head, pain, stooping
+При русі головою|Head, pain, moving, head, on agg.
+Гірше лежачи|Head, pain, lying, while agg.|Head, pain, lying, amel.
+Краще лежачи|Head, pain, lying, amel.|Head, pain, lying, while agg.
+Гірше із заплющеними очима|Head, pain, closing eyes, on agg.|Head, pain, closing eyes, amel.
+Краще із заплющеними очима|Head, pain, closing eyes, amel.|Head, pain, closing eyes, on agg.
 При кашлі|Head, pain, coughing
 Приплив крові до голови|Head, congestion
 Пітливість голови|Head, perspiration
@@ -190,6 +202,9 @@
 #stom|🍽|Шлунок, апетит
 Нудота|Stomach, nausea
 Нудота вранці|Stomach, nausea, morning
+Нудота від руху|Stomach, nausea, motion, on agg.
+Нудота при головному болю|Stomach, nausea, headache, during
+Нудота в транспорті|Stomach, nausea, riding in a carriage or on the cars, while agg.
 Нудота при вагітності|Stomach, nausea, pregnancy, during
 Блювання|Stomach, vomiting
 Блювання після їжі|Stomach, vomiting, eating

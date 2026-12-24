@@ -132,25 +132,37 @@ function openRub(i){if(!ready){toast("Реперторій ще завантаж
   <div class="card" style="margin-top:12px"><h2>Засоби (${L.length})</h2>${g.map(([w,x])=>x.length?`<div class="tiny mute" style="font-weight:800;margin-top:6px">${w} ${w===1?"бал":"бали"} · ${x.length}</div><div class="rems">${x.sort((a,b)=>ab(a[0]).localeCompare(ab(b[0]))).map(y=>`<span class="g${w}" data-r="${y[0]}">${esc(ab(y[0]))}</span>`).join("")}</div>`:"").join("")||'<p class="small mute">Засобів немає, відкрийте підрубрики.</p>'}</div>
   ${K.length?`<button class="btn sec full" data-act="tree" data-i="${i}">Підрубрики (${K.length}) ›</button>`:""}`}})}
 /* ---------- case analysis ---------- */
-let METH_="sum";
-function analyse(){const R=CASE.r.map(x=>({x,m:new Map(rems(x.i))})),T=new Map();
-  R.forEach(({x,m})=>m.forEach((g,r)=>{const t=T.get(r)||{r,s:0,c:0,g:0};t.s+=g*x.w;t.g+=g;t.c++;T.set(r,t)}));
-  let L=[...T.values()];const must=R.filter(y=>y.x.e);if(must.length)L=L.filter(t=>must.every(y=>y.m.has(t.r)));
-  L.sort((a,b)=>METH_==="sum"?b.s-a.s||b.c-a.c:b.c-a.c||b.s-a.s);return{L,R}}
-function caseText(){const{L}=analyse();return `Гомеопат — розбір випадку${CASE.n?`\n${CASE.n}`:""}\n${new Date().toLocaleDateString("uk-UA")}\n\nРубрики:\n${CASE.r.map(x=>`• ${title(x.i)} (${enPath(x.i)}) ×${x.w}${x.e?" обов'язкова":""}`).join("\n")}\n\nРезультат:\n${L.slice(0,8).map((t,k)=>`${k+1}. ${lat(t.r)} — ${t.s} балів, ${t.c}/${CASE.r.length} рубрик`).join("\n")}${CASE.note?`\n\nНотатки: ${CASE.note}`:""}`}
-function openCase(){openSheet(()=>{if(failed)return{t:"📋 Випадок",h:FAILMSG};if(!ready)return{t:"📋 Випадок",h:"<p>Завантажую…</p>",after(){LOAD.then(()=>renderSheet())}};
+let METH_=LS.get("meth","bal"),LIM=20,CHK="",FREQ;
+/* balanced score: grade x weight x ln(N/rubric size), divided by (remedy frequency)^0.25 */
+function freq(){if(!FREQ){FREQ=new Float64Array(REMS.length);for(let i=0;i<SID.length;i++)for(const x of rems(i))FREQ[x[0]]++}return FREQ}
+const OPP={};CUR.forEach(g=>g[3].forEach(r=>{if(r[3]!=null)OPP[r[0]]=r[3]}));
+const against=(R,r)=>R.filter(y=>y.o&&(y.o.get(r)||0)>(y.m.get(r)||0)).map(y=>title(OPP[y.x.i]).toLowerCase());
+function analyse(){const F=freq(),NR=F.reduce((a,x)=>a+(x>0),0),T=new Map(),R=CASE.r.map(x=>({x,m:new Map(rems(x.i)),o:OPP[x.i]!=null?new Map(rems(OPP[x.i])):null}));
+  R.forEach(({x,m})=>{const k=Math.log(NR/Math.max(1,CNT[x.i]));m.forEach((g,r)=>{const t=T.get(r)||{r,s:0,c:0,b:0};t.s+=g*x.w;t.b+=g*x.w*k;t.c++;T.set(r,t)})});
+  let L=[...T.values()];L.forEach(t=>{t.b/=Math.pow(F[t.r],.25)});
+  const must=R.filter(y=>y.x.e);if(must.length)L=L.filter(t=>must.every(y=>y.m.has(t.r)));
+  const mb=L.reduce((a,t)=>Math.max(a,t.b),1e-9);L.forEach(t=>{t.b=Math.round(t.b/mb*100);t.x=against(R,t.r)});
+  const K={bal:(a,b)=>b.b-a.b||b.c-a.c||b.s-a.s,sum:(a,b)=>b.s-a.s||b.c-a.c,cov:(a,b)=>b.c-a.c||b.s-a.s};L.sort(K[METH_]||K.bal);return{L,R}}
+const val=t=>METH_==="sum"?t.s:METH_==="cov"?t.c:t.b;
+function checkHTML(){const v=CHK.trim().toLowerCase();if(v.length<2)return"";const d=x=>x.toLowerCase().replace(".","");
+  let k=REMS.findIndex(r=>d(r[0])===d(v)||r[1].toLowerCase()===v);if(k<0)k=REMS.findIndex(r=>r[1].toLowerCase().startsWith(v)||(UA[r[0]]&&UA[r[0]].uk.toLowerCase().startsWith(v)));
+  if(k<0)return'<p class="small mute">Засіб не знайдено.</p>';const{L,R}=analyse(),p=L.findIndex(t=>t.r===k),x=against(R,k);
+  return `<div style="margin:10px 0 4px"><span class="rl" data-r="${k}">${esc(lat(k))}</span> — ${p<0?"не ввійшов до результату":`місце ${p+1} з ${L.length}`}</div>${R.map(y=>{const g=y.m.get(k)||0;return `<div class="row small" style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="grow">${esc(title(y.x.i))}</span><b class="g${g}">${g||"немає"}</b></div>`}).join("")}${x.length?`<div class="warn"><b>Проти:</b> у реперторії цей засіб має «${x.map(esc).join("», «")}».</div>`:""}`}
+function caseText(){const{L}=analyse();return `Гомеопат — розбір випадку${CASE.n?`\n${CASE.n}`:""}\n${new Date().toLocaleDateString("uk-UA")}\n\nРубрики:\n${CASE.r.map(x=>`• ${title(x.i)} (${enPath(x.i)}) ×${x.w}${x.e?" обов'язкова":""}`).join("\n")}\n\nРезультат:\n${L.slice(0,8).map((t,k)=>`${k+1}. ${lat(t.r)} — ${t.b}/100, сума балів ${t.s}, рубрик ${t.c}/${CASE.r.length}${t.x.length?` (проти: ${t.x.join(", ")})`:""}`).join("\n")}${CASE.note?`\n\nНотатки: ${CASE.note}`:""}`}
+function openCase(){LIM=20;CHK="";openSheet(()=>{if(failed)return{t:"📋 Випадок",h:FAILMSG};if(!ready)return{t:"📋 Випадок",h:"<p>Завантажую…</p>",after(){LOAD.then(()=>renderSheet())}};
   const n=CASE.r.length;let h="";
   if(!n)h=`<div class="note">Додайте симптоми кнопкою ＋ у реперторії. Оптимально 5–8 рубрик.</div><button class="btn full" data-act="toRep">📚 До реперторію</button>`;
-  else{const{L,R}=analyse(),mx=L.length?Math.max(...L.slice(0,20).map(t=>t.s)):1,top=L.slice(0,8);
+  else{const{L,R}=analyse(),mx=L.reduce((a,t)=>Math.max(a,val(t)),1),top=L.slice(0,8);
    h=`<div class="card">${CASE.r.map((x,k)=>`<div class="pt" style="cursor:default"><div class="grow"><div class="nm" data-q="${x.i}">${esc(title(x.i))}</div><div class="crumb">${esc(enPath(x.i))} · ${CNT[x.i]}</div><div class="tags"><button class="wb" data-act="wR" data-k="${k}">вага ×${x.w}</button><button class="wb ${x.e?"on":""}" style="padding:0 10px" data-act="eR" data-k="${k}">обов'язкова</button><button class="wb" data-act="dR" data-k="${k}" aria-label="Прибрати">✕</button></div></div></div>`).join("")}</div>
-   <div class="chips"><button data-act="ms" data-k="sum" class="${METH_==="sum"?"on":""}">За сумою балів</button><button data-act="ms" data-k="cov" class="${METH_==="cov"?"on":""}">За кількістю рубрик</button></div>
-   <div class="card"><h2>🏁 Результат</h2>${L.length?L.slice(0,20).map((t,k)=>`<div class="pt" data-r="${t.r}"><div class="code">${k+1}. ${esc(ab(t.r))}</div><div class="grow"><div class="nm">${esc(lat(t.r))}</div><div class="bar"><i style="width:${t.s/mx*100}%"></i></div></div><span class="pill">${t.s}</span><span class="pill grey">${t.c}/${n}</span></div>`).join(""):"<p class='small mute'>Жоден засіб не входить у всі обов'язкові рубрики.</p>"}</div>
+   <div class="chips">${[["bal","Виважено"],["sum","Сума балів"],["cov","Кількість рубрик"]].map(k=>`<button data-act="ms" data-k="${k[0]}" class="${METH_===k[0]?"on":""}">${k[1]}</button>`).join("")}</div>
+   <div class="card"><h2>🏁 Результат</h2>${L.length?L.slice(0,LIM).map((t,k)=>`<div class="pt" data-r="${t.r}"><div class="code">${k+1}. ${esc(ab(t.r))}</div><div class="grow"><div class="nm">${esc(lat(t.r))}</div><div class="bar"><i style="width:${val(t)/mx*100}%"></i></div>${t.x.length?`<div class="tags"><span class="pill red" style="white-space:normal">проти: ${t.x.map(esc).join(", ")}</span></div>`:""}</div><span class="pill">${METH_==="cov"?t.s:val(t)}</span><span class="pill grey">${t.c}/${n}</span></div>`).join(""):"<p class='small mute'>Жоден засіб не входить у всі обов'язкові рубрики.</p>"}${L.length>LIM?`<button class="btn sec full" data-act="more">Показати ще (${L.length-LIM})</button>`:""}</div>
+   <div class="card"><h2>🔎 Перевірити засіб</h2><p class="small mute" style="margin:0 0 8px">Чому засіб стоїть саме тут або не ввійшов.</p><input id="ck" value="${esc(CHK)}" placeholder="Напр. Ther. або Cocculus"><div id="co">${checkHTML()}</div></div>
    ${top.length?`<div class="card tw"><h2>🔢 Таблиця балів</h2><table class="gridt"><tr><th>Рубрика</th>${top.map(t=>`<th class="rl" data-r="${t.r}" style="border:0">${esc(ab(t.r))}</th>`).join("")}</tr>${R.map(({x,m})=>`<tr><td>${esc(title(x.i))}</td>${top.map(t=>{const g=m.get(t.r)||0;return `<td class="g${g}">${g||"–"}</td>`}).join("")}</tr>`).join("")}</table></div><button class="btn sec full" data-act="cmpTop" style="margin-bottom:12px">⚖️ Порівняти перші три</button>`:""}
    <div class="warn">Таблиця — підказка, а не призначення. Звірте засоби за Materia Medica та виключіть стани, що потребують стандартного лікування.</div>
    <div class="card"><label class="f">Позначка випадку (без прізвища)</label><input id="cn" value="${esc(CASE.n)}" placeholder="напр. Ж, 42, мігрень"><label class="f">Нотатки</label><textarea id="ct" rows="3" placeholder="діагноз, вибраний засіб, дата контролю">${esc(CASE.note)}</textarea>
    <div class="row" style="margin-top:10px"><button class="btn grow" data-act="sv">💾 Зберегти</button><button class="btn sec grow" data-act="sh">🔗 Поділитися</button></div><button class="btn sec full" style="margin-top:8px" data-act="clr">Почати новий</button></div>`}
   if(SAVED.length)h+=`<div class="card" style="margin-top:12px"><h2>🗃 Збережені випадки</h2>${SAVED.map((s,k)=>`<div class="pt" style="cursor:default"><div class="grow" data-act="ld" data-k="${k}"><div class="nm">${esc(s.n||"Без назви")}</div><div class="ds">${esc(s.d)} · рубрик: ${s.r.length}</div></div><button class="wb" data-act="ds" data-k="${k}" aria-label="Видалити">🗑</button></div>`).join("")}</div>`;
-  return{t:"📋 Випадок",h,after(){const a=$("#cn"),b=$("#ct");if(a){a.oninput=()=>{CASE.n=a.value;saveCase()};b.oninput=()=>{CASE.note=b.value;saveCase()}}}}})}
+  return{t:"📋 Випадок",h,after(){const a=$("#cn"),b=$("#ct"),c=$("#ck");if(c)c.oninput=()=>{CHK=c.value;$("#co").innerHTML=checkHTML()};if(a){a.oninput=()=>{CASE.n=a.value;saveCase()};b.oninput=()=>{CASE.note=b.value;saveCase()}}}}})}
 /* ---------- prescription ---------- */
 const FORMS={"Гранули":["Granulae homoeopathicae","10,0","По 5 гранул під язик 2 рази на день"],"Краплі":["Guttae homoeopathicae","30 ml","По 10 крапель 3 рази на день"],"Таблетки":["Tabulettae homoeopathicae","N. 50","По 1 таблетці під язик 3 рази на день"],"Мазь":["Unguentum homoeopathicum","50,0","Наносити тонким шаром 2 рази на день"]};
 let RXL=LS.get("rxl",[]);
@@ -222,7 +234,7 @@ const ACT={go(a){go(a.dataset.v)},toRep(){closeSheet();go("rep")},search(){globa
  tree(a){openTree(+a.dataset.i)},
  addR(a){const i=+a.dataset.i;if(inCase(i)){CASE.r=CASE.r.filter(x=>x.i!==i);toast("Прибрано")}else{CASE.r.push({i,w:1,e:0,p:enPath(i)});toast(`Додано. Рубрик: ${CASE.r.length}`)}saveCase();const on=inCase(i);
   document.querySelectorAll(`[data-act="addR"][data-i="${i}"]`).forEach(b=>{if(b.classList.contains("wb")){b.classList.toggle("on",on);b.textContent=on?"✓":"＋"}else{b.classList.toggle("sec",on);b.textContent=on?"✓ У випадку — прибрати":"＋ Додати до випадку"}});renderHome()},
- wR(a){const x=CASE.r[+a.dataset.k];x.w=x.w%3+1;saveCase();renderSheet(true)},eR(a){const x=CASE.r[+a.dataset.k];x.e=x.e?0:1;saveCase();renderSheet(true)},dR(a){CASE.r.splice(+a.dataset.k,1);saveCase();again()},ms(a){METH_=a.dataset.k;renderSheet(true)},
+ wR(a){const x=CASE.r[+a.dataset.k];x.w=x.w%3+1;saveCase();renderSheet(true)},eR(a){const x=CASE.r[+a.dataset.k];x.e=x.e?0:1;saveCase();renderSheet(true)},dR(a){CASE.r.splice(+a.dataset.k,1);saveCase();again()},more(){LIM+=40;renderSheet(true)},ms(a){METH_=a.dataset.k;LS.set("meth",METH_);renderSheet(true)},
  sv(){SAVED.unshift({...JSON.parse(JSON.stringify(CASE)),d:new Date().toLocaleDateString("uk-UA")});LS.set("saved",SAVED);toast("Збережено");renderSheet(true)},sh(){share("Розбір випадку",caseText())},
  clr(){if(!sure("clr","Очистити випадок?"))return;CASE={n:"",note:"",r:[]};saveCase();again()},
  ld(a){const s=SAVED[+a.dataset.k];CASE={n:s.n,note:s.note,r:JSON.parse(JSON.stringify(s.r))};saveCase();renderSheet();renderHome()},ds(a){if(!sure("ds"+a.dataset.k,"Видалити випадок?"))return;SAVED.splice(+a.dataset.k,1);LS.set("saved",SAVED);renderSheet(true)},

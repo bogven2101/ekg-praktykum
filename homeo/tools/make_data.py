@@ -50,6 +50,6 @@ for l in open(os.path.join(SRC,"rubr.txt"),encoding="utf-8"):
     l=l.strip()
     if not l:continue
     if l[0]=="#":C.append(l[1:].split("|")+[[]])
-    else:u,e=l.split("|");C[-1][3].append([path[e][0],u,path[e][1]])
+    else:u,e,*o=l.split("|");C[-1][3].append([path[e][0],u,path[e][1]]+[path[x][0] for x in o])
 json.dump(C,open(os.path.join(OUT,"cur.json"),"w"),ensure_ascii=False,separators=(",",":"))
 print(len(lines),"rubrics",len(order),"remedies",len(B),"boericke",sum(len(c[3]) for c in C),"curated")
