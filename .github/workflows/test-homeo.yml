@@ -1,4 +1,5 @@
-# Test build of the "homeo" app only: no release, no site deploy, no signing secrets.
+# Test build of the "homeo" app only: no site deploy, no signing secrets.
+# Publishes the APK to the moving pre-release tag "homeo-test" for easy install.
 # Installs as "Гомеопат Тест" next to a future published app. Delete this file before merging into main.
 name: Тестова збірка Гомеопат (без публікації)
 
@@ -7,7 +8,7 @@ on:
     branches: [homeopat]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test-apk:
@@ -58,6 +59,17 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
           mv app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/Homeopat-Test.apk"
+
+      - name: Опублікувати APK як передрелізну збірку
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete homeo-test --yes --cleanup-tag 2>/dev/null || true
+          gh release create homeo-test "$RUNNER_TEMP/Homeopat-Test.apk" \
+            --target homeopat \
+            --prerelease \
+            --title "Гомеопат — тестова збірка ${{ github.run_number }}" \
+            --notes "Тестова збірка для перевірки на пристрої. Підписана debug-ключем, тому Google Play Захист може попередити — натисніть «Докладніше», потім «Все одно встановити». Встановлюється окремо від майбутнього опублікованого додатка, під назвою «Гомеопат Тест». Збірка ${{ github.run_number }}."
 
       - uses: actions/upload-artifact@v4
         with:
