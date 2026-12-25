@@ -25,7 +25,7 @@ jobs:
           - { dir: "hospodynia", name: "Hospodynia-365" }
           - { dir: "reflexo", name: "Reflexoterapevt" }
           - { dir: "homeo", name: "Homeopat" }
-          - { dir: "nume", name: "Chysla-i-dolia" }
+          - { dir: "nume", name: "Numerolohiia" }
     defaults:
       run:
         working-directory: ${{ matrix.app.dir }}
@@ -110,7 +110,7 @@ jobs:
             • Господиня 365 — https://github.com/${{ github.repository }}/releases/latest/download/Hospodynia-365.apk
             • Довідник рефлексотерапевта — https://github.com/${{ github.repository }}/releases/latest/download/Reflexoterapevt.apk
             • Гомеопат — https://github.com/${{ github.repository }}/releases/latest/download/Homeopat.apk
-            • Числа і доля — https://github.com/${{ github.repository }}/releases/latest/download/Chysla-i-dolia.apk
+            • НУМЕРОЛОГІЯ: числа і долі — https://github.com/${{ github.repository }}/releases/latest/download/Numerolohiia.apk
 
             Усі застосунки з QR-кодами: https://bogven2101.github.io/ekg-praktykum/apps/
             Файли .aab — для завантаження в Google Play.

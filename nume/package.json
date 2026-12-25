@@ -1,7 +1,7 @@
 {
   "name": "nume",
   "version": "1.0.0",
-  "description": "Числа і доля — класична нумерологія",
+  "description": "НУМЕРОЛОГІЯ: числа і долі — класична нумерологія",
   "scripts": {
     "sync": "cap sync android"
   },

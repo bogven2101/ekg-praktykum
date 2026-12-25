@@ -72,7 +72,7 @@ window.bkUI=function(){if(box)box.remove();box=document.createElement("div");
 </script><!--/BK-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Числа і доля</title>
+<title>НУМЕРОЛОГІЯ: числа і долі</title>
 <meta name="theme-color" content="#0b1020">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -80,7 +80,7 @@ window.bkUI=function(){if(box)box.remove();box=document.createElement("div");
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Числа і доля">
+<meta name="apple-mobile-web-app-title" content="НУМЕРОЛОГІЯ: числа і долі">
 <style>
 @font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{--bg:#0b1020;--bg2:#121934;--card:#161d3e;--ink:#eceaf6;--mute:#a1a6c6;--line:#283061;--gold:#e7bd5c;--gold2:#f6d991;--teal:#56d0c4;--teal-soft:#113a3b;--red:#ff7a7a;--red-soft:#3d1f33;--ok:#6fd6a3;--ok-soft:#1b3a36;--warn:#ffc66b;--warn-soft:#3a2f1c;--r:18px}
@@ -183,7 +183,7 @@ a{color:var(--gold2)}
 <div class="grainy"></div>
 <header>
   <div class="logo">9</div>
-  <div><h1>Числа і доля</h1><small>Класична нумерологія · карта людини</small></div>
+  <div><h1>НУМЕРОЛОГІЯ</h1><small>числа і долі · карта людини</small></div>
   <button class="ib" id="b-about" aria-label="Про застосунок">ⓘ</button>
 </header>
 <main>
@@ -1005,7 +1005,7 @@ function drawSheet(ctx, W, H, C, s) {
   const fy = H - pad * 0.55;
   ctx.textAlign = "center"; ctx.fillStyle = SH_MUTE; ctx.font = `400 ${7.4 * s}px ${SHEET_FONT}`;
   ctx.fillText("Нумерологія не є наукою й нічого не передбачає. Карта — привід подумати про себе, не підстава для рішень про здоров'я, гроші чи стосунки.", W / 2, fy - 10 * s);
-  ctx.fillText(`Складено ${now.getDate()} ${MONG[now.getMonth()]} ${now.getFullYear()} у застосунку «Числа і доля»`, W / 2, fy);
+  ctx.fillText(`Складено ${now.getDate()} ${MONG[now.getMonth()]} ${now.getFullYear()} у застосунку «НУМЕРОЛОГІЯ: числа і долі»`, W / 2, fy);
   ctx.textAlign = "left";
   return D.y;
 }
@@ -1814,7 +1814,7 @@ viewProd.bind_ = () => {
 /* ---------- about ---------- */
 function aboutSheet() {
   openSheet("ⓘ Про застосунок", `
-    <p class="small"><b>Числа і доля</b> — класична нумерологія українською. Версія: <span class="appver">веб-версія</span>.</p>
+    <p class="small"><b>НУМЕРОЛОГІЯ: числа і долі</b> — класична нумерологія українською. Версія: <span class="appver">веб-версія</span>.</p>
     <p class="small">Система розрахунку відповідає класичній нумерології Джуно Джордан: число долі з імені, сила народження з дати, число серця з голосних, зовнішній вигляд з приголосних, плани вираження, прихований виклик та етапи життя.</p>
     <p class="small">Таблиця літер адаптована до українського алфавіту за тим самим принципом, що й у першоджерелі: літери за абеткою, числа 1–9 по колу, Ґ рахується як Г, Ї — як І.</p>
     <p class="small">Усі тлумачення написані спеціально для цього застосунку. Це не переклад жодної книжки.</p>

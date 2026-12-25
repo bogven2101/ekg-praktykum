@@ -208,7 +208,7 @@ function drawSheet(ctx, W, H, C, s) {
   const fy = H - pad * 0.55;
   ctx.textAlign = "center"; ctx.fillStyle = SH_MUTE; ctx.font = `400 ${7.4 * s}px ${SHEET_FONT}`;
   ctx.fillText("Нумерологія не є наукою й нічого не передбачає. Карта — привід подумати про себе, не підстава для рішень про здоров'я, гроші чи стосунки.", W / 2, fy - 10 * s);
-  ctx.fillText(`Складено ${now.getDate()} ${MONG[now.getMonth()]} ${now.getFullYear()} у застосунку «Числа і доля»`, W / 2, fy);
+  ctx.fillText(`Складено ${now.getDate()} ${MONG[now.getMonth()]} ${now.getFullYear()} у застосунку «НУМЕРОЛОГІЯ: числа і долі»`, W / 2, fy);
   ctx.textAlign = "left";
   return D.y;
 }

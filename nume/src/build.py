@@ -20,7 +20,7 @@ head = '''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Числа і доля">'''
+<meta name="apple-mobile-web-app-title" content="НУМЕРОЛОГІЯ: числа і долі">'''
 
 tail = ('<script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:")'
         '{navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>')
