@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<!--BK--><script>window.BK_APP="nume";
+/* Резервні копії даних (спільний модуль для всіх застосунків).
+   1) Автокопія: кожна зміна localStorage дублюється у власне сховище Android (Capacitor Preferences),
+      яке не залежить від Chrome/WebView. Якщо сховище WebView спорожніло — дані відновлюються автоматично.
+   2) bkUI(): вікно «Зберегти копію у файл / Відновити з файлу / з автокопії». */
+(function(){
+window.APP_VER=(function(v){return v.indexOf("__")===0?"веб-версія":v})("__APPVER__");
+document.addEventListener("DOMContentLoaded",function(){if(window.APP_VER!=="веб-версія")[].forEach.call(document.querySelectorAll(".appver"),function(e){e.textContent=window.APP_VER})});
+var APP=window.BK_APP||"app",K="__bk_v1",ready=false,T=null,LS;
+try{LS=window.localStorage}catch(e){return}
+var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem,cl=Storage.prototype.clear;
+function P(){var c=window.Capacitor;return c&&c.Plugins&&c.Plugins.Preferences}
+function isNative(){var c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform())}
+function dump(){var o={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(k&&k.indexOf("__bk")!==0)o[k]=LS.getItem(k)}return o}
+function cnt(o){var n=0;for(var k in o)n++;return n}
+function save(){T=null;if(!ready)return;var p=P();if(!p)return;try{var d=dump();if(!cnt(d))return;p.set({key:K,value:JSON.stringify({app:APP,t:Date.now(),d:d})})}catch(e){}}
+function sched(){if(T)clearTimeout(T);T=setTimeout(save,1200)}
+Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===LS&&String(k).indexOf("__bk")!==0)sched()};
+Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===LS&&String(k).indexOf("__bk")!==0)sched()};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&T){clearTimeout(T);save()}});
+function getNative(){var p=P();if(!p)return Promise.resolve(null);return p.get({key:K}).then(function(r){try{return r&&r.value?JSON.parse(r.value):null}catch(e){return null}},function(){return null})}
+function apply(d){var k,keep=[];for(var i=0;i<LS.length;i++){k=LS.key(i);if(k&&k.indexOf("__bk")!==0)keep.push(k)}keep.forEach(function(x){ri.call(LS,x)});for(k in d)si.call(LS,k,d[k])}
+/* автовідновлення: лише якщо на старті сховище WebView порожнє */
+var startEmpty=cnt(dump())===0;
+if(isNative()&&P()){getNative().then(function(b){
+  var guard=false;try{guard=sessionStorage.getItem("__bk_r")==="1"}catch(e){}
+  if(startEmpty&&b&&b.d&&cnt(b.d)>0&&!guard){apply(b.d);try{sessionStorage.setItem("__bk_r","1")}catch(e){}location.reload();return}
+  ready=true;setTimeout(save,2500)})}
+else ready=true;
+/* ---------- вікно резервної копії ---------- */
+function fmt(t){var d=new Date(t);function z(n){return(n<10?"0":"")+n}return z(d.getDate())+"."+z(d.getMonth()+1)+"."+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes())}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function exportFile(){var d=dump(),n=cnt(d);if(!n){alert("Поки що немає збережених даних.");return Promise.resolve()}
+  var now=new Date(),name=APP+"-backup-"+now.getFullYear()+("0"+(now.getMonth()+1)).slice(-2)+("0"+now.getDate()).slice(-2)+".json",
+      txt=JSON.stringify({app:APP,v:1,t:Date.now(),d:d});
+  var c=window.Capacitor,FS=c&&c.Plugins&&c.Plugins.Filesystem,SH=c&&c.Plugins&&c.Plugins.Share;
+  if(isNative()&&FS&&SH){return FS.writeFile({path:name,data:b64(txt),directory:"CACHE"}).then(function(r){return SH.share({title:"Резервна копія",text:name,url:r.uri,dialogTitle:"Зберегти копію (Диск, Telegram, Файли…)"})}).then(function(){msg("✅ Копію передано: "+name)},function(e){var m=String(e&&e.message||e);if(/cancel/i.test(m))msg("Скасовано");else msg("Не вдалося: "+m)})}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);msg("✅ Збережено: "+name);return Promise.resolve()}
+function importText(txt){var o;try{o=JSON.parse(txt)}catch(e){alert("Це не файл резервної копії.");return}
+  if(!o||!o.d||typeof o.d!=="object"){alert("Це не файл резервної копії.");return}
+  if(o.app&&o.app!==APP){alert("Цей файл — копія іншого застосунку ("+o.app+").");return}
+  if(!confirm("Замінити поточні дані копією від "+fmt(o.t||Date.now())+" ("+cnt(o.d)+" записів)?"))return;
+  apply(o.d);ready=true;save();location.reload()}
+var box=null;function msg(t){var m=box&&box.querySelector("#bk-msg");if(m)m.textContent=t}
+window.bkUI=function(){if(box)box.remove();box=document.createElement("div");
+  box.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif";
+  var b="display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;";
+  box.innerHTML='<div style="background:#fff;color:#1b1b24;max-width:420px;width:100%;border-radius:18px;padding:18px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.4)">'+
+   '<div style="font-size:19px;font-weight:800;margin-bottom:6px">💾 Резервна копія даних</div><div style="font-size:12px;color:#888;margin:-4px 0 6px">Версія застосунку: '+window.APP_VER+'</div>'+
+   '<div style="font-size:14px;color:#555;line-height:1.4">Усі ваші записи в цьому застосунку. Збережіть копію на Google Диск або в Telegram — її можна відновити після збою чи на новому телефоні.</div>'+
+   '<div id="bk-auto" style="font-size:13px;color:#2a7a3a;margin:10px 0 4px">'+(isNative()?"Автокопія: перевіряю…":"Автокопія працює лише в Android-версії.")+'</div>'+
+   '<button id="bk-exp" style="'+b+'background:#2f5bd3;color:#fff">⬇ Зберегти копію у файл</button>'+
+   '<button id="bk-imp" style="'+b+'background:#eef1f8;color:#1b1b24">📂 Відновити з файлу</button>'+
+   '<button id="bk-nat" style="'+b+'background:#eef7ef;color:#1b1b24;display:none">↺ Відновити з автокопії</button>'+
+   '<input type="file" id="bk-file" style="display:none">'+
+   '<div id="bk-msg" style="font-size:13px;color:#444;min-height:18px;margin-top:4px"></div>'+
+   '<button id="bk-x" style="'+b+'background:none;color:#666;font-weight:600">Закрити</button></div>';
+  document.body.appendChild(box);
+  box.onclick=function(e){if(e.target===box){box.remove();box=null}};
+  box.querySelector("#bk-x").onclick=function(){box.remove();box=null};
+  box.querySelector("#bk-exp").onclick=exportFile;
+  var f=box.querySelector("#bk-file");box.querySelector("#bk-imp").onclick=function(){f.value="";f.click()};
+  f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;var r=new FileReader();r.onload=function(){importText(String(r.result))};r.readAsText(x)};
+  if(isNative())getNative().then(function(bk){var el=box&&box.querySelector("#bk-auto");if(!el)return;
+    if(bk&&bk.d){el.textContent="✅ Автокопія: "+fmt(bk.t)+" · "+cnt(bk.d)+" записів";var nb=box.querySelector("#bk-nat");nb.style.display="block";
+      nb.onclick=function(){if(confirm("Відновити дані з автокопії від "+fmt(bk.t)+"?")){apply(bk.d);location.reload()}}}
+    else el.textContent="Автокопія ще не створена — вона з'явиться після першої зміни даних."})};
+})();
+</script><!--/BK-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Числа і доля</title>
+<meta name="theme-color" content="#0b1020">
+<!--HEAD-->
+<style>
+/*FONTS*/
+:root{--bg:#0b1020;--bg2:#121934;--card:#161d3e;--ink:#eceaf6;--mute:#a1a6c6;--line:#283061;--gold:#e7bd5c;--gold2:#f6d991;--teal:#56d0c4;--teal-soft:#113a3b;--red:#ff7a7a;--red-soft:#3d1f33;--ok:#6fd6a3;--ok-soft:#1b3a36;--warn:#ffc66b;--warn-soft:#3a2f1c;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#23306b 0%,transparent 60%),radial-gradient(900px 500px at -10% 10%,#113f4a 0%,transparent 55%),var(--bg);min-height:100dvh;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+input,textarea{user-select:text;-webkit-user-select:text}
+.grainy{position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;background-image:radial-gradient(1px 1px at 24px 36px,#fff,transparent),radial-gradient(1px 1px at 128px 92px,#cfe8ff,transparent),radial-gradient(1.5px 1.5px at 212px 168px,#fff,transparent),radial-gradient(1px 1px at 312px 48px,#ffe9b0,transparent),radial-gradient(1px 1px at 88px 232px,#fff,transparent),radial-gradient(1px 1px at 272px 268px,#bfeee8,transparent);background-size:340px 300px}
+header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(#0b1020f2,#0b1020d9);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10;display:flex;align-items:center;gap:12px}
+header .logo{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#f6d991,#c8902c 60%,#7a4f12);display:grid;place-items:center;font:800 21px Manrope,system-ui,sans-serif;color:#2a1a00;box-shadow:0 0 18px #e7bd5c55}
+header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px}
+header small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+header .ib{margin-left:auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+main{position:relative;z-index:1;padding:14px 14px calc(92px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#0d1228f2;backdrop-filter:blur(12px);border-top:1px solid #ffffff14;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mute);font:600 11px Manrope,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px}
+nav.tabs button i{font-style:normal;font-size:20px;line-height:1.1}
+nav.tabs button.on{color:var(--gold2)}
+nav.tabs button.on i{filter:drop-shadow(0 0 6px #e7bd5c88)}
+.card{background:linear-gradient(160deg,#1a214c,#141a3a);border:1px solid #ffffff12;border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0006}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h3{margin:12px 0 6px;font-size:14px;color:var(--gold2)}
+.mute{color:var(--mute)}.small{font-size:13px}.tiny{font-size:12px}
+.big{font-size:30px;line-height:1.1;font-weight:800}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:#bdefe9;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.pill.gold{background:#3b3014;color:var(--gold2)}.pill.red{background:var(--red-soft);color:#ffb3b3}.pill.ok{background:var(--ok-soft);color:#a8f0cb}
+.warn{background:var(--warn-soft);border:1px solid #6b5326;color:#ffe2ad;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+.good{background:var(--ok-soft);border:1px solid #2c5b52;color:#c9f5df;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+ul.l{margin:6px 0;padding-left:20px}ul.l li{margin:3px 0}
+ol.l{margin:6px 0;padding-left:22px}ol.l li{margin:3px 0}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+table.t th{text-align:left;color:var(--gold2);font-weight:700;padding:6px;border-bottom:1px solid var(--line);vertical-align:bottom}
+table.t td{padding:7px 6px;border-bottom:1px solid #ffffff0d;vertical-align:top}
+.tw{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:700 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#f6d991,#d7a23d);color:#2a1a00;box-shadow:0 6px 18px #e7bd5c33;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.teal{background:linear-gradient(135deg,#6fe0d3,#2a9d91);color:#06201e;box-shadow:0 6px 18px #56d0c433}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:12px}
+.btn:disabled{opacity:.5}
+label.f{display:block;font-size:12px;color:var(--mute);font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0e1430;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:500 15px Manrope,system-ui,sans-serif;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+.seg{display:flex;background:#0e1430;border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px;margin:8px 0}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:700 13px Manrope,system-ui,sans-serif;padding:8px 4px;border-radius:11px}
+.seg button.on{background:var(--teal-soft);color:#d6fffa}
+.num{flex:none;width:52px;height:52px;border-radius:16px;background:radial-gradient(circle at 35% 30%,#f6d991,#c8902c 65%,#7a4f12);color:#2a1a00;display:grid;place-items:center;font:800 24px Manrope,system-ui,sans-serif;box-shadow:0 0 16px #e7bd5c44}
+.num.sm{width:38px;height:38px;font-size:18px;border-radius:12px}
+.num.t{background:radial-gradient(circle at 35% 30%,#8ff0e6,#2a9d91 65%,#11514b);color:#06201e;box-shadow:0 0 16px #56d0c444}
+.posrow{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #ffffff0d;cursor:pointer}
+.posrow:last-child{border-bottom:0}
+.posrow b{display:block;font-size:15px}.posrow small{color:var(--mute);font-size:12.5px}
+.posrow .ch{margin-left:auto;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border:1px solid var(--line);background:#0e1430;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Manrope,system-ui,sans-serif}
+.chips button.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.sheet{position:fixed;inset:0;z-index:50;background:#05061299;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:linear-gradient(#182050,#111739);width:100%;max-width:760px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:6px 16px calc(24px + env(safe-area-inset-bottom));border-top:1px solid #ffffff1a;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#ffffff33;margin:6px auto 10px}
+.sheet .top{display:flex;align-items:center;gap:10px;position:sticky;top:-6px;background:#182050;padding:6px 0 8px;z-index:2}
+.sheet .top h2{margin:0;font-size:18px;flex:1}
+.x{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.bars{display:grid;gap:7px;margin:8px 0}
+.barrow{display:grid;grid-template-columns:28px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.bar{height:9px;border-radius:9px;background:#0e1430;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.bar.hi i{background:linear-gradient(90deg,#f6d991,#d7a23d)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--gold2);font-weight:700}
+.abc{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;font-size:12px;text-align:center}
+.abc .h{color:var(--gold2);font-weight:800;padding:3px 0;border-bottom:1px solid var(--line)}
+.abc .c{padding:3px 0;line-height:1.6}
+.tl{position:relative;margin:10px 0 4px;padding-left:34px}
+.tl .st{position:relative;padding:0 0 14px}
+.tl .st:before{content:"";position:absolute;left:-23px;top:4px;bottom:-4px;width:2px;background:var(--line)}
+.tl .st:last-child:before{bottom:12px}
+.tl .st .dot{position:absolute;left:-34px;top:0;width:24px;height:24px;border-radius:9px;background:var(--teal-soft);color:#bdefe9;display:grid;place-items:center;font:800 12px Manrope,system-ui,sans-serif}
+.tl .st.now .dot{background:var(--gold);color:#2a1a00}
+.tl .st b{display:block;font-size:14.5px}
+.disc{font-size:12px;color:#c9c6e6;border:1px dashed #ffffff2a;border-radius:14px;padding:10px 12px;margin:12px 0}
+.empty{color:var(--mute);text-align:center;padding:20px 10px;font-size:14px}
+a{color:var(--gold2)}
+.prof{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.prof button{flex:none;border:1px solid var(--line);background:#0e1430;color:var(--ink);border-radius:999px;padding:7px 12px;font:700 13px Manrope,system-ui,sans-serif}
+.prof button.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.trio div{background:#0e1430;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.trio div i{font-style:normal;font-size:22px;display:block}.trio div b{display:block;font-size:14px}.trio div small{color:var(--mute);font-size:11px}
+.lt{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.lt span{display:inline-grid;place-items:center;min-width:26px;padding:3px 2px;border-radius:8px;background:#0e1430;border:1px solid var(--line);font:700 12px Manrope,system-ui,sans-serif;line-height:1.15}
+.lt span.v{background:var(--teal-soft);border-color:#1d5b5c;color:#bdefe9}
+.lt span u{display:block;font-size:10px;text-decoration:none;color:var(--mute);font-weight:600}
+.lt span.v u{color:#8fd8d1}
+</style>
+</head>
+<body>
+<div class="grainy"></div>
+<header>
+  <div class="logo">9</div>
+  <div><h1>Числа і доля</h1><small>Класична нумерологія · карта людини</small></div>
+  <button class="ib" id="b-about" aria-label="Про застосунок">ⓘ</button>
+</header>
+<main>
+  <section class="view on" id="v-today"></section>
+  <section class="view" id="v-chart"></section>
+  <section class="view" id="v-stages"></section>
+  <section class="view" id="v-ref"></section>
+  <section class="view" id="v-prod"></section>
+</main>
+<nav class="tabs">
+  <button data-v="today" class="on"><i>☀</i>Сьогодні</button>
+  <button data-v="chart"><i>✦</i>Моя карта</button>
+  <button data-v="stages"><i>⌛</i>Етапи</button>
+  <button data-v="ref"><i>⌕</i>Довідник</button>
+  <button data-v="prod"><i>🖨</i>Друк</button>
+</nav>
+<div class="sheet" id="sheet"><div class="box"><div class="grab"></div><div class="top"><h2 id="sh-t"></h2><button class="x" id="sh-x">✕</button></div><div id="sh-b"></div></div></div>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*DATA*/
+</script>
+<script>
+/*APP*/
+</script>
+<!--TAIL-->
+</body>
+</html>

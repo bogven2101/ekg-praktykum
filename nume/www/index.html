@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<!--BK--><script>window.BK_APP="nume";
+/* Резервні копії даних (спільний модуль для всіх застосунків).
+   1) Автокопія: кожна зміна localStorage дублюється у власне сховище Android (Capacitor Preferences),
+      яке не залежить від Chrome/WebView. Якщо сховище WebView спорожніло — дані відновлюються автоматично.
+   2) bkUI(): вікно «Зберегти копію у файл / Відновити з файлу / з автокопії». */
+(function(){
+window.APP_VER=(function(v){return v.indexOf("__")===0?"веб-версія":v})("__APPVER__");
+document.addEventListener("DOMContentLoaded",function(){if(window.APP_VER!=="веб-версія")[].forEach.call(document.querySelectorAll(".appver"),function(e){e.textContent=window.APP_VER})});
+var APP=window.BK_APP||"app",K="__bk_v1",ready=false,T=null,LS;
+try{LS=window.localStorage}catch(e){return}
+var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem,cl=Storage.prototype.clear;
+function P(){var c=window.Capacitor;return c&&c.Plugins&&c.Plugins.Preferences}
+function isNative(){var c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform())}
+function dump(){var o={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(k&&k.indexOf("__bk")!==0)o[k]=LS.getItem(k)}return o}
+function cnt(o){var n=0;for(var k in o)n++;return n}
+function save(){T=null;if(!ready)return;var p=P();if(!p)return;try{var d=dump();if(!cnt(d))return;p.set({key:K,value:JSON.stringify({app:APP,t:Date.now(),d:d})})}catch(e){}}
+function sched(){if(T)clearTimeout(T);T=setTimeout(save,1200)}
+Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===LS&&String(k).indexOf("__bk")!==0)sched()};
+Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===LS&&String(k).indexOf("__bk")!==0)sched()};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&T){clearTimeout(T);save()}});
+function getNative(){var p=P();if(!p)return Promise.resolve(null);return p.get({key:K}).then(function(r){try{return r&&r.value?JSON.parse(r.value):null}catch(e){return null}},function(){return null})}
+function apply(d){var k,keep=[];for(var i=0;i<LS.length;i++){k=LS.key(i);if(k&&k.indexOf("__bk")!==0)keep.push(k)}keep.forEach(function(x){ri.call(LS,x)});for(k in d)si.call(LS,k,d[k])}
+/* автовідновлення: лише якщо на старті сховище WebView порожнє */
+var startEmpty=cnt(dump())===0;
+if(isNative()&&P()){getNative().then(function(b){
+  var guard=false;try{guard=sessionStorage.getItem("__bk_r")==="1"}catch(e){}
+  if(startEmpty&&b&&b.d&&cnt(b.d)>0&&!guard){apply(b.d);try{sessionStorage.setItem("__bk_r","1")}catch(e){}location.reload();return}
+  ready=true;setTimeout(save,2500)})}
+else ready=true;
+/* ---------- вікно резервної копії ---------- */
+function fmt(t){var d=new Date(t);function z(n){return(n<10?"0":"")+n}return z(d.getDate())+"."+z(d.getMonth()+1)+"."+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes())}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function exportFile(){var d=dump(),n=cnt(d);if(!n){alert("Поки що немає збережених даних.");return Promise.resolve()}
+  var now=new Date(),name=APP+"-backup-"+now.getFullYear()+("0"+(now.getMonth()+1)).slice(-2)+("0"+now.getDate()).slice(-2)+".json",
+      txt=JSON.stringify({app:APP,v:1,t:Date.now(),d:d});
+  var c=window.Capacitor,FS=c&&c.Plugins&&c.Plugins.Filesystem,SH=c&&c.Plugins&&c.Plugins.Share;
+  if(isNative()&&FS&&SH){return FS.writeFile({path:name,data:b64(txt),directory:"CACHE"}).then(function(r){return SH.share({title:"Резервна копія",text:name,url:r.uri,dialogTitle:"Зберегти копію (Диск, Telegram, Файли…)"})}).then(function(){msg("✅ Копію передано: "+name)},function(e){var m=String(e&&e.message||e);if(/cancel/i.test(m))msg("Скасовано");else msg("Не вдалося: "+m)})}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);msg("✅ Збережено: "+name);return Promise.resolve()}
+function importText(txt){var o;try{o=JSON.parse(txt)}catch(e){alert("Це не файл резервної копії.");return}
+  if(!o||!o.d||typeof o.d!=="object"){alert("Це не файл резервної копії.");return}
+  if(o.app&&o.app!==APP){alert("Цей файл — копія іншого застосунку ("+o.app+").");return}
+  if(!confirm("Замінити поточні дані копією від "+fmt(o.t||Date.now())+" ("+cnt(o.d)+" записів)?"))return;
+  apply(o.d);ready=true;save();location.reload()}
+var box=null;function msg(t){var m=box&&box.querySelector("#bk-msg");if(m)m.textContent=t}
+window.bkUI=function(){if(box)box.remove();box=document.createElement("div");
+  box.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif";
+  var b="display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;";
+  box.innerHTML='<div style="background:#fff;color:#1b1b24;max-width:420px;width:100%;border-radius:18px;padding:18px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.4)">'+
+   '<div style="font-size:19px;font-weight:800;margin-bottom:6px">💾 Резервна копія даних</div><div style="font-size:12px;color:#888;margin:-4px 0 6px">Версія застосунку: '+window.APP_VER+'</div>'+
+   '<div style="font-size:14px;color:#555;line-height:1.4">Усі ваші записи в цьому застосунку. Збережіть копію на Google Диск або в Telegram — її можна відновити після збою чи на новому телефоні.</div>'+
+   '<div id="bk-auto" style="font-size:13px;color:#2a7a3a;margin:10px 0 4px">'+(isNative()?"Автокопія: перевіряю…":"Автокопія працює лише в Android-версії.")+'</div>'+
+   '<button id="bk-exp" style="'+b+'background:#2f5bd3;color:#fff">⬇ Зберегти копію у файл</button>'+
+   '<button id="bk-imp" style="'+b+'background:#eef1f8;color:#1b1b24">📂 Відновити з файлу</button>'+
+   '<button id="bk-nat" style="'+b+'background:#eef7ef;color:#1b1b24;display:none">↺ Відновити з автокопії</button>'+
+   '<input type="file" id="bk-file" style="display:none">'+
+   '<div id="bk-msg" style="font-size:13px;color:#444;min-height:18px;margin-top:4px"></div>'+
+   '<button id="bk-x" style="'+b+'background:none;color:#666;font-weight:600">Закрити</button></div>';
+  document.body.appendChild(box);
+  box.onclick=function(e){if(e.target===box){box.remove();box=null}};
+  box.querySelector("#bk-x").onclick=function(){box.remove();box=null};
+  box.querySelector("#bk-exp").onclick=exportFile;
+  var f=box.querySelector("#bk-file");box.querySelector("#bk-imp").onclick=function(){f.value="";f.click()};
+  f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;var r=new FileReader();r.onload=function(){importText(String(r.result))};r.readAsText(x)};
+  if(isNative())getNative().then(function(bk){var el=box&&box.querySelector("#bk-auto");if(!el)return;
+    if(bk&&bk.d){el.textContent="✅ Автокопія: "+fmt(bk.t)+" · "+cnt(bk.d)+" записів";var nb=box.querySelector("#bk-nat");nb.style.display="block";
+      nb.onclick=function(){if(confirm("Відновити дані з автокопії від "+fmt(bk.t)+"?")){apply(bk.d);location.reload()}}}
+    else el.textContent="Автокопія ще не створена — вона з'явиться після першої зміни даних."})};
+})();
+</script><!--/BK-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Числа і доля</title>
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Числа і доля">
+<style>
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#0b1020;--bg2:#121934;--card:#161d3e;--ink:#eceaf6;--mute:#a1a6c6;--line:#283061;--gold:#e7bd5c;--gold2:#f6d991;--teal:#56d0c4;--teal-soft:#113a3b;--red:#ff7a7a;--red-soft:#3d1f33;--ok:#6fd6a3;--ok-soft:#1b3a36;--warn:#ffc66b;--warn-soft:#3a2f1c;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(1200px 600px at 80% -10%,#23306b 0%,transparent 60%),radial-gradient(900px 500px at -10% 10%,#113f4a 0%,transparent 55%),var(--bg);min-height:100dvh;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+input,textarea{user-select:text;-webkit-user-select:text}
+.grainy{position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;background-image:radial-gradient(1px 1px at 24px 36px,#fff,transparent),radial-gradient(1px 1px at 128px 92px,#cfe8ff,transparent),radial-gradient(1.5px 1.5px at 212px 168px,#fff,transparent),radial-gradient(1px 1px at 312px 48px,#ffe9b0,transparent),radial-gradient(1px 1px at 88px 232px,#fff,transparent),radial-gradient(1px 1px at 272px 268px,#bfeee8,transparent);background-size:340px 300px}
+header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(#0b1020f2,#0b1020d9);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10;display:flex;align-items:center;gap:12px}
+header .logo{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#f6d991,#c8902c 60%,#7a4f12);display:grid;place-items:center;font:800 21px Manrope,system-ui,sans-serif;color:#2a1a00;box-shadow:0 0 18px #e7bd5c55}
+header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px}
+header small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+header .ib{margin-left:auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+main{position:relative;z-index:1;padding:14px 14px calc(92px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#0d1228f2;backdrop-filter:blur(12px);border-top:1px solid #ffffff14;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mute);font:600 11px Manrope,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px}
+nav.tabs button i{font-style:normal;font-size:20px;line-height:1.1}
+nav.tabs button.on{color:var(--gold2)}
+nav.tabs button.on i{filter:drop-shadow(0 0 6px #e7bd5c88)}
+.card{background:linear-gradient(160deg,#1a214c,#141a3a);border:1px solid #ffffff12;border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0006}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h3{margin:12px 0 6px;font-size:14px;color:var(--gold2)}
+.mute{color:var(--mute)}.small{font-size:13px}.tiny{font-size:12px}
+.big{font-size:30px;line-height:1.1;font-weight:800}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:#bdefe9;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.pill.gold{background:#3b3014;color:var(--gold2)}.pill.red{background:var(--red-soft);color:#ffb3b3}.pill.ok{background:var(--ok-soft);color:#a8f0cb}
+.warn{background:var(--warn-soft);border:1px solid #6b5326;color:#ffe2ad;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+.good{background:var(--ok-soft);border:1px solid #2c5b52;color:#c9f5df;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+ul.l{margin:6px 0;padding-left:20px}ul.l li{margin:3px 0}
+ol.l{margin:6px 0;padding-left:22px}ol.l li{margin:3px 0}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+table.t th{text-align:left;color:var(--gold2);font-weight:700;padding:6px;border-bottom:1px solid var(--line);vertical-align:bottom}
+table.t td{padding:7px 6px;border-bottom:1px solid #ffffff0d;vertical-align:top}
+.tw{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:700 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#f6d991,#d7a23d);color:#2a1a00;box-shadow:0 6px 18px #e7bd5c33;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.teal{background:linear-gradient(135deg,#6fe0d3,#2a9d91);color:#06201e;box-shadow:0 6px 18px #56d0c433}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:12px}
+.btn:disabled{opacity:.5}
+label.f{display:block;font-size:12px;color:var(--mute);font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0e1430;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:500 15px Manrope,system-ui,sans-serif;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+.seg{display:flex;background:#0e1430;border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px;margin:8px 0}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:700 13px Manrope,system-ui,sans-serif;padding:8px 4px;border-radius:11px}
+.seg button.on{background:var(--teal-soft);color:#d6fffa}
+.num{flex:none;width:52px;height:52px;border-radius:16px;background:radial-gradient(circle at 35% 30%,#f6d991,#c8902c 65%,#7a4f12);color:#2a1a00;display:grid;place-items:center;font:800 24px Manrope,system-ui,sans-serif;box-shadow:0 0 16px #e7bd5c44}
+.num.sm{width:38px;height:38px;font-size:18px;border-radius:12px}
+.num.t{background:radial-gradient(circle at 35% 30%,#8ff0e6,#2a9d91 65%,#11514b);color:#06201e;box-shadow:0 0 16px #56d0c444}
+.posrow{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #ffffff0d;cursor:pointer}
+.posrow:last-child{border-bottom:0}
+.posrow b{display:block;font-size:15px}.posrow small{color:var(--mute);font-size:12.5px}
+.posrow .ch{margin-left:auto;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border:1px solid var(--line);background:#0e1430;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Manrope,system-ui,sans-serif}
+.chips button.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.sheet{position:fixed;inset:0;z-index:50;background:#05061299;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:linear-gradient(#182050,#111739);width:100%;max-width:760px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:6px 16px calc(24px + env(safe-area-inset-bottom));border-top:1px solid #ffffff1a;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#ffffff33;margin:6px auto 10px}
+.sheet .top{display:flex;align-items:center;gap:10px;position:sticky;top:-6px;background:#182050;padding:6px 0 8px;z-index:2}
+.sheet .top h2{margin:0;font-size:18px;flex:1}
+.x{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.bars{display:grid;gap:7px;margin:8px 0}
+.barrow{display:grid;grid-template-columns:28px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.bar{height:9px;border-radius:9px;background:#0e1430;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.bar.hi i{background:linear-gradient(90deg,#f6d991,#d7a23d)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--gold2);font-weight:700}
+.abc{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;font-size:12px;text-align:center}
+.abc .h{color:var(--gold2);font-weight:800;padding:3px 0;border-bottom:1px solid var(--line)}
+.abc .c{padding:3px 0;line-height:1.6}
+.tl{position:relative;margin:10px 0 4px;padding-left:34px}
+.tl .st{position:relative;padding:0 0 14px}
+.tl .st:before{content:"";position:absolute;left:-23px;top:4px;bottom:-4px;width:2px;background:var(--line)}
+.tl .st:last-child:before{bottom:12px}
+.tl .st .dot{position:absolute;left:-34px;top:0;width:24px;height:24px;border-radius:9px;background:var(--teal-soft);color:#bdefe9;display:grid;place-items:center;font:800 12px Manrope,system-ui,sans-serif}
+.tl .st.now .dot{background:var(--gold);color:#2a1a00}
+.tl .st b{display:block;font-size:14.5px}
+.disc{font-size:12px;color:#c9c6e6;border:1px dashed #ffffff2a;border-radius:14px;padding:10px 12px;margin:12px 0}
+.empty{color:var(--mute);text-align:center;padding:20px 10px;font-size:14px}
+a{color:var(--gold2)}
+.prof{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.prof button{flex:none;border:1px solid var(--line);background:#0e1430;color:var(--ink);border-radius:999px;padding:7px 12px;font:700 13px Manrope,system-ui,sans-serif}
+.prof button.on{background:var(--gold);color:#2a1a00;border-color:var(--gold)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.trio div{background:#0e1430;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.trio div i{font-style:normal;font-size:22px;display:block}.trio div b{display:block;font-size:14px}.trio div small{color:var(--mute);font-size:11px}
+.lt{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.lt span{display:inline-grid;place-items:center;min-width:26px;padding:3px 2px;border-radius:8px;background:#0e1430;border:1px solid var(--line);font:700 12px Manrope,system-ui,sans-serif;line-height:1.15}
+.lt span.v{background:var(--teal-soft);border-color:#1d5b5c;color:#bdefe9}
+.lt span u{display:block;font-size:10px;text-decoration:none;color:var(--mute);font-weight:600}
+.lt span.v u{color:#8fd8d1}
+</style>
+</head>
+<body>
+<div class="grainy"></div>
+<header>
+  <div class="logo">9</div>
+  <div><h1>Числа і доля</h1><small>Класична нумерологія · карта людини</small></div>
+  <button class="ib" id="b-about" aria-label="Про застосунок">ⓘ</button>
+</header>
+<main>
+  <section class="view on" id="v-today"></section>
+  <section class="view" id="v-chart"></section>
+  <section class="view" id="v-stages"></section>
+  <section class="view" id="v-ref"></section>
+  <section class="view" id="v-prod"></section>
+</main>
+<nav class="tabs">
+  <button data-v="today" class="on"><i>☀</i>Сьогодні</button>
+  <button data-v="chart"><i>✦</i>Моя карта</button>
+  <button data-v="stages"><i>⌛</i>Етапи</button>
+  <button data-v="ref"><i>⌕</i>Довідник</button>
+  <button data-v="prod"><i>🖨</i>Друк</button>
+</nav>
+<div class="sheet" id="sheet"><div class="box"><div class="grab"></div><div class="top"><h2 id="sh-t"></h2><button class="x" id="sh-x">✕</button></div><div id="sh-b"></div></div></div>
+<script>
+/* Numerology engine — Jordan's classical system, adapted to the Ukrainian alphabet.
+   Letter table: alphabetical order, numbers 1-9 cycling; Ґ counts as Г, Ї counts as І.
+   Every public function is pure: no DOM, no storage. */
+
+const NU_ALPHA = "АБВГДЕЄЖЗИІЙКЛМНОПРСТУФХЦЧШЩЬЮЯ"; /* 31 counted letters */
+
+const NU_NUM = (() => {
+  const m = {};
+  [...NU_ALPHA].forEach((ch, i) => { m[ch] = i % 9 + 1; });
+  m["Ґ"] = m["Г"];
+  m["Ї"] = m["І"];
+  return m;
+})();
+
+const NU_VOWELS = new Set([..."АЕЄИІЇОУЮЯ"]);
+
+/* Letters that carry no number: apostrophes, hyphens, spaces, latin, digits. */
+const nuLetters = s => [...String(s || "").toUpperCase().replace(/Ё/g, "Е")]
+  .filter(ch => NU_NUM[ch] !== undefined);
+
+const nuIsVowel = ch => NU_VOWELS.has(ch);
+
+const nuDigits = n => String(Math.abs(n)).split("").reduce((a, c) => a + (+c), 0);
+
+/* Reduce to a single digit, keeping the whole chain so the UI can show the work.
+   master: 11 or 22 seen on the way; karmic: 13, 14, 16 or 19 seen on the way. */
+function nuVal(total) {
+  const chain = [total];
+  let n = total;
+  while (n > 9) { n = nuDigits(n); chain.push(n); }
+  const twoDigit = chain.filter(x => x > 9);
+  return {
+    total,
+    chain,
+    v: n,
+    master: twoDigit.find(x => x === 11 || x === 22) || null,
+    karmic: twoDigit.find(x => x === 13 || x === 14 || x === 16 || x === 19) || null
+  };
+}
+
+/* Label such as "9", "(11) 2" or "(16) 7" — the book's own notation. */
+const nuLabel = x => (x.master || x.karmic) ? `(${x.master || x.karmic}) ${x.v}` : String(x.v);
+
+/* ---------- name ---------- */
+
+/* Split a full name into its parts (surname, given name, patronymic). */
+const nuParts = name => String(name || "").trim().split(/[\s]+/)
+  .map(p => p.replace(/^[-'’]+|[-'’]+$/g, "")).filter(p => nuLetters(p).length);
+
+function nuLetterRows(part) {
+  return nuLetters(part).map(ch => ({ ch, n: NU_NUM[ch], vowel: nuIsVowel(ch) }));
+}
+
+const nuSum = rows => rows.reduce((a, r) => a + r.n, 0);
+
+/* Destiny: each part is reduced on its own, then those digits are summed and reduced. */
+function nuDestiny(parts) {
+  const per = parts.map(p => ({ part: p, rows: nuLetterRows(p), x: nuVal(nuSum(nuLetterRows(p))) }));
+  return { per, x: nuVal(per.reduce((a, p) => a + p.x.v, 0)) };
+}
+
+/* Heart: vowels only. Appearance: consonants only (Й and Ь count as consonants). */
+function nuHeart(parts) {
+  const per = parts.map(p => ({ part: p, x: nuVal(nuSum(nuLetterRows(p).filter(r => r.vowel))) }));
+  return { per, x: nuVal(per.reduce((a, p) => a + p.x.v, 0)) };
+}
+function nuAppearance(parts) {
+  const per = parts.map(p => ({ part: p, x: nuVal(nuSum(nuLetterRows(p).filter(r => !r.vowel))) }));
+  return { per, x: nuVal(per.reduce((a, p) => a + p.x.v, 0)) };
+}
+
+/* ---------- birth date ---------- */
+
+/* Birth force: reduced day + reduced month ordinal + reduced year digit sum. */
+function nuBirthForce(d, m, y) {
+  const dd = nuVal(d), mm = nuVal(m), yy = nuVal(nuDigits(y));
+  return { dd, mm, yy, x: nuVal(dd.v + mm.v + yy.v) };
+}
+
+/* Reality: destiny plus birth force. */
+const nuReality = (destiny, force) => nuVal(destiny.v + force.v);
+
+/* ---------- planes of expression ---------- */
+
+const NU_PLANES = [
+  { id: "phys", nums: [4, 5] },
+  { id: "ment", nums: [1, 8] },
+  { id: "emo", nums: [2, 3, 6] },
+  { id: "intu", nums: [7, 9] }
+];
+
+/* Counts of every number 1-9 across all letters of the full name. */
+function nuCounts(parts) {
+  const c = {}; for (let i = 1; i <= 9; i++) c[i] = 0;
+  parts.forEach(p => nuLetterRows(p).forEach(r => { c[r.n]++; }));
+  return c;
+}
+
+/* Expression = how many letters fall in the plane.
+   Value = sum of (count x number) over the plane's numbers, reduced. */
+function nuPlanes(counts) {
+  return NU_PLANES.map(pl => {
+    const parts = pl.nums.map(n => ({ n, c: counts[n] })).filter(p => p.c);
+    const expr = parts.reduce((a, p) => a + p.c, 0);
+    return { id: pl.id, nums: pl.nums, parts, expr, x: nuVal(parts.reduce((a, p) => a + p.c * p.n, 0)) };
+  });
+}
+
+/* ---------- challenges ---------- */
+
+/* Four challenges, each the absolute difference of two reduced date numbers. */
+function nuChallenges(bf) {
+  const d = bf.dd.v, m = bf.mm.v, y = bf.yy.v;
+  const c1 = Math.abs(d - m), c2 = Math.abs(d - y);
+  const c3 = Math.abs(c1 - c2), c4 = Math.abs(m - y);
+  const all = [c1, c2, c3, c4];
+  const zeros = all.filter(v => v === 0).length;
+  const tally = {};
+  all.forEach(v => { tally[v] = (tally[v] || 0) + 1; });
+  const repeated = Object.keys(tally).map(Number)
+    .filter(v => v !== 0 && tally[v] >= 2)
+    .sort((a, b) => tally[b] - tally[a] || a - b);
+  let kind;
+  if (zeros === 4) kind = "absolute";
+  else if (zeros === 3 || zeros === 2) kind = "double";
+  else if (zeros === 1) kind = "single";
+  else if (repeated.length) kind = "standout";
+  else kind = "mixed";
+  /* The repeated value is what stands out; otherwise the third challenge rules the middle of life. */
+  const main = repeated.length ? repeated[0] : c3;
+  return { all, zeros, tally, kind, main };
+}
+
+/* ---------- life stages ---------- */
+
+/* Four stages; the first ends at 36 minus the birth force, each later one lasts 9 years. */
+function nuStages(bf) {
+  const d = bf.dd.v, m = bf.mm.v, y = bf.yy.v;
+  const s1 = nuVal(d + m), s2 = nuVal(d + y);
+  const s3 = nuVal(s1.v + s2.v), s4 = nuVal(m + y);
+  const end1 = 36 - bf.x.v;
+  const bounds = [[0, end1], [end1, end1 + 9], [end1 + 9, end1 + 18], [end1 + 18, null]];
+  return [s1, s2, s3, s4].map((x, i) => ({ i, x, from: bounds[i][0], to: bounds[i][1] }));
+}
+
+const nuStageAt = (stages, age) =>
+  stages.find(s => age >= s.from && (s.to === null || age < s.to)) || stages[3];
+
+/* The three earlier stages also map onto the day: 0-8, 8-16 and 16-24 hours. */
+const NU_HOURS = [[0, 8], [8, 16], [16, 24]];
+
+/* ---------- personal cycles ---------- */
+
+/* Personal year: reduced birth day + reduced birth month + reduced calendar year. */
+function nuPersonalYear(bf, year) {
+  return nuVal(bf.dd.v + bf.mm.v + nuVal(nuDigits(year)).v);
+}
+/* Personal month: personal year plus the month's own number. */
+const nuPersonalMonth = (py, month) => nuVal(py.v + nuVal(month).v);
+/* Personal day: month number + reduced day + personal year. */
+const nuPersonalDay = (py, month, day) => nuVal(nuVal(month).v + nuVal(day).v + py.v);
+/* Universal day, the same for everyone: month + day + reduced calendar year. */
+const nuUniversalDay = (year, month, day) =>
+  nuVal(nuVal(month).v + nuVal(day).v + nuVal(nuDigits(year)).v);
+
+/* ---------- whole chart ---------- */
+
+function nuChart(name, d, m, y) {
+  const parts = nuParts(name);
+  const destiny = nuDestiny(parts);
+  const heart = nuHeart(parts);
+  const appearance = nuAppearance(parts);
+  const bf = nuBirthForce(d, m, y);
+  const counts = nuCounts(parts);
+  return {
+    name: String(name || "").trim(), parts, d, m, y,
+    destiny, heart, appearance, bf,
+    reality: nuReality(destiny.x, bf.x),
+    counts,
+    planes: nuPlanes(counts),
+    challenges: nuChallenges(bf),
+    stages: nuStages(bf)
+  };
+}
+
+if (typeof module !== "undefined") module.exports = {
+  NU_NUM, nuVal, nuLabel, nuParts, nuChart, nuBirthForce, nuPersonalYear,
+  nuPersonalMonth, nuPersonalDay, nuUniversalDay, nuStages, nuChallenges
+};
+
+</script>
+<script>
+/* Interpretation texts — written for this app in Ukrainian, not translated from any book.
+   The calculation system follows Jordan's classical numerology; the wording here is original. */
+
+/* ---------- core meaning of each number ---------- */
+const NU_CORE = {
+ 1:{n:"Одиниця",g:"◆",t:"Початок і воля",
+    e:"Число почину. Там, де інші чекають дозволу, одиниця вже йде. Вона тримає напрям і не любить ділити кермо.",
+    p:"Рішучість, самостійність, здатність початися з нуля і повести за собою.",
+    m:"Упертість, невміння просити допомоги, звичка все тягнути самому."},
+ 2:{n:"Двійка",g:"◇",t:"Пара і чутливість",
+    e:"Число другого. Двійка не рветься вперед — вона вирівнює, згладжує, тримає зв'язок між людьми. Її сила тиха, але без неї розпадається будь-яка справа.",
+    p:"Тактовність, уміння слухати, терпіння, дар знаходити спільну мову.",
+    m:"Залежність від чужої думки, образливість, страх сказати «ні»."},
+ 3:{n:"Трійка",g:"✦",t:"Слово і творчість",
+    e:"Число вираження. Трійці потрібен слухач: вона думає вголос, малює, грає, жартує. Радість для неї — не розкіш, а спосіб жити.",
+    p:"Легкість, уява, чарівність, дар захопити словом.",
+    m:"Розпорошеність, поверховість, втеча від незручного в жарт."},
+ 4:{n:"Четвірка",g:"▣",t:"Праця і порядок",
+    e:"Число форми. Четвірка перетворює задум на річ: цеглина до цеглини, день за днем. Вона не обіцяє швидко — вона робить надійно.",
+    p:"Витривалість, чесність у роботі, дисципліна, вміння доводити до кінця.",
+    m:"Жорсткість, страх змін, перевтома від звички не зупинятися."},
+ 5:{n:"П'ятірка",g:"✶",t:"Рух і свобода",
+    e:"Число досвіду. П'ятірці тісно у будь-яких рамках: вона вчиться тілом, через дорогу, зустріч, ризик. Нудьга для неї гірша за втому.",
+    p:"Швидкість, спритність, відкритість новому, легкість у спілкуванні.",
+    m:"Непосидючість, нетерпіння, звичка кидати на півдорозі."},
+ 6:{n:"Шістка",g:"❖",t:"Дім і відповідальність",
+    e:"Число турботи. Шістка збирає навколо себе людей і бере на себе їхні тягарі. Де вона є, там лад, затишок і відчуття, що хтось подбає.",
+    p:"Надійність, щедрість, відчуття краси, готовність бути опорою.",
+    m:"Надмірна опіка, прагнення всіх виправити, тягар чужих проблем."},
+ 7:{n:"Сімка",g:"◉",t:"Тиша і глибина",
+    e:"Число пізнання. Сімці потрібна самота, щоб думати, і тиша, щоб чути. Вона перевіряє все сама і не вірить на слово.",
+    p:"Проникливість, аналітичний розум, інтуїція, незалежність суджень.",
+    m:"Замкненість, недовіра, звичка віддалятися саме тоді, коли треба бути поруч."},
+ 8:{n:"Вісімка",g:"⬢",t:"Сила і результат",
+    e:"Число матерії та влади. Вісімка мислить масштабом і наслідками, уміє рахувати й розпоряджатися. Їй важливо бачити результат, який можна зважити.",
+    p:"Організаторський хист, воля, витримка під тиском, діловий розум.",
+    m:"Жорсткий контроль, трудоголізм, спокуса міряти людей користю."},
+ 9:{n:"Дев'ятка",g:"✹",t:"Завершення і співчуття",
+    e:"Число підсумку й широти. Дев'ятка бачить ціле і думає не про себе одного. Вона легко віддає й важко відпускає пережите.",
+    p:"Великодушність, широкий погляд, здатність прощати й надихати.",
+    m:"Жертовність на шкоду собі, ідеалізм, розчарування в людях."},
+ 11:{n:"Одинадцять",g:"✧",t:"Натхнення (майстер-число)",
+    e:"Підсилена двійка. Чутливість тут сягає передчуття: одинадцять уловлює настрій кімнати швидше, ніж встигає подумати. Це число світить іншим, але швидко вигорає.",
+    p:"Інтуїція, здатність надихати, тонке відчуття людей і моменту.",
+    m:"Нервове виснаження, тривожність, важка залежність від атмосфери довкола."},
+ 22:{n:"Двадцять два",g:"⬣",t:"Будівничий (майстер-число)",
+    e:"Підсилена четвірка. Двадцять два мислить великою формою: не домом, а кварталом; не справою, а системою. Задум у нього завжди більший за одне життя.",
+    p:"Масштабне мислення разом з умінням працювати руками, рідкісна витримка.",
+    m:"Непомірні задуми, тиск на себе й на інших, страх не встигнути."}
+};
+
+/* ---------- positions of the chart ---------- */
+const NU_POS = {
+ destiny:{t:"Число долі",g:"✦",src:"сума всіх літер повного імені",
+  d:"Головне число карти: завдання, яке людина несе через життя, і спосіб, у який вона найприродніше діє.",
+  x:{
+  1:"Ваше завдання — навчитися стояти на своєму й вести. Життя раз у раз ставитиме в становище, де рішення нема кому ухвалити, крім вас. Успіх приходить, коли ви починаєте своє, а не доробляєте чуже.",
+  2:"Ваше завдання — зв'язувати. Ви створені бути тим, хто домовляється, вирівнює й тримає людей разом. Найбільше вам вдається у парі чи команді, а не наодинці; головна наука — не розчинятися в чужих бажаннях.",
+  3:"Ваше завдання — виражати. Слово, образ, голос, жарт — ваш спосіб працювати зі світом. Життя підштовхує до того, щоб говорити вголос і показувати зроблене; мовчазна праця в стіл вас виснажує.",
+  4:"Ваше завдання — будувати й тримати. Вам дано перетворювати задуми на щось відчутне і стійке. Винагорода приходить пізніше, ніж в інших, але тримається довше; головна наука — впускати зміни без страху.",
+  5:"Ваше завдання — рух і досвід. Вам треба побачити, спробувати, пройти самому. Життя щедре на повороти, переїзди й нові справи; головна наука — доводити почате до кінця, перш ніж бігти далі.",
+  6:"Ваше завдання — дбати і впорядковувати. Навколо вас збираються сім'я, учні, пацієнти, сусіди. Ви несете відповідальність природно, майже не помічаючи; головна наука — відрізняти свою ношу від чужої.",
+  7:"Ваше завдання — розуміти. Вас веде питання «як це влаштовано» і потреба перевірити все особисто. Ви приходите до свого через самоту, книжку, спостереження; головна наука — ділитися тим, що зрозуміли.",
+  8:"Ваше завдання — керувати й відповідати за результат. Вам дано бачити ціле, рахувати й організовувати людей і засоби. Життя випробовує саме грошима й владою; головна наука — не підмінити людину вигодою.",
+  9:"Ваше завдання — віддавати й завершувати. Ви мислите ширше за власний двір, тож ваша справа майже завжди звернена до багатьох. Життя вчить відпускати: людей, етапи, образи; головна наука — лишати щось і собі.",
+  11:"Ваше завдання — надихати. Ви відчуваєте більше, ніж можете пояснити, і цим ведете інших. Шлях складніший за звичайну двійку: від вас чекають світла навіть тоді, коли ви самі порожні. Бережіть нерви — це ваш головний інструмент.",
+  22:"Ваше завдання — звести велике. Вам дано рідкісне поєднання: задум масштабу мрійника і руки майстра. Життя дає велику справу, але питає за неї сповна; головна наука — працювати з людьми, а не замість них."}},
+
+ force:{t:"Сила народження",g:"◆",src:"сума дня, місяця і року народження",
+  d:"Вроджений характер і здібності: те, з чим людина приходить і до чого повертається у важкі хвилини.",
+  x:{
+  1:"Від народження у вас є стрижень і здатність діяти першим. Ви швидко ухвалюєте рішення й погано зносите, коли за вас вирішують. У скруті вас рятує саме воля.",
+  2:"Від народження ви чутливі до людей і до настрою. Вам легко вловити, що насправді відбувається в кімнаті. У скруті вас рятує здатність домовитися й знайти союзника.",
+  3:"Від народження у вас живий розум і потреба висловитися. Ви швидко схоплюєте й легко сходитеся з людьми. У скруті вас рятує гумор і вміння переказати складне просто.",
+  4:"Від народження ви надійні й практичні. Вам властиво робити ретельно і доводити до ладу. У скруті вас рятує здатність просто сісти й робити — день за днем.",
+  5:"Від народження ви рухливі й допитливі. Вам потрібна зміна вражень, як іншим — спокій. У скруті вас рятує спритність і вміння швидко перебудуватися.",
+  6:"Від народження у вас тепле серце й почуття обов'язку. Ви рано починаєте про когось дбати. У скруті вас рятує родина й відчуття, що ви комусь потрібні.",
+  7:"Від народження ви спостережливі й схильні до роздумів. Вам треба час наодинці, щоб зібратися. У скруті вас рятує тверезий аналіз і внутрішня опора, не пов'язана з людьми.",
+  8:"Від народження у вас воля й ділова хватка. Ви витримуєте тиск і бачите, де головне. У скруті вас рятує здатність узяти кермо й порахувати все наново.",
+  9:"Від народження у вас широка душа й гостре відчуття справедливості. Чуже горе вас зачіпає по-справжньому. У скруті вас рятує те, що ви потрібні іншим.",
+  11:"Від народження у вас підвищена чутливість, аж до передчуттів. Ви вловлюєте те, чого не видно. У скруті вас рятує інтуїція — але спершу треба заспокоїти нерви, інакше вона мовчить.",
+  22:"Від народження у вас рідкісне поєднання розмаху й терпіння. Ви здатні вести довгу й велику справу. У скруті вас рятує здатність розбити неможливе на етапи."}}
+};
+
+NU_POS.heart = {t:"Число серця",g:"❤",src:"сума голосних імені",
+  d:"Приховані бажання: чого людина насправді хоче, навіть якщо вголос говорить інше.",
+  x:{
+  1:"У глибині ви хочете бути собі господарем. Вам потрібне своє — своя справа, свій простір, своє рішення. Чужа опіка, навіть добра, тисне більше, ніж труднощі.",
+  2:"У глибині ви хочете спокою і близькості. Вам потрібен хтось поруч, з ким не треба прикидатися. Сварка вибиває вас сильніше, ніж будь-яка робота.",
+  3:"У глибині ви хочете, щоб вас почули. Вам потрібна увага, відгук, жива розмова. Мовчазне оточення гасить вас швидше за втому.",
+  4:"У глибині ви хочете твердого ґрунту. Вам потрібні ясні правила, свій дах і впевненість у завтрашньому дні. Невизначеність мучить вас більше, ніж важка праця.",
+  5:"У глибині ви хочете свободи. Вам потрібне право піти, змінити, спробувати інакше. Будь-яка клітка, навіть золота, з часом стає нестерпною.",
+  6:"У глибині ви хочете бути потрібним. Вам потрібні свої люди, про яких є кому подбати. Самота ранить вас дужче, ніж надмір обов'язків.",
+  7:"У глибині ви хочете зрозуміти. Вам потрібні тиша, час і можливість дійти до суті самому. Галас і поспіх забирають у вас найцінніше.",
+  8:"У глибині ви хочете ваги й визнання зробленого. Вам потрібно бачити результат і мати вплив на справи. Безсилля щось змінити ви переносите найважче.",
+  9:"У глибині ви хочете, щоб світ став трохи кращим. Вам потрібна справа, більша за вас. Дріб'язкове життя без сенсу тисне на вас, навіть коли все гаразд.",
+  11:"У глибині ви прагнете чогось вищого за побут — краси, істини, служіння. Це бажання важко пояснити, і через нього вас часом вважають дивним. Воно ж дає вам силу, якої не мають інші.",
+  22:"У глибині ви хочете лишити по собі щось тривке. Не слід, а споруду — у прямому чи переносному сенсі. Дрібна робота без продовження гнітить вас найдужче."}};
+
+NU_POS.look = {t:"Зовнішній вигляд",g:"◑",src:"сума приголосних імені",
+  d:"Перше враження: яким вас бачать ті, хто ще не знає вас близько.",
+  x:{
+  1:"Вас бачать упевненим і самостійним. Складається враження, що ви знаєте, куди йдете, і не потребуєте підказок.",
+  2:"Вас бачать м'яким і приємним. До вас ідуть по пораду й по співчуття, бо з вами не страшно бути відвертим.",
+  3:"Вас бачать легким і товариським. Ви швидко оживляєте компанію, і вас запам'ятовують як людину, з якою цікаво.",
+  4:"Вас бачать серйозним і надійним. Справляєте враження людини, на слово якої можна покластися.",
+  5:"Вас бачать рухливим і сучасним. Здається, що ви всюди встигаєте й до всього маєте смак.",
+  6:"Вас бачать доброзичливим і домашнім. Поруч із вами людям спокійно, навіть при першій зустрічі.",
+  7:"Вас бачать стриманим і трохи загадковим. Ви тримаєте дистанцію, і через це вас вважають розумнішим і холоднішим, ніж ви є.",
+  8:"Вас бачать вагомим і діловим. Справляєте враження людини при справі та з можливостями, навіть коли це не так.",
+  9:"Вас бачать відкритим і великодушним. До вас тягнуться, відчуваючи, що ви не осудите.",
+  11:"Вас бачать незвичайним. Люди помічають вашу чуйність і щось невловиме, що важко назвати словом.",
+  22:"Вас бачать людиною справи великого масштабу. Навіть у буденному ви виглядаєте так, ніби за вами стоїть щось більше."}};
+
+NU_POS.real = {t:"Число реальності",g:"⊚",src:"число долі плюс сила народження",
+  d:"Кінцева мета: те, до чого життя приводить у зрілі роки, коли основне вже зроблено.",
+  x:{
+  1:"Зрештою ви приходите до самостійності. Друга половина життя дає змогу робити по-своєму й не питати дозволу.",
+  2:"Зрештою ви приходите до спокійної близькості й ролі миротворця. Зріле життя винагороджує вас стосунками, а не посадами.",
+  3:"Зрештою ви приходите до творчості й слова. Саме в зрілі роки з'являється те, що хочеться сказати, і сили це сказати.",
+  4:"Зрештою ви приходите до міцного ладу: дім, справа, усталений устрій. Усе, що складали роками, починає працювати на вас.",
+  5:"Зрештою ви приходите до свободи. Зрілість знімає з вас рамки, і з'являється можливість жити так, як хотілося раніше.",
+  6:"Зрештою ви приходите до родини й опіки. Зрілі роки роблять вас центром, до якого повертаються й по яким звіряються.",
+  7:"Зрештою ви приходите до знання й тиші. Друга половина життя дає те, чого бракувало: час думати й право бути на самоті.",
+  8:"Зрештою ви приходите до ваги й достатку. Зрілість — ваш найсильніший час: саме тоді ви розпоряджаєтеся по-справжньому.",
+  9:"Зрештою ви приходите до служіння й ширшого сенсу. Зріле життя виводить вас до людей — учити, лікувати, допомагати.",
+  11:"Зрештою ви приходите до ролі провідника. Те, що раніше виснажувало, у зрілості стає даром, яким ви свідомо користуєтеся.",
+  22:"Зрештою ви приходите до великої справи. Саме в зрілі роки складається те, заради чого робилося все попереднє."}};
+
+/* ---------- planes of expression ---------- */
+const NU_PLANE_INFO = {
+ phys:{t:"Фізичний план",g:"✋",nums:"4 і 5",
+   d:"Тіло, дія, матеріальний світ. Показує, наскільки людина живе руками й рухом, чи любить відчутну роботу."},
+ ment:{t:"Ментальний план",g:"◎",nums:"1 і 8",
+   d:"Розум, воля, організація. Показує, наскільки людина мислить ділом, планує і керує."},
+ emo:{t:"Емоційний план",g:"❤",nums:"2, 3 і 6",
+   d:"Почуття, стосунки, творчість. Показує, наскільки людина живе серцем і потребує людей."},
+ intu:{t:"Інтуїтивний план",g:"◉",nums:"7 і 9",
+   d:"Чуття, віра, широкий погляд. Показує, наскільки людина довіряє внутрішньому голосу й шукає сенс."}
+};
+
+/* Expression strength, by how many letters fall in the plane. */
+const NU_PLANE_LVL = [
+ [0,0,"відсутній","Цей бік життя у вас майже не задіяний — його доводиться добирати свідомо."],
+ [1,2,"слабкий","Цей бік присутній, але не визначає вас; він вмикається тоді, коли обставини змусять."],
+ [3,5,"помірний","Звичайна, врівноважена вираженість: цей бік працює, не перетягуючи на себе все."],
+ [6,8,"сильний","Один із провідних боків вашої натури — ви спираєтеся на нього щодня."],
+ [9,99,"переважний","Цей бік переважає над усіма й може затьмарювати решту; у ньому ж ваша головна сила."]
+];
+
+/* ---------- intensification ---------- */
+/* Average number counts in a Ukrainian full name (surname + given name + patronymic),
+   measured on 55 680 generated combinations of common Ukrainian names; mean length 22.8 letters.
+   The book's own norms were derived for English names and do not carry over. */
+const NU_BASE = {1:5.5, 2:2.45, 3:2.91, 4:2.21, 5:1.58, 6:2.03, 7:2.40, 8:3.12, 9:0.55};
+const NU_BASE_LEN = 22.8;
+
+const NU_INTENS = {
+ 1:{lo:"Одиниць менше за звичайне. Вам важче починати першим і наполягати на своєму — рішення радше визріває, ніж ухвалюється одразу.",
+    mid:"Одиниць у звичайній кількості: воля є, але вона не придушує решту рис.",
+    hi:"Одиниць багато. Сильна воля й потреба робити по-своєму; у надмірі — упертість і невміння поступатися."},
+ 2:{lo:"Двійок мало. Вам буває складно вловлювати напівтони в стосунках і терпляче чекати, поки інший дозріє.",
+    mid:"Двійок у звичайній кількості: достатньо чуйності, щоб ладнати з людьми.",
+    hi:"Двійок багато. Велика чутливість до людей і настроїв; у надмірі — залежність від чужої думки й образливість."},
+ 3:{lo:"Трійок мало. Висловлюватися вам важче, ніж робити; легше показати зроблене, ніж розповісти про задум.",
+    mid:"Трійок у звичайній кількості: вам вистачає слова й уяви для щоденних справ.",
+    hi:"Трійок багато. Яскраве самовираження, живий язик і уява; у надмірі — розпорошеність і балакучість."},
+ 4:{lo:"Четвірок мало. Рутина й дрібна ретельність даються важко, порядок доводиться підтримувати свідомо.",
+    mid:"Четвірок у звичайній кількості: практичності вистачає на повсякденні справи.",
+    hi:"Четвірок багато. Посилена практичність і працьовитість; у надмірі — застрягання в деталях і страх змін."},
+ 5:{lo:"П'ятірок мало — і це для українського імені звичайно. Ви радше осілі, ніж рухливі, зміни даються з напругою.",
+    mid:"П'ятірок у звичайній кількості: вам потрібна зміна вражень, але не постійна.",
+    hi:"П'ятірок багато. Сильна потреба руху, свободи й нових вражень; у надмірі — непосидючість і кинуті справи."},
+ 6:{lo:"Шісток мало. Обов'язок перед іншими ви берете свідомо, а не за покликом; дім не є для вас центром усього.",
+    mid:"Шісток у звичайній кількості: ви вмієте дбати, не розчиняючись у чужому.",
+    hi:"Шісток багато. Сильне відчуття обов'язку й турботи; у надмірі — надмірна опіка й тягар чужих проблем."},
+ 7:{lo:"Сімок мало. Ви радше дієте, ніж аналізуєте, і рідко довго сидите над одним питанням.",
+    mid:"Сімок у звичайній кількості: вам властиво перевіряти й обмірковувати.",
+    hi:"Сімок багато. Глибокий аналітичний склад і потреба самоти; у надмірі — замкненість і недовіра."},
+ 8:{lo:"Вісімок мало. Гроші, влада й великий масштаб вас цікавлять менше, ніж сама справа.",
+    mid:"Вісімок у звичайній кількості: діловий розум є, але не керує вами.",
+    hi:"Вісімок багато. Сильна воля й хист до керування та рахунку; у надмірі — жорсткий контроль і трудоголізм."},
+ 9:{lo:"Дев'яток мало або немає — для українського імені це норма, тож саме по собі нічого не означає.",
+    mid:"Дев'яток більше, ніж буває зазвичай: помітна широта погляду й співчуття.",
+    hi:"Дев'яток незвично багато. Рідкісна для українського імені риса: сильне співчуття й схильність жити заради інших."}
+};
+
+/* Aptitude groups, as the system reads clusters of numbers. */
+const NU_APT = [
+ {nums:[1,8],t:"Справа і керування",g:"⬢",d:"Поєднання волі й ділового розуму: організація, власна справа, керівні ролі, усе, де треба відповідати за результат."},
+ {nums:[2,3,6],t:"Мистецтво і люди",g:"✦",d:"Чутливість, вираження й турбота разом: творчість, викладання, лікування, будь-яка робота, де головне — людина перед вами."},
+ {nums:[4,7],t:"Техніка і наука",g:"▣",d:"Ретельність плюс аналіз: техніка, точні науки, математика, діагностика, дослідження, ремесло високої точності."},
+ {nums:[5],t:"Рух, адміністрування, реклама",g:"✶",d:"Хист швидко орієнтуватися й переконувати: організація процесів, продажі, комунікація, усе, що вимагає гнучкості."},
+ {nums:[7,9],t:"Слово і думка",g:"◉",d:"Глибина разом із широтою: писання, дослідження, публіцистика, викладання, усе, де треба осмислити й передати."}
+];
+
+/* ---------- challenges ---------- */
+const NU_CHAL_KIND = {
+ standout:{t:"Виділяючийся виклик",d:"Одне й те саме число повторюється серед викликів — отже, та сама трудність повертається в різні періоди життя. Це головний урок, і його не обійти."},
+ mixed:{t:"Змішаний виклик",d:"Усі чотири числа різні: кожен період життя ставить свою, окрему задачу. Легше, ніж один наскрізний урок, але вимагає перебудовуватися."},
+ single:{t:"Одиничний нульовий виклик",d:"Один із періодів має нуль: там немає накинутої трудності, зате немає й підказки. Напрям доведеться обрати самому."},
+ double:{t:"Подвійний нульовий виклик",d:"Два періоди з нулем: велика свобода вибору і велика відповідальність за нього. Зовнішні обставини підштовхуватимуть мало."},
+ absolute:{t:"Абсолютний нульовий виклик",d:"Усі чотири нулі — рідкісний випадок. Життя не нав'язує уроку взагалі: усе визначають власні рішення, і ціна помилки вища."}
+};
+const NU_CHAL = {
+ 0:"Виклику як такого немає. Усі шляхи відкриті, і саме тому важко: ніщо не підштовхує й не підказує. Головне завдання — навчитися обирати самому й нести за вибір відповідальність.",
+ 1:"Виклик самостійності. Вам доводиться вчитися стояти на своєму: не мовчати, коли маєте думку, і не чекати, поки вирішать за вас. Зворотний бік уроку — не перетворити твердість на тиск.",
+ 2:"Виклик чутливості. Ви надто близько береш до серця сказане й надто зважаєте на чужу думку. Урок — відрізняти критику від недоброзичливості й не вибачатися за те, в чому не винні.",
+ 3:"Виклик самовираження. Усередині є що сказати, але щось спиняє: сумнів, страх осуду, звичка себе недооцінювати. Урок — говорити й показувати зроблене, не чекаючи досконалості.",
+ 4:"Виклик праці й ладу. Трудність або в тому, щоб узятися за буденне, або в тому, щоб зупинитися. Урок — рівний ритм: робити щодня потроху, замість ривків і простоїв.",
+ 5:"Виклик свободи. Вас тягне бігти далі, щойно стає нудно або важко. Урок — лишатися достатньо довго, щоб побачити плід, і не плутати свободу з утечею.",
+ 6:"Виклик обов'язку. Ви берете на себе більше, ніж ваше, і міряєте інших власними мірками. Урок — дбати без того, щоб переробляти людину, і дозволяти близьким помилятися.",
+ 7:"Виклик довіри. Вам важко відкритися й легко відійти; сумнів у людях приходить раніше, ніж підстави. Урок — впускати ближче, не перестаючи думати своєю головою.",
+ 8:"Виклик сили й достатку. Гроші й вплив у вашому житті — це випробування, а не просто засіб: їх то бракує, то вони підкоряють. Урок — розпоряджатися, не даючи цьому керувати собою."
+};
+
+/* ---------- life stages ---------- */
+const NU_STAGE = {
+ 1:"Етап самостійності. Доводиться покладатися на себе, починати своє, ухвалювати рішення без підказки. Час, коли формується стрижень.",
+ 2:"Етап партнерства. Головне відбувається у парі чи в команді: шлюб, спільна справа, залежність від чужої згоди. Час терпіння й домовленостей.",
+ 3:"Етап творчості й вираження. З'являється потреба й можливість говорити, писати, вчити, показувати себе. Час видимості й нових знайомств.",
+ 4:"Етап праці й будування. Багато роботи, мало швидких плодів: дім, справа, устрій складаються цеглина до цеглини. Час витримки.",
+ 5:"Етап змін. Переїзди, нові справи, зміна кола людей; усталене розхитується. Час пробувати й не триматися за старе силою.",
+ 6:"Етап родини й обов'язку. На перший план виходять близькі, діти, батьки, відповідальність за чуже благополуччя. Час бути опорою.",
+ 7:"Етап знання й самоаналізу. Життя повертає всередину: навчання, фах, віра, переосмислення пройденого. Час самоти, у доброму сенсі.",
+ 8:"Етап сили й справи. Зростають можливості, гроші й вплив — разом із відповідальністю. Найрезультативніший, але й найвимогливіший час.",
+ 9:"Етап віддавання й завершення. Підбиваються підсумки, з'являється потреба передати й допомогти. Час служіння й відпускання."
+};
+
+/* ---------- personal cycles ---------- */
+const NU_PY = {
+ 1:"Рік початку. Усе, що закладете зараз, визначить наступні дев'ять років. Час починати своє, а не доробляти старе.",
+ 2:"Рік терпіння й партнерства. Справи рухаються повільно й залежать від інших. Домовлятися — результативніше, ніж наполягати.",
+ 3:"Рік вираження й людей. Багато спілкування, поїздок, нових знайомств; добре вдається все, пов'язане зі словом і творчістю.",
+ 4:"Рік праці. Плодів мало, роботи багато; закладається фундамент. Добрий час для ремонту, навчання, упорядкування справ і здоров'я.",
+ 5:"Рік змін і свободи. Несподівані повороти, нагоди й спокуси. Добре для подорожей і нового, погано для остаточних зобов'язань.",
+ 6:"Рік дому й обов'язку. На перший план виходять родина, здоров'я близьких, облаштування житла. Добрий час для шлюбу й примирень.",
+ 7:"Рік осмислення. Хочеться тиші, навчання, усамітнення; зовнішні справи йдуть мляво. Не час штовхати — час розібратися.",
+ 8:"Рік результату. Повертається вкладене: гроші, посада, визнання. Найкращий рік для великих рішень у справах.",
+ 9:"Рік завершення. Йде те, що віджило: справи, стосунки, звички. Не починайте велике — звільняйте місце для наступного циклу.",
+ 11:"Рік підвищеної чутливості (одинадцять-два). Усе переживається гостріше, інтуїція загострена, нерви на межі. Рік прозрінь і виснаження водночас.",
+ 22:"Рік великої справи (двадцять два-чотири). Випадає нагода зробити щось значно більше за звичайне — ціною великої праці."
+};
+const NU_PM = {
+ 1:"Місяць почину: добре починати, подавати, заявляти про себе.",
+ 2:"Місяць терпіння: домовлятися, чекати, не тиснути.",
+ 3:"Місяць спілкування: зустрічі, поїздки, творчі справи.",
+ 4:"Місяць роботи: рутина, порядок, документи, ремонт.",
+ 5:"Місяць руху: зміни, дорога, несподіванки.",
+ 6:"Місяць дому: родина, здоров'я, облаштування, гості.",
+ 7:"Місяць тиші: навчання, аналіз, відпочинок на самоті.",
+ 8:"Місяць справ: гроші, перемовини, великі рішення.",
+ 9:"Місяць завершення: доробити, віддати, прибрати зайве."
+};
+const NU_PD = {
+ 1:"День почату: беріться за нове зранку.",
+ 2:"День згоди: кращий для розмов, ніж для натиску.",
+ 3:"День слова: зустрічі, дзвінки, творчість.",
+ 4:"День праці: рутина, документи, порядок.",
+ 5:"День руху: дорога, зміни, непередбачене.",
+ 6:"День дому: родина, турбота, гості.",
+ 7:"День тиші: думати, читати, не поспішати.",
+ 8:"День справ: гроші, домовленості, результат.",
+ 9:"День підсумку: доробити й відпустити."
+};
+
+/* ---------- karmic numbers ---------- */
+const NU_KARMIC = {
+ 13:"Число 13 зводиться до чотирки, але несе особливий відтінок: усе дається через працю, без подарунків і коротких шляхів. Спроба обійти роботу обертається відкотом назад.",
+ 14:"Число 14 зводиться до п'ятірки з осторогою: свобода тут легко переходить у нестриманість. Урок — міра в усьому, що приносить швидке задоволення.",
+ 16:"Число 16 зводиться до сімки, але це найважче з кармічних чисел: воно руйнує збудоване на неправді, щоб відкрити справжнє. Переживається як раптова втрата, після якої приходить ясність.",
+ 19:"Число 19 зводиться до дев'ятки й означає урок самостійності: доводиться покладатися на себе саме тоді, коли найбільше хочеться опертися на інших."
+};
+
+/* ---------- reference section ---------- */
+const NU_REF = [
+ {id:"how",t:"Як читається карта",g:"◈",
+  b:`<p>Карта складається з двох джерел. <b>Ім'я</b> дає те, що людина несе у світ: число долі, серця і зовнішнього вигляду. <b>Дата народження</b> дає те, з чим вона прийшла: силу народження, виклики та етапи життя.</p>
+<p>Порядок читання, який дає найменше плутанини:</p>
+<ol class="l"><li><b>Сила народження</b> — вроджений характер, опора в скруті.</li>
+<li><b>Число долі</b> — головне завдання життя, спосіб діяти.</li>
+<li><b>Число серця</b> — чого людина хоче насправді.</li>
+<li><b>Зовнішній вигляд</b> — яким її бачать.</li>
+<li><b>Число реальності</b> — куди все приходить у зрілі роки.</li>
+<li><b>Плани й повтори</b> — з чого зроблений характер у деталях.</li>
+<li><b>Виклик і етап</b> — що саме відбувається зараз.</li></ol>
+<p class="small mute">Якщо два числа суперечать одне одному — це не помилка розрахунку, а внутрішній конфлікт людини. Саме такі місця в карті зазвичай найцікавіші.</p>`},
+ {id:"abc",t:"Таблиця літер",g:"▦",
+  b:`<p>Літери стоять за абеткою, числа йдуть по колу від 1 до 9. <b>Ґ</b> рахується як <b>Г</b>, <b>Ї</b> — як <b>І</b>.</p>
+<div id="ref-abc"></div>
+<p class="small"><b>Голосні</b> — А, Е, Є, И, І, Ї, О, У, Ю, Я — дають число серця. Решта літер, разом з <b>Й</b> і <b>Ь</b>, дають зовнішній вигляд.</p>
+<p class="small mute">В оригіналі система побудована на латинському алфавіті. Кирилична таблиця — адаптація за тим самим принципом; у виданні, з якого взято систему, подано російський варіант, український складено так само.</p>`},
+ {id:"master",t:"Майстер-числа 11 і 22",g:"✧",
+  b:`<p>Одинадцять і двадцять два не зводяться відразу до 2 і 4, бо несуть підсилене навантаження. У розрахунку їх усе одно зводять, але записують обидва значення: <b>(11) 2</b>, <b>(22) 4</b>.</p>
+<p>Одинадцять — це двійка, доведена до передчуття: чутливість стає інструментом, але й джерелом виснаження. Двадцять два — четвірка, доведена до масштабу: здатність звести велике ціною великої праці.</p>
+<p class="small mute">Майстер-число не робить людину кращою за інших. Воно робить завдання більшим, а ціну помилки вищою.</p>`},
+ {id:"karm",t:"Кармічні числа",g:"⚖",
+  b:`<p>Якщо на шляху до однозначного числа виникає 13, 14, 16 або 19, це додає позиції особливий відтінок. У карті вони показані так: <b>(16) 7</b>.</p>
+<div id="ref-karm"></div>`},
+ {id:"hist",t:"Звідки це взялося",g:"⟡",
+  b:`<p>Систему приписують піфагорійській школі: Піфагор учив, що число — не просто міра, а начало речей. Класична нумерологія в сучасному вигляді склалася наприкінці XIX — у першій половині XX століття; систему, за якою рахує цей застосунок, виклала Джуно Джордан.</p>
+<p>Головна ідея проста: кожній літері відповідає число, а сума чисел імені й дати народження описує людину. Літери при цьому йдуть за абеткою, тому система залежить від алфавіту — і для кожної мови потребує власної таблиці.</p>
+<p class="small mute">Тлумачення в цьому застосунку написані спеціально для нього й не є перекладом жодної книжки.</p>`},
+ {id:"sci",t:"Нумерологія і наука",g:"🔬",
+  b:`<p>Треба сказати прямо: нумерологія не є наукою. Немає перевірених даних про те, що сума чисел імені впливає на характер чи долю, а сама система залежить від алфавіту й від того, як записано ім'я — зміна мови чи форми запису змінює всі числа.</p>
+<p>Чому вона все ж працює для багатьох: карта дає впорядкований набір запитань про себе — чого я хочу насправді, що мені дається важко, у якому періоді життя я зараз. Людина відповідає на них сама, а числа лише задають рамку для роздуму.</p>
+<p class="small mute">Користуйтеся картою як приводом подумати, а не як вироком. Рішень про здоров'я, гроші чи стосунки на підставі чисел ухвалювати не варто.</p>`}
+];
+
+</script>
+<script>
+/* ---------- binary helpers: JPEG DPI tag, minimal PDF, saving ---------- */
+function b64ToBytes(b) { const s = atob(b), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+function bytesToB64(u) { let s = ""; const ch = 0x8000; for (let i = 0; i < u.length; i += ch) s += String.fromCharCode.apply(null, u.subarray(i, i + ch)); return btoa(s); }
+
+/* Write the real DPI into the JFIF header so printers size the page correctly. */
+function jpgDpi(u, dpi) {
+  if (u[2] === 0xFF && u[3] === 0xE0 && u[6] === 0x4A && u[7] === 0x46) {
+    u[13] = 1; u[14] = dpi >> 8; u[15] = dpi & 255; u[16] = dpi >> 8; u[17] = dpi & 255;
+  }
+  return u;
+}
+
+/* One-page PDF wrapping a JPEG, sized in points (72 pt = 1 inch). */
+function pdfFromJpeg(jpg, wPx, hPx, wPt, hPt) {
+  const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = x => { const b = typeof x === "string" ? enc.encode(x) : x; parts.push(b); len += b.length; };
+  push("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const obj = (n, body, stream) => { offs[n] = len; push(`${n} 0 obj\n${body}\n`); if (stream) { push("stream\n"); push(stream); push("\nendstream\n"); } push("endobj\n"); };
+  const content = `q ${wPt.toFixed(2)} 0 0 ${hPt.toFixed(2)} 0 0 cm /Im0 Do Q`;
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${wPt.toFixed(2)} ${hPt.toFixed(2)}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R >>`);
+  obj(4, `<< /Length ${content.length} >>`, enc.encode(content));
+  obj(5, `<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>`, jpg);
+  const xref = len;
+  let x = "xref\n0 6\n0000000000 65535 f \n";
+  for (let i = 1; i <= 5; i++) x += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  push(x + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  const out = new Uint8Array(len); let p = 0;
+  for (const b of parts) { out.set(b, p); p += b.length; }
+  return out;
+}
+
+const isNative = () => { const c = window.Capacitor; return !!(c && c.isNativePlatform && c.isNativePlatform()); };
+
+/* Hand files to the system: share sheet on Android, plain download in a browser. */
+async function saveFiles(files, title) {
+  const c = window.Capacitor, FS = c && c.Plugins && c.Plugins.Filesystem, SH = c && c.Plugins && c.Plugins.Share;
+  if (isNative() && FS && SH) {
+    const uris = [];
+    for (const f of files) {
+      const r = await FS.writeFile({ path: f.name, data: f.b64, directory: "CACHE" });
+      uris.push(r.uri);
+    }
+    try {
+      await SH.share({ title: title || "Нумерологічна карта", text: files.map(f => f.name).join(", "), files: uris, dialogTitle: "Зберегти або надіслати" });
+      return "shared";
+    } catch (e) {
+      if (/cancel/i.test(String(e && e.message || e))) return "cancelled";
+      await SH.share({ title: title || "Нумерологічна карта", url: uris[0], dialogTitle: "Зберегти або надіслати" });
+      return "shared";
+    }
+  }
+  for (const f of files) {
+    const a = document.createElement("a");
+    a.href = "data:" + f.type + ";base64," + f.b64;
+    a.download = f.name;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => a.remove(), 1500);
+    await new Promise(r => setTimeout(r, 120));
+  }
+  return "downloaded";
+}
+
+const cvFree = cv => { cv.width = 1; cv.height = 1; };
+
+/* Canvas to JPEG bytes with the DPI tag set, plus a matching PDF. */
+function cvFiles(cv, dpi, base, wIn, hIn, want) {
+  const jb = jpgDpi(b64ToBytes(cv.toDataURL("image/jpeg", 0.94).split(",")[1]), dpi);
+  const out = [];
+  if (!want || want.jpg) out.push({ name: base + ".jpg", b64: bytesToB64(jb), type: "image/jpeg" });
+  if (!want || want.pdf) out.push({ name: base + ".pdf", b64: bytesToB64(pdfFromJpeg(jb, cv.width, cv.height, wIn * 72, hIn * 72)), type: "application/pdf" });
+  return out;
+}
+
+/* Older WebViews lack roundRect; a plain rectangle is an acceptable fallback. */
+if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+  CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+    r = Math.min(+r || 0, w / 2, h / 2);
+    this.beginPath();
+    this.moveTo(x + r, y);
+    this.arcTo(x + w, y, x + w, y + h, r);
+    this.arcTo(x + w, y + h, x, y + h, r);
+    this.arcTo(x, y + h, x, y, r);
+    this.arcTo(x, y, x + w, y, r);
+    this.closePath();
+    return this;
+  };
+}
+
+/* ---------- printable A4 chart, drawn on canvas ---------- */
+const A4_DPI = 200, A4_W_IN = 8.27, A4_H_IN = 11.69;
+const SHEET_FONT = '"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+const SH_INK = "#1b1b24", SH_MUTE = "#5d6070", SH_GOLD = "#a9761a", SH_LINE = "#d8d3c6", SH_BG = "#fffdf7";
+
+/* Break text into lines that fit maxW. */
+function shWrap(ctx, t, maxW) {
+  const out = [];
+  for (const block of String(t).split("\n")) {
+    let line = "";
+    for (const w of block.split(" ")) {
+      const s = line ? line + " " + w : w;
+      if (ctx.measureText(s).width > maxW && line) { out.push(line); line = w; } else line = s;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
+/* Keep only the first n sentences, so the page stays within one sheet. */
+function shFirst(t, n) {
+  const parts = String(t).split(/(?<=[.!?])\s+/);
+  return parts.slice(0, n).join(" ");
+}
+
+function shPara(D, text, o) {
+  o = o || {};
+  const size = (o.size || 9.6) * D.s, lh = (o.lh || 1.42) * size;
+  D.ctx.font = `${o.weight || 400} ${size}px ${SHEET_FONT}`;
+  D.ctx.fillStyle = o.color || SH_INK;
+  D.ctx.textAlign = o.align || "left";
+  const x = o.align === "center" ? D.W / 2 : D.x + (o.indent || 0);
+  for (const ln of shWrap(D.ctx, text, D.w - (o.indent || 0))) { D.y += lh; D.ctx.fillText(ln, x, D.y); }
+  D.y += (o.gap === undefined ? 4 : o.gap) * D.s;
+}
+
+function shHead(D, t) {
+  D.y += 9 * D.s;
+  D.ctx.textAlign = "left";
+  D.ctx.font = `800 ${11 * D.s}px ${SHEET_FONT}`;
+  D.ctx.fillStyle = SH_GOLD;
+  D.y += 11 * D.s;
+  D.ctx.fillText(t.toUpperCase(), D.x, D.y);
+  D.y += 4 * D.s;
+  D.ctx.strokeStyle = SH_LINE; D.ctx.lineWidth = Math.max(1, 0.8 * D.s);
+  D.ctx.beginPath(); D.ctx.moveTo(D.x, D.y); D.ctx.lineTo(D.x + D.w, D.y); D.ctx.stroke();
+  D.y += 3 * D.s;
+}
+
+/* A gold ring with the number inside and a caption under it. */
+function shNumCircle(ctx, cx, cy, r, label, caption, sub, s) {
+  ctx.save();
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+  ctx.fillStyle = "#faf2df"; ctx.fill();
+  ctx.lineWidth = Math.max(1.2, r * 0.06); ctx.strokeStyle = SH_GOLD; ctx.stroke();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = SH_GOLD;
+  let fs = r * 1.05;
+  ctx.font = `800 ${fs}px ${SHEET_FONT}`;
+  while (ctx.measureText(label).width > r * 1.5) { fs *= 0.9; ctx.font = `800 ${fs}px ${SHEET_FONT}`; }
+  ctx.fillText(label, cx, cy + fs * 0.03);
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = SH_INK; ctx.font = `700 ${8.4 * s}px ${SHEET_FONT}`;
+  ctx.fillText(caption, cx, cy + r + 11 * s);
+  if (sub) { ctx.fillStyle = SH_MUTE; ctx.font = `500 ${7.4 * s}px ${SHEET_FONT}`; ctx.fillText(sub, cx, cy + r + 20 * s); }
+  ctx.restore();
+}
+
+/* Letters of one name part with their numbers under them. */
+function shLetters(D, part) {
+  const rows = [...part.toUpperCase()].filter(ch => NU_NUM[ch] !== undefined)
+    .map(ch => ({ ch, n: NU_NUM[ch], v: "АЕЄИІЇОУЮЯ".includes(ch) }));
+  const cw = 15 * D.s, ch = 20 * D.s;
+  let x = D.x, y = D.y + 2 * D.s;
+  D.ctx.textAlign = "center";
+  for (const r of rows) {
+    if (x + cw > D.x + D.w) { x = D.x; y += ch + 3 * D.s; }
+    D.ctx.fillStyle = r.v ? "#eef7f4" : "#f4f2ec";
+    D.ctx.strokeStyle = r.v ? "#8bbdb4" : SH_LINE;
+    D.ctx.lineWidth = Math.max(1, 0.7 * D.s);
+    D.ctx.beginPath(); D.ctx.roundRect(x, y, cw - 2 * D.s, ch, 3 * D.s); D.ctx.fill(); D.ctx.stroke();
+    D.ctx.fillStyle = SH_INK; D.ctx.font = `700 ${8.6 * D.s}px ${SHEET_FONT}`;
+    D.ctx.fillText(r.ch, x + (cw - 2 * D.s) / 2, y + 9 * D.s);
+    D.ctx.fillStyle = r.v ? "#2f7d70" : SH_MUTE; D.ctx.font = `600 ${7 * D.s}px ${SHEET_FONT}`;
+    D.ctx.fillText(String(r.n), x + (cw - 2 * D.s) / 2, y + 17 * D.s);
+    x += cw;
+  }
+  D.y = y + ch + 4 * D.s;
+  D.ctx.textAlign = "left";
+}
+
+/* Simple table with right-aligned last column. */
+function shTable(D, head, rows, frac) {
+  const s = D.s, lh = 13 * s;
+  const cols = frac.map(f => f * D.w);
+  const xs = cols.reduce((a, c, i) => (a.push(i ? a[i - 1] + cols[i - 1] : D.x), a), []);
+  D.ctx.textAlign = "left";
+  D.ctx.font = `700 ${8.4 * s}px ${SHEET_FONT}`; D.ctx.fillStyle = SH_GOLD;
+  D.y += lh; head.forEach((h, i) => D.ctx.fillText(h, xs[i], D.y));
+  D.y += 3 * s;
+  D.ctx.strokeStyle = SH_LINE; D.ctx.lineWidth = Math.max(1, 0.7 * s);
+  D.ctx.beginPath(); D.ctx.moveTo(D.x, D.y); D.ctx.lineTo(D.x + D.w, D.y); D.ctx.stroke();
+  for (const r of rows) {
+    D.ctx.font = `400 ${8.6 * s}px ${SHEET_FONT}`;
+    const wrapped = r.map((cell, i) => { D.ctx.font = `${i === 0 ? 700 : 400} ${8.6 * s}px ${SHEET_FONT}`; return shWrap(D.ctx, String(cell), cols[i] - 6 * s); });
+    const h = Math.max(...wrapped.map(w => w.length)) * (8.6 * s * 1.35);
+    let yy = D.y;
+    wrapped.forEach((w, i) => {
+      D.ctx.font = `${i === 0 ? 700 : 400} ${8.6 * s}px ${SHEET_FONT}`;
+      D.ctx.fillStyle = i === 0 ? SH_INK : SH_MUTE;
+      let y2 = yy;
+      for (const ln of w) { y2 += 8.6 * s * 1.35; D.ctx.fillText(ln, xs[i], y2); }
+    });
+    D.y = yy + h + 4 * s;
+    D.ctx.strokeStyle = "#eceae2";
+    D.ctx.beginPath(); D.ctx.moveTo(D.x, D.y - 2 * s); D.ctx.lineTo(D.x + D.w, D.y - 2 * s); D.ctx.stroke();
+  }
+  D.y += 2 * s;
+}
+
+/* Draw the whole sheet at a given text scale; returns the final y so the caller can retry smaller. */
+function drawSheet(ctx, W, H, C, s) {
+  const pad = Math.round(W * 0.075);
+  ctx.fillStyle = SH_BG; ctx.fillRect(0, 0, W, H);
+  const D = { ctx, x: pad, y: pad * 0.45, W, H, w: W - pad * 2, s };
+  const now = new Date(), Y = now.getFullYear();
+  const age = ageOn(C, now), st = nuStageAt(C.stages, age), si = C.stages.indexOf(st);
+  const py = nuPersonalYear(C.bf, Y);
+  const len = Object.values(C.counts).reduce((a, b) => a + b, 0);
+  const domPlane = [...C.planes].sort((a, b) => b.expr - a.expr)[0];
+
+  /* header */
+  ctx.textAlign = "center";
+  ctx.fillStyle = SH_GOLD; ctx.font = `700 ${10 * s}px ${SHEET_FONT}`;
+  D.y += 12 * s; ctx.fillText("НУМЕРОЛОГІЧНА КАРТА", W / 2, D.y);
+  ctx.fillStyle = SH_INK; ctx.font = `800 ${21 * s}px ${SHEET_FONT}`;
+  D.y += 26 * s; ctx.fillText(C.name, W / 2, D.y);
+  ctx.fillStyle = SH_MUTE; ctx.font = `500 ${9.4 * s}px ${SHEET_FONT}`;
+  D.y += 14 * s; ctx.fillText(`народження ${fmtDate(C.d, C.m, C.y)} · вік ${age}`, W / 2, D.y);
+  D.y += 10 * s;
+  ctx.textAlign = "left";
+
+  /* five main numbers */
+  const items = [
+    [C.bf.x, "Сила народження", "вроджений характер"],
+    [C.destiny.x, "Число долі", "завдання життя"],
+    [C.heart.x, "Число серця", "справжні бажання"],
+    [C.appearance.x, "Зовнішній вигляд", "як вас бачать"],
+    [C.reality, "Реальність", "кінцева мета"]
+  ];
+  const r = Math.min(D.w / 13, 34 * s);
+  const step = D.w / items.length;
+  const cy = D.y + r + 6 * s;
+  items.forEach(([x, cap, sub], i) => shNumCircle(ctx, D.x + step * (i + 0.5), cy, r, nuLabel(x), cap, sub, s));
+  D.y = cy + r + 26 * s;
+
+  /* what each of them means */
+  shHead(D, "Що кажуть головні числа");
+  items.forEach(([x, cap]) => {
+    const k = ["force", "destiny", "heart", "look", "real"][items.findIndex(q => q[1] === cap)];
+    shPara(D, `${cap} ${nuLabel(x)}. ${shFirst(NU_POS[k].x[x.master || x.v], 2)}`, { size: 9.2, gap: 3 });
+  });
+
+  /* name letters */
+  shHead(D, "Ім'я по літерах");
+  C.destiny.per.forEach((p, i) => {
+    shPara(D, `${p.part} — усі літери ${chainStr(p.x)}, голосні ${chainStr(C.heart.per[i].x)}, приголосні ${chainStr(C.appearance.per[i].x)}`, { size: 8.6, weight: 600, color: SH_MUTE, gap: 1 });
+    shLetters(D, p.part);
+  });
+
+  /* planes and repeats */
+  shHead(D, "З чого зроблений характер");
+  shPara(D, C.planes.map(p => `${NU_PLANE_INFO[p.id].t.replace(" план", "")} ${p.expr} — ${nuLabel(p.x)}`).join("   ·   "), { size: 9, weight: 600, gap: 2 });
+  shPara(D, `Повтори чисел: ${[1,2,3,4,5,6,7,8,9].map(n => `${n}×${C.counts[n]}`).join(", ")} — разом ${len} літер.`, { size: 8.8, color: SH_MUTE, gap: 2 });
+  shPara(D, `Переважає ${NU_PLANE_INFO[domPlane.id].t.toLowerCase()}. ${shFirst(NU_PLANE_INFO[domPlane.id].d, 2)}`, { size: 9.2 });
+
+  /* challenge */
+  shHead(D, "Прихований виклик");
+  shPara(D, `${NU_CHAL_KIND[C.challenges.kind].t} ${C.challenges.main}. ${shFirst(NU_CHAL[C.challenges.main], 2)}`, { size: 9.2 });
+
+  /* aptitudes */
+  const apt = NU_APT.filter(A => A.nums.reduce((t, n) => t + C.counts[n], 0) >
+    A.nums.reduce((t, n) => t + NU_BASE[n] * len / NU_BASE_LEN, 0) * 1.25);
+  if (apt.length) {
+    shHead(D, "До чого є хист");
+    apt.forEach(A => shPara(D, `${A.t}. ${shFirst(A.d, 1)}`, { size: 9.2, gap: 2 }));
+  }
+
+  /* heart against appearance */
+  shHead(D, "Чого хочете і яким вас бачать");
+  const hv2 = C.heart.x.master || C.heart.x.v, lv2 = C.appearance.x.master || C.appearance.x.v;
+  shPara(D, hv2 === lv2
+    ? `Бажання і враження збігаються — число ${nuLabel(C.heart.x)}. Ви майже не граєте ролі: люди бачать вас таким, який ви є всередині.`
+    : `Усередині вас веде ${nuLabel(C.heart.x)}: ${shFirst(NU_POS.heart.x[hv2], 1).toLowerCase()} Бачать же вас як ${nuLabel(C.appearance.x)}: ${shFirst(NU_POS.look.x[lv2], 1).toLowerCase()} Звідси непорозуміння: від вас часто чекають не того, чого ви самі хочете.`,
+    { size: 9.2 });
+
+  /* stages */
+  shHead(D, "Етапи життя");
+  shTable(D, ["Етап", "Вік", "Число", "Що це за період"],
+    C.stages.map((q, i) => [`${i + 1}-й`, (q.to === null ? `${q.from}+` : `${q.from}–${q.to}`) + (q === st ? " · зараз" : ""), nuLabel(q.x), shFirst(NU_STAGE[q.x.v], 1)]),
+    [0.11, 0.14, 0.11, 0.64]);
+
+  /* this year */
+  shHead(D, `Рік ${Y}`);
+  shPara(D, `Персональне число року — ${nuLabel(py)}. ${NU_PY[py.master || py.v]} Зараз іде ${si + 1}-й етап життя з числом ${nuLabel(st.x)}.`, { size: 9.2 });
+
+  /* footer */
+  const fy = H - pad * 0.55;
+  ctx.textAlign = "center"; ctx.fillStyle = SH_MUTE; ctx.font = `400 ${7.4 * s}px ${SHEET_FONT}`;
+  ctx.fillText("Нумерологія не є наукою й нічого не передбачає. Карта — привід подумати про себе, не підстава для рішень про здоров'я, гроші чи стосунки.", W / 2, fy - 10 * s);
+  ctx.fillText(`Складено ${now.getDate()} ${MONG[now.getMonth()]} ${now.getFullYear()} у застосунку «Числа і доля»`, W / 2, fy);
+  ctx.textAlign = "left";
+  return D.y;
+}
+
+/* The layout scales with the canvas width, so the best text size can be found
+   on a third-size canvas and then applied once at full resolution. */
+function fitScale(C, W, H) {
+  const k = 3, w = Math.round(W / k), h = Math.round(H / k);
+  const cv = document.createElement("canvas");
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext("2d");
+  const limit = h - Math.round(w * 0.075) * 0.9;
+  let lo = w / 1400, hi = w / 380;
+  for (let i = 0; i < 14; i++) {
+    const mid = (lo + hi) / 2;
+    if (drawSheet(ctx, w, h, C, mid) <= limit) lo = mid; else hi = mid;
+  }
+  cvFree(cv);
+  return lo * k * 0.985;
+}
+
+/* Render the sheet at the largest text size that still fits one page. */
+async function renderSheet(C) {
+  const W = Math.round(A4_W_IN * A4_DPI), H = Math.round(A4_H_IN * A4_DPI);
+  const s = fitScale(C, W, H);
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  drawSheet(cv.getContext("2d"), W, H, C, s);
+  return cv;
+}
+
+async function makeSheetA4(C) {
+  toast("Малюю аркуш…");
+  try {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    await new Promise(r => setTimeout(r, 30));
+    const cv = await renderSheet(C);
+    const base = "Нумерологічна карта — " + C.name.split(/\s+/).slice(0, 2).join(" ");
+    const files = cvFiles(cv, A4_DPI, base, A4_W_IN, A4_H_IN);
+    cvFree(cv);
+    const how = await saveFiles(files, "Нумерологічна карта");
+    toast(how === "cancelled" ? "Скасовано" : how === "downloaded" ? "Файли збережено" : "Готово");
+  } catch (e) {
+    toast("Не вдалося: " + (e && e.message || e));
+  }
+}
+
+/* ---------- poster, pendant and magnet ---------- */
+const PO_SIZES = [
+  { id: "8x10", w: 8, h: 10, dpi: 300, n: "8×10″" },
+  { id: "11x14", w: 11, h: 14, dpi: 300, n: "11×14″" },
+  { id: "A4", w: 8.27, h: 11.69, dpi: 300, n: "A4" },
+  { id: "A3", w: 11.69, h: 16.54, dpi: 300, n: "A3" }
+];
+const PO_THEMES = {
+  night: { n: "Нічна", bg: ["#0b1020", "#1b2450"], fg: "#f3f1fb", dim: "#9aa0c4", acc: "#e7bd5c", ring: "#e7bd5c" },
+  cream: { n: "Кремова", bg: ["#fffdf7", "#f3ead7"], fg: "#1b1b24", dim: "#6a6b78", acc: "#a9761a", ring: "#a9761a" },
+  deep: { n: "Смарагдова", bg: ["#071a1c", "#0f3b3c"], fg: "#eafaf7", dim: "#8fc3bd", acc: "#f0cd79", ring: "#6fe0d3" }
+};
+const PO_FONT = SHEET_FONT;
+
+/* Letters spaced out, the way poster titles are set. */
+function poSpaced(ctx, t, cx, y, extra) {
+  const chars = [...t];
+  const w = chars.reduce((a, c) => a + ctx.measureText(c).width + extra, 0) - extra;
+  let x = cx - w / 2;
+  for (const c of chars) { ctx.fillText(c, x + ctx.measureText(c).width / 2, y); x += ctx.measureText(c).width + extra; }
+}
+
+function drawPoster(ctx, W, H, C, o) {
+  const T = PO_THEMES[o.theme] || PO_THEMES.night;
+  const u = Math.min(W, H) / 100;
+  const g = ctx.createLinearGradient(0, 0, W * 0.3, H);
+  g.addColorStop(0, T.bg[0]); g.addColorStop(1, T.bg[1]);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+  /* thin frame */
+  ctx.strokeStyle = T.ring + "66"; ctx.lineWidth = u * 0.22;
+  ctx.strokeRect(u * 4, u * 4, W - u * 8, H - u * 8);
+
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+
+  /* heading */
+  ctx.fillStyle = T.dim; ctx.font = `600 ${u * 2.1}px ${PO_FONT}`;
+  poSpaced(ctx, "НУМЕРОЛОГІЧНА КАРТА", W / 2, u * 12.5, u * 0.5);
+
+  /* central destiny number in a ring */
+  const cx = W / 2, cy = H * 0.33, R = Math.min(W * 0.265, H * 0.185);
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI);
+  ctx.strokeStyle = T.ring; ctx.lineWidth = u * 0.5; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.9, 0, 2 * Math.PI);
+  ctx.strokeStyle = T.ring + "55"; ctx.lineWidth = u * 0.18; ctx.stroke();
+  ctx.fillStyle = T.acc; ctx.textBaseline = "middle";
+  let fs = R * 1.1; ctx.font = `800 ${fs}px ${PO_FONT}`;
+  const dl = nuLabel(C.destiny.x);
+  while (ctx.measureText(dl).width > R * 1.35) { fs *= 0.9; ctx.font = `800 ${fs}px ${PO_FONT}`; }
+  ctx.fillText(dl, cx, cy);
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = T.dim; ctx.font = `600 ${u * 1.9}px ${PO_FONT}`;
+  poSpaced(ctx, "ЧИСЛО ДОЛІ", cx, cy + R + u * 4.6, u * 0.42);
+
+  /* four satellite numbers */
+  const sat = [[C.bf.x, "СИЛА НАРОДЖЕННЯ"], [C.heart.x, "ЧИСЛО СЕРЦЯ"], [C.appearance.x, "ЗОВНІШНІЙ ВИГЛЯД"], [C.reality, "РЕАЛЬНІСТЬ"]];
+  const sy = cy + R + u * 16, sr = Math.min(W * 0.082, u * 8.2), step = (W - u * 22) / 4;
+  sat.forEach(([x, cap], i) => {
+    const sx = u * 11 + step * (i + 0.5);
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 2 * Math.PI);
+    ctx.strokeStyle = T.ring + "99"; ctx.lineWidth = u * 0.24; ctx.stroke();
+    ctx.fillStyle = T.acc; ctx.textBaseline = "middle";
+    let f2 = sr * 0.95; ctx.font = `800 ${f2}px ${PO_FONT}`;
+    while (ctx.measureText(nuLabel(x)).width > sr * 1.4) { f2 *= 0.9; ctx.font = `800 ${f2}px ${PO_FONT}`; }
+    ctx.fillText(nuLabel(x), sx, sy);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = T.dim; ctx.font = `600 ${u * 1.25}px ${PO_FONT}`;
+    const words = cap.split(" ");
+    words.forEach((w, k) => ctx.fillText(w, sx, sy + sr + u * (2.6 + k * 1.8)));
+  });
+
+  /* name and date */
+  let y = sy + sr + u * 13.5;
+  ctx.fillStyle = T.fg;
+  let ns = u * 5.2; ctx.font = `800 ${ns}px ${PO_FONT}`;
+  while (ctx.measureText(C.name).width > W - u * 16 && ns > u * 2) { ns *= 0.94; ctx.font = `800 ${ns}px ${PO_FONT}`; }
+  ctx.fillText(C.name, W / 2, y);
+  y += u * 3.6;
+  ctx.fillStyle = T.dim; ctx.font = `500 ${u * 2.1}px ${PO_FONT}`;
+  ctx.fillText(fmtDate(C.d, C.m, C.y), W / 2, y);
+
+  /* a short reading */
+  y += u * 7;
+  ctx.strokeStyle = T.ring + "55"; ctx.lineWidth = u * 0.14;
+  ctx.beginPath(); ctx.moveTo(W / 2 - u * 14, y - u * 2.6); ctx.lineTo(W / 2 + u * 14, y - u * 2.6); ctx.stroke();
+  const v = C.destiny.x.master || C.destiny.x.v;
+  const txt = o.text === "core" ? NU_CORE[v].e : shFirst(NU_POS.destiny.x[v], 2);
+  ctx.fillStyle = T.fg; ctx.font = `400 ${u * 2.3}px ${PO_FONT}`;
+  for (const ln of shWrap(ctx, txt, W - u * 22)) { ctx.fillText(ln, W / 2, y); y += u * 3.3; }
+}
+
+async function poRender(C, o, s, maxSide) {
+  let W = Math.round(s.w * s.dpi), H = Math.round(s.h * s.dpi);
+  if (maxSide) { const k = maxSide / Math.max(W, H); W = Math.round(W * k); H = Math.round(H * k); }
+  const cv = document.createElement("canvas");
+  cv.width = W; cv.height = H;
+  drawPoster(cv.getContext("2d"), W, H, C, o);
+  return cv;
+}
+
+/* ---------- pendant: SVG outline for a laser cutter ---------- */
+function pendantSVG(C, dia) {
+  const r = dia / 2, hole = 2.2, ring = r - 4.2;
+  const v = nuLabel(C.destiny.x);
+  const first = (C.parts[1] || C.parts[0] || "").toUpperCase();
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${dia}mm" height="${dia + 8}mm" viewBox="0 0 ${dia} ${dia + 8}">
+  <g fill="none" stroke="#000" stroke-width="0.1">
+    <circle cx="${r}" cy="${r + 8}" r="${r}"/>
+    <circle cx="${r}" cy="${4}" r="${hole}"/>
+  </g>
+  <g fill="#000" stroke="none" text-anchor="middle" font-family="Georgia,serif">
+    <circle cx="${r}" cy="${r + 8}" r="${ring}" fill="none" stroke="#000" stroke-width="0.35"/>
+    <text x="${r}" y="${r + 8 + r * 0.34}" font-size="${r * 0.95}" font-weight="700">${esc(v)}</text>
+    <text x="${r}" y="${r + 8 + ring * 0.72}" font-size="${r * 0.2}" letter-spacing="${r * 0.04}">${esc(first)}</text>
+    <text x="${r}" y="${r + 8 - ring * 0.62}" font-size="${r * 0.16}" letter-spacing="${r * 0.03}">${C.d}.${String(C.m).padStart(2, "0")}.${C.y}</text>
+  </g>
+</svg>`;
+}
+
+/* ---------- magnet: round colour print ---------- */
+function drawMagnet(C, dia, dpi) {
+  const px = Math.round(dia / 25.4 * dpi);
+  const cv = document.createElement("canvas");
+  cv.width = px; cv.height = px;
+  const ctx = cv.getContext("2d"), u = px / 100, c = px / 2;
+  const g = ctx.createRadialGradient(c, c * 0.8, px * 0.05, c, c, c);
+  g.addColorStop(0, "#1b2450"); g.addColorStop(1, "#070c1c");
+  ctx.fillStyle = g; ctx.fillRect(0, 0, px, px);
+  ctx.textAlign = "center";
+  ctx.strokeStyle = "#e7bd5c"; ctx.lineWidth = u * 1.1;
+  ctx.beginPath(); ctx.arc(c, c, c - u * 4, 0, 2 * Math.PI); ctx.stroke();
+  ctx.fillStyle = "#f6d991"; ctx.textBaseline = "middle";
+  let fs = px * 0.34; ctx.font = `800 ${fs}px ${PO_FONT}`;
+  const v = nuLabel(C.destiny.x);
+  while (ctx.measureText(v).width > px * 0.46) { fs *= 0.9; ctx.font = `800 ${fs}px ${PO_FONT}`; }
+  ctx.fillText(v, c, c - u * 4);
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#cfd3ff"; ctx.font = `600 ${u * 6.4}px ${PO_FONT}`;
+  poSpaced(ctx, "ЧИСЛО ДОЛІ", c, c + u * 16, u * 1.1);
+  ctx.fillStyle = "#f3f1fb"; ctx.font = `700 ${u * 8}px ${PO_FONT}`;
+  const nm = (C.parts[1] || C.parts[0] || "").toUpperCase();
+  ctx.fillText(nm, c, c + u * 29);
+  ctx.fillStyle = "#9aa0c4"; ctx.font = `500 ${u * 5.6}px ${PO_FONT}`;
+  ctx.fillText(`${C.d}.${String(C.m).padStart(2, "0")}.${C.y}`, c, c + u * 37);
+  return cv;
+}
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ul = a => `<ul class="l">${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
+const capf = s => String(s || "").charAt(0).toUpperCase() + String(s || "").slice(1);
+/* Ukrainian plural of "число" after a count. */
+const numWord = n => n === 1 ? "числа" : n < 5 ? "чисел" : "чисел";
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("nu_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("nu_" + k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem("nu_" + k); } catch (e) {} }
+};
+
+const MON = ["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
+const MONG = ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const fmtDate = (d, m, y) => `${d} ${MONG[m - 1]} ${y}`;
+
+/* Age in whole years on a given date. */
+function ageOn(C, now) {
+  let a = now.getFullYear() - C.y;
+  const bd = new Date(now.getFullYear(), C.m - 1, C.d);
+  if (now < bd) a--;
+  return a;
+}
+
+/* ---------- profiles ---------- */
+let PROF = store.get("prof", []);
+let CUR = store.get("cur", 0);
+const saveProf = () => { store.set("prof", PROF); store.set("cur", CUR); };
+const curProf = () => PROF[CUR] || null;
+
+/* Chart of the active profile, cached by its data. */
+let _chart = null, _chartKey = "";
+function chart() {
+  const p = curProf();
+  if (!p) return null;
+  const k = [p.name, p.d, p.m, p.y].join("|");
+  if (k !== _chartKey) { _chart = nuChart(p.name, p.d, p.m, p.y); _chartKey = k; }
+  return _chart;
+}
+
+/* ---------- sheet ---------- */
+function openSheet(title, html) {
+  $("sh-t").innerHTML = title;
+  $("sh-b").innerHTML = html;
+  $("sheet").classList.add("on");
+  $("sh-b").scrollTop = 0;
+}
+const closeSheet = () => $("sheet").classList.remove("on");
+
+/* Two-tap confirmation: WebView dialogs are unreliable, so the button asks twice. */
+let ARM = null;
+function sure(key, label) {
+  if (ARM === key) { ARM = null; return true; }
+  ARM = key;
+  toast(`Натисніть ще раз, щоб ${label}`);
+  setTimeout(() => { if (ARM === key) ARM = null; }, 4000);
+  return false;
+}
+let _toastT = null;
+function toast(t) {
+  let e = $("toast");
+  if (!e) {
+    e = document.createElement("div");
+    e.id = "toast";
+    e.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;background:#1c2350;border:1px solid #ffffff22;color:#eceaf6;padding:10px 16px;border-radius:14px;font:600 13.5px Manrope,system-ui,sans-serif;box-shadow:0 8px 24px #0008;max-width:88vw;text-align:center";
+    document.body.appendChild(e);
+  }
+  e.textContent = t;
+  e.style.display = "block";
+  clearTimeout(_toastT);
+  _toastT = setTimeout(() => { e.style.display = "none"; }, 2600);
+}
+
+/* ---------- number badge and shared bits ---------- */
+const badge = (x, cls) => `<div class="num ${cls || ""}">${x.v}</div>`;
+const mark = x => (x.master ? `<span class="pill gold">майстер-число ${x.master}</span>` : "") +
+                  (x.karmic ? `<span class="pill red">кармічне ${x.karmic}</span>` : "");
+
+/* The chain of sums, shown as "28 → 1". */
+const chainStr = x => x.chain.join(" → ");
+
+function coreCard(v, extra) {
+  const c = NU_CORE[v];
+  if (!c) return "";
+  return `<div class="row" style="align-items:flex-start;gap:12px"><div class="num">${c.n === "Одинадцять" ? 11 : c.n === "Двадцять два" ? 22 : v}</div>
+    <div><b style="font-size:15.5px">${c.n} — ${c.t}</b><div class="small mute" style="margin-top:2px">${c.e}</div></div></div>
+    <p class="small" style="margin-top:10px"><b>Сильний бік.</b> ${c.p}</p>
+    <p class="small"><b>Тінь.</b> ${c.m}</p>${extra || ""}`;
+}
+
+/* ---------- profile chips ---------- */
+function profChips() {
+  if (!PROF.length) return "";
+  return `<div class="prof" style="margin-bottom:10px">${PROF.map((p, i) =>
+    `<button data-p="${i}" class="${i === CUR ? "on" : ""}">${esc(p.name.split(/\s+/)[0] || "Карта")}</button>`).join("")}
+    <button data-p="new">＋</button></div>`;
+}
+function bindProf(root) {
+  (root || document).querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+    if (b.dataset.p === "new") { profForm(null); return; }
+    CUR = +b.dataset.p; saveProf(); render();
+  });
+}
+
+/* ---------- profile form ---------- */
+function profForm(idx) {
+  const p = idx === null ? { name: "", d: "", m: "", y: "" } : PROF[idx];
+  openSheet(idx === null ? "＋ Нова карта" : "✎ Змінити карту", `
+    <label class="f">Повне ім'я як у свідоцтві про народження</label>
+    <input id="pf-name" value="${esc(p.name)}" placeholder="Прізвище Ім'я По батькові" autocomplete="off">
+    <p class="tiny mute" style="margin-top:4px">Саме ім'я при народженні, а не теперішнє чи вживане. Якщо прізвище змінювалося, рахуйте за первісним.</p>
+    <label class="f">Дата народження</label>
+    <div class="row">
+      <input id="pf-d" type="number" min="1" max="31" inputmode="numeric" value="${p.d || ""}" placeholder="день" style="flex:1">
+      <select id="pf-m" style="flex:1.4">${MON.map((n, i) => `<option value="${i + 1}" ${+p.m === i + 1 ? "selected" : ""}>${n}</option>`).join("")}</select>
+      <input id="pf-y" type="number" min="1900" max="2100" inputmode="numeric" value="${p.y || ""}" placeholder="рік" style="flex:1.1">
+    </div>
+    <div class="row" style="margin-top:14px;gap:8px">
+      <button class="btn" id="pf-ok" style="flex:1">Зберегти</button>
+      ${idx !== null ? `<button class="btn sec" id="pf-del">🗑</button>` : ""}
+    </div>`);
+  $("pf-ok").onclick = () => {
+    const name = $("pf-name").value.trim();
+    const d = +$("pf-d").value, m = +$("pf-m").value, y = +$("pf-y").value;
+    if (nuParts(name).length < 1) { toast("Впишіть ім'я українськими літерами"); return; }
+    if (!(d >= 1 && d <= 31) || !(y >= 1900 && y <= 2100)) { toast("Перевірте дату народження"); return; }
+    const dim = new Date(y, m, 0).getDate();
+    if (d > dim) { toast(`У цьому місяці ${dim} днів`); return; }
+    const rec = { name, d, m, y };
+    if (idx === null) { PROF.push(rec); CUR = PROF.length - 1; } else PROF[idx] = rec;
+    saveProf(); _chartKey = ""; closeSheet(); render();
+  };
+  if (idx !== null) $("pf-del").onclick = () => {
+    if (!sure("delprof" + idx, "видалити цю карту")) return;
+    PROF.splice(idx, 1); if (CUR >= PROF.length) CUR = Math.max(0, PROF.length - 1);
+    saveProf(); _chartKey = ""; closeSheet(); render();
+  };
+}
+
+/* ---------- navigation ---------- */
+let VIEW = "today";
+function render() {
+  const fn = { today: viewToday, chart: viewChart, stages: viewStages, ref: viewRef, prod: viewProd }[VIEW];
+  const el = $("v-" + VIEW);
+  el.innerHTML = fn ? fn() : "";
+  if (fn && fn.bind_) fn.bind_();
+  bindProf(el);
+  window.scrollTo(0, 0);
+}
+function go(v) {
+  VIEW = v;
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  render();
+}
+
+/* ---------- view: today ---------- */
+function viewToday() {
+  const now = new Date();
+  const Y = now.getFullYear(), M = now.getMonth() + 1, D = now.getDate();
+  const uni = nuUniversalDay(Y, M, D);
+  const C = chart();
+  let head = `<div class="card"><h2>☀ ${D} ${MONG[M - 1]} ${Y}</h2>
+    <div class="row" style="gap:12px;align-items:center">${badge(uni, "t")}
+      <div><b>День ${uni.v} для всіх</b><div class="small mute">${NU_PD[uni.v]}</div></div></div>
+    <p class="tiny mute" style="margin-top:8px">Це загальне число доби: ${nuVal(M).v} (місяць) + ${nuVal(D).v} (день) + ${nuVal(nuDigits(Y)).v} (рік) = ${chainStr(uni)}.</p></div>`;
+
+  if (!C) return head + `<div class="card"><h2>✦ Ваша карта</h2>
+    <p class="small">Щоб побачити персональні числа — рік, місяць і день, — впишіть ім'я та дату народження.</p>
+    <button class="btn" data-p="new" style="margin-top:4px">＋ Скласти карту</button></div>` + discCard();
+
+  const py = nuPersonalYear(C.bf, Y), pm = nuPersonalMonth(py, M), pd = nuPersonalDay(py, M, D);
+  const age = ageOn(C, now), st = nuStageAt(C.stages, age), si = C.stages.indexOf(st);
+  const h = now.getHours(), band = NU_HOURS.findIndex(b => h >= b[0] && h < b[1]);
+  const hourStage = band >= 0 && band < 3 ? C.stages[band] : null;
+
+  return profChips() + head + `
+  <div class="card"><h2>✦ ${esc(C.parts[1] || C.parts[0])} — сьогодні</h2>
+    <div class="posrow" data-n="py"><div class="num">${py.v}</div><div><b>Персональний рік ${nuLabel(py)}</b><small>${NU_PY[py.master || py.v].split(".")[0]}.</small></div><div class="ch">›</div></div>
+    <div class="posrow" data-n="pm"><div class="num sm t">${pm.v}</div><div><b>Місяць ${nuLabel(pm)}</b><small>${NU_PM[pm.v]}</small></div><div class="ch">›</div></div>
+    <div class="posrow" data-n="pd"><div class="num sm t">${pd.v}</div><div><b>Ваш день ${nuLabel(pd)}</b><small>${NU_PD[pd.v]}</small></div><div class="ch">›</div></div>
+  </div>
+  <div class="card"><h2>⌛ Де ви зараз</h2>
+    <div class="row" style="gap:12px;align-items:flex-start"><div class="num">${st.x.v}</div>
+      <div><b>${si + 1}-й етап життя — число ${nuLabel(st.x)}</b>
+      <div class="small mute">${st.to === null ? `з ${st.from} років і далі` : `${st.from}–${st.to} років`} · вам ${age}</div></div></div>
+    <p class="small" style="margin-top:10px">${NU_STAGE[st.x.v]}</p>
+    <p class="small"><b>Виклик цього періоду:</b> число ${C.challenges.all[si]}. ${NU_CHAL[C.challenges.all[si]].split(".")[0]}.</p>
+    ${hourStage ? `<p class="tiny mute">Доба теж поділена між трьома першими етапами по 8 годин. Зараз, о ${String(h).padStart(2, "0")}:00, діє етап з числом ${hourStage.x.v}.</p>` : `<p class="tiny mute">Останній етап збігається з місячним ритмом, тому за годинами доби не розподіляється.</p>`}
+    <button class="btn sec sm" id="t-stages" style="margin-top:8px">Усі етапи →</button></div>` + discCard();
+}
+viewToday.bind_ = () => {
+  const C = chart(); if (!C) return;
+  const now = new Date(), Y = now.getFullYear(), M = now.getMonth() + 1, D = now.getDate();
+  const py = nuPersonalYear(C.bf, Y);
+  const open = {
+    py: () => openSheet(`✦ Персональний рік ${nuLabel(py)}`, coreCard(py.master || py.v,
+      `<p class="small"><b>Цей рік для вас.</b> ${NU_PY[py.master || py.v]}</p>
+       <p class="tiny mute">Рахунок: ${C.bf.dd.v} (день народження) + ${C.bf.mm.v} (місяць народження) + ${nuVal(nuDigits(Y)).v} (${Y}) = ${chainStr(py)}. Рік змінюється у ваш день народження.</p>`)),
+    pm: () => { const pm = nuPersonalMonth(py, M); openSheet(`✦ Місяць ${nuLabel(pm)}`, coreCard(pm.v,
+      `<p class="small"><b>Цей місяць.</b> ${NU_PM[pm.v]}</p>
+       <p class="tiny mute">Рахунок: ${py.v} (персональний рік) + ${nuVal(M).v} (${MON[M - 1]}) = ${chainStr(pm)}.</p>`)); },
+    pd: () => { const pd = nuPersonalDay(py, M, D); openSheet(`✦ Ваш день ${nuLabel(pd)}`, coreCard(pd.v,
+      `<p class="small"><b>Цей день.</b> ${NU_PD[pd.v]}</p>
+       <p class="tiny mute">Рахунок: ${nuVal(M).v} (місяць) + ${nuVal(D).v} (день) + ${py.v} (персональний рік) = ${chainStr(pd)}.</p>`)); }
+  };
+  document.querySelectorAll("#v-today [data-n]").forEach(e => e.onclick = () => open[e.dataset.n]());
+  const b = $("t-stages"); if (b) b.onclick = () => go("stages");
+};
+
+const discCard = () => `<div class="disc">Нумерологія не є наукою й нічого не передбачає. Карта — це впорядкований привід подумати про себе; рішень про здоров'я, гроші чи стосунки на підставі чисел ухвалювати не варто.</div>`;
+
+/* ---------- letter table of a name ---------- */
+function letterStrip(part) {
+  const rows = [...part.toUpperCase()].filter(ch => NU_NUM[ch] !== undefined)
+    .map(ch => ({ ch, n: NU_NUM[ch], v: "АЕЄИІЇОУЮЯ".includes(ch) }));
+  return `<div class="lt">${rows.map(r => `<span class="${r.v ? "v" : ""}">${r.ch}<u>${r.n}</u></span>`).join("")}</div>`;
+}
+
+/* ---------- intensification level versus the Ukrainian norm ---------- */
+function intLevel(C, n) {
+  const len = Object.values(C.counts).reduce((a, b) => a + b, 0) || 1;
+  const exp = NU_BASE[n] * len / NU_BASE_LEN;
+  const c = C.counts[n];
+  if (c === 0 || c < exp * 0.5) return { k: "lo", exp, c };
+  if (c > exp * 1.6) return { k: "hi", exp, c };
+  return { k: "mid", exp, c };
+}
+const planeLvl = expr => NU_PLANE_LVL.find(l => expr >= l[0] && expr <= l[1]) || NU_PLANE_LVL[2];
+
+/* ---------- view: chart ---------- */
+function viewChart() {
+  const C = chart();
+  if (!C) return `<div class="card"><h2>✦ Моя карта</h2>
+    <p class="small">Карта складається з двох джерел: повного імені при народженні та дати народження.</p>
+    <button class="btn" data-p="new">＋ Скласти карту</button></div>` + discCard();
+
+  const pos = [["force", C.bf.x], ["destiny", C.destiny.x], ["heart", C.heart.x], ["look", C.appearance.x], ["real", C.reality]];
+  const len = Object.values(C.counts).reduce((a, b) => a + b, 0);
+  const maxC = Math.max(...Object.values(C.counts), 1);
+  const domPlane = [...C.planes].sort((a, b) => b.expr - a.expr)[0];
+
+  return profChips() + `
+  <div class="card"><h2>✦ ${esc(C.name)}</h2>
+    <div class="small mute">Народження: ${fmtDate(C.d, C.m, C.y)} · ${C.parts.length} ${C.parts.length === 1 ? "частина" : C.parts.length < 5 ? "частини" : "частин"} імені, ${len} літер</div>
+    <button class="btn sec sm" id="c-edit" style="margin-top:10px">✎ Змінити дані</button></div>
+
+  <div class="card"><h2>◈ Головні числа</h2>
+    ${pos.map(([k, x]) => `<div class="posrow" data-pos="${k}">
+      <div class="num ${k === "heart" || k === "look" ? "t" : ""}">${x.v}</div>
+      <div><b>${NU_POS[k].t} ${nuLabel(x)}</b><small>${NU_CORE[x.master || x.v].t} · ${NU_POS[k].src}</small></div>
+      <div class="ch">›</div></div>`).join("")}
+    <p class="tiny mute" style="margin-top:8px">Натисніть будь-яке число, щоб побачити тлумачення й розрахунок.</p></div>
+
+  <div class="card"><h2>▦ Ім'я по літерах</h2>
+    ${C.destiny.per.map((p, i) => `<h3>${esc(p.part)}</h3>${letterStrip(p.part)}
+      <div class="small mute">усі літери ${chainStr(p.x)} · голосні ${chainStr(C.heart.per[i].x)} · приголосні ${chainStr(C.appearance.per[i].x)}</div>`).join("")}
+    <p class="tiny mute" style="margin-top:8px">Бірюзовим позначено голосні. Кожна частина імені зводиться окремо, і лише потім суми додаються — так вимагає система.</p></div>
+
+  <div class="card"><h2>◎ Плани вираження</h2>
+    <div class="bars">${C.planes.map(p => { const lvl = planeLvl(p.expr), w = Math.min(100, p.expr / Math.max(1, len) * 260);
+      return `<div class="barrow" data-plane="${p.id}" style="cursor:pointer"><span>${NU_PLANE_INFO[p.id].g}</span>
+        <div><div class="bar ${lvl[2] === "сильний" || lvl[2] === "переважний" ? "hi" : ""}"><i style="width:${w}%"></i></div>
+        <div class="tiny mute" style="margin-top:2px">${NU_PLANE_INFO[p.id].t} · ${lvl[2]} · підсумок ${nuLabel(p.x)}</div></div>
+        <span style="text-align:right;font-weight:800">${p.expr}</span></div>`; }).join("")}</div>
+    <p class="small"><b>Переважає ${NU_PLANE_INFO[domPlane.id].t.toLowerCase()}.</b> ${NU_PLANE_INFO[domPlane.id].d}</p></div>
+
+  <div class="card"><h2>⁘ Повтори чисел в імені</h2>
+    <div class="bars">${[1,2,3,4,5,6,7,8,9].map(n => { const L = intLevel(C, n);
+      return `<div class="barrow" data-int="${n}" style="cursor:pointer"><span style="font-weight:800;color:var(--gold2)">${n}</span>
+        <div><div class="bar ${L.k === "hi" ? "hi" : ""}"><i style="width:${C.counts[n] / maxC * 100}%"></i></div>
+        <div class="tiny mute" style="margin-top:2px">${C.counts[n]} ${C.counts[n] === 1 ? "раз" : C.counts[n] >= 2 && C.counts[n] <= 4 ? "рази" : "разів"} · норма ${L.exp.toFixed(1)} · ${L.k === "hi" ? "більше за норму" : L.k === "lo" ? "менше за норму" : "у межах норми"}</div></div>
+        <span style="text-align:right;font-weight:800">${C.counts[n]}</span></div>`; }).join("")}</div>
+    <p class="tiny mute">Норма порахована на вибірці з 55 680 поєднань поширених українських прізвищ, імен і по батькові. Книжкові норми складені для англійських імен і для української не підходять.</p></div>
+
+  <div class="card"><h2>⬢ До чого є хист</h2>
+    ${NU_APT.map(a => { const s = a.nums.reduce((t, n) => t + C.counts[n], 0), e = a.nums.reduce((t, n) => t + NU_BASE[n] * len / NU_BASE_LEN, 0);
+      const strong = s > e * 1.25;
+      return `<div class="row" style="align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #ffffff0d">
+        <div class="num sm ${strong ? "" : "t"}" style="opacity:${strong ? 1 : .55}">${a.nums.join("")}</div>
+        <div><b style="font-size:14.5px">${a.t} ${strong ? '<span class="pill gold">виражено</span>' : ""}</b>
+        <div class="small mute">${a.d}</div></div></div>`; }).join("")}</div>
+
+  <div class="card"><h2>⚑ Прихований виклик</h2>
+    <div class="row" style="gap:12px;align-items:flex-start"><div class="num">${C.challenges.main}</div>
+      <div><b>${NU_CHAL_KIND[C.challenges.kind].t} ${C.challenges.main}</b>
+      <div class="small mute">${NU_CHAL_KIND[C.challenges.kind].d}</div></div></div>
+    <p class="small" style="margin-top:10px">${NU_CHAL[C.challenges.main]}</p>
+    <h3>За періодами життя</h3>
+    <div class="tw"><table class="t"><tr><th>Період</th><th>Вік</th><th>Виклик</th></tr>
+      ${C.stages.map((s, i) => `<tr><td>${i + 1}-й</td><td>${s.to === null ? s.from + "+" : s.from + "–" + s.to}</td><td><b>${C.challenges.all[i]}</b> ${esc(NU_CHAL[C.challenges.all[i]].split(".")[0])}</td></tr>`).join("")}</table></div>
+    <p class="tiny mute">Рахунок: ${C.bf.dd.v} (день), ${C.bf.mm.v} (місяць), ${C.bf.yy.v} (рік); різниці — ${C.challenges.all.join(", ")}.</p></div>
+
+  ${conclusion(C)}
+
+  <div class="card"><h2>🖨 Карта на друк</h2>
+    <p class="small">Повна карта з описами на аркуші А4 — щоб роздрукувати або надіслати.</p>
+    <button class="btn" id="c-print">Зробити аркуш А4</button></div>` + discCard();
+}
+viewChart.bind_ = () => {
+  const C = chart(); if (!C) return;
+  const b = $("c-edit"); if (b) b.onclick = () => profForm(CUR);
+  document.querySelectorAll("#v-chart [data-pos]").forEach(e => e.onclick = () => posSheet(C, e.dataset.pos));
+  document.querySelectorAll("#v-chart [data-plane]").forEach(e => e.onclick = () => planeSheet(C, e.dataset.plane));
+  document.querySelectorAll("#v-chart [data-int]").forEach(e => e.onclick = () => intSheet(C, +e.dataset.int));
+  const p = $("c-print"); if (p) p.onclick = () => makeSheetA4(C);
+  const cp = $("c-copy"); if (cp) cp.onclick = () => {
+    const t = $("sum-txt").value;
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast("Висновок скопійовано"), () => toast("Не вдалося скопіювати"));
+    else { const a = $("sum-txt"); a.style.display = "block"; a.select(); document.execCommand("copy"); a.style.display = "none"; toast("Висновок скопійовано"); }
+  };
+};
+
+/* ---------- sheets for a position, a plane, a repeated number ---------- */
+function posSheet(C, k) {
+  const P = NU_POS[k];
+  const x = { force: C.bf.x, destiny: C.destiny.x, heart: C.heart.x, look: C.appearance.x, real: C.reality }[k];
+  const v = x.master || x.v;
+  let calc = "";
+  if (k === "force") calc = `${C.bf.dd.v} (день ${C.d}) + ${C.bf.mm.v} (місяць ${C.m}) + ${C.bf.yy.v} (рік ${C.y}) = ${chainStr(x)}`;
+  else if (k === "real") calc = `${C.destiny.x.v} (число долі) + ${C.bf.x.v} (сила народження) = ${chainStr(x)}`;
+  else {
+    const per = { destiny: C.destiny.per, heart: C.heart.per, look: C.appearance.per }[k];
+    calc = per.map(p => `${esc(p.part)} ${chainStr(p.x)}`).join(" · ") + ` → разом ${chainStr(x)}`;
+  }
+  openSheet(`${P.g} ${P.t} ${nuLabel(x)}`, `
+    <p class="small mute">${P.d}</p>
+    ${coreCard(v)}
+    <h3 style="color:var(--gold2);margin-top:14px">Що це означає у цій позиції</h3>
+    <p class="small">${P.x[v]}</p>
+    ${x.karmic ? `<div class="warn">${NU_KARMIC[x.karmic]}</div>` : ""}
+    ${mark(x)}
+    <p class="tiny mute" style="margin-top:10px"><b>Розрахунок.</b> ${calc}</p>`);
+}
+function planeSheet(C, id) {
+  const p = C.planes.find(q => q.id === id), I = NU_PLANE_INFO[id], lvl = planeLvl(p.expr);
+  openSheet(`${I.g} ${I.t}`, `
+    <p class="small mute">${I.d}</p>
+    <div class="row" style="gap:12px;align-items:flex-start;margin:10px 0"><div class="num t">${p.expr}</div>
+      <div><b>Вираженість ${lvl[2]}</b><div class="small mute">${lvl[3]}</div></div></div>
+    <p class="small"><b>Підсумок плану — ${nuLabel(p.x)}.</b> ${NU_CORE[p.x.master || p.x.v].e}</p>
+    <p class="tiny mute">Числа плану: ${I.nums}. У вашому імені ${p.parts.map(q => `${q.c} × ${q.n}`).join(" + ") || "їх немає"}${p.parts.length ? ` = ${chainStr(p.x)}` : ""}.</p>`);
+}
+function intSheet(C, n) {
+  const L = intLevel(C, n);
+  openSheet(`⁘ Число ${n} в імені — ${C.counts[n]} ${C.counts[n] === 1 ? "раз" : "разів"}`, `
+    ${coreCard(n)}
+    <h3 style="color:var(--gold2);margin-top:14px">Скільки його у вас</h3>
+    <p class="small">${NU_INTENS[n][L.k]}</p>
+    <p class="tiny mute">У вашому імені ${C.counts[n]}, середнє для українського ПІБ такої довжини — ${L.exp.toFixed(1)}.</p>`);
+}
+
+/* ---------- plain-language conclusion ---------- */
+function conclusion(C) {
+  const now = new Date(), Y = now.getFullYear();
+  const age = ageOn(C, now), st = nuStageAt(C.stages, age), si = C.stages.indexOf(st);
+  const py = nuPersonalYear(C.bf, Y);
+  const len = Object.values(C.counts).reduce((a, b) => a + b, 0);
+  const domPlane = [...C.planes].sort((a, b) => b.expr - a.expr)[0];
+  const hi = [1,2,3,4,5,6,7,8,9].filter(n => intLevel(C, n).k === "hi");
+  const lo = [1,2,3,4,5,6,7,8,9].filter(n => intLevel(C, n).k === "lo");
+  const apt = NU_APT.filter(a => a.nums.reduce((t, n) => t + C.counts[n], 0) >
+    a.nums.reduce((t, n) => t + NU_BASE[n] * len / NU_BASE_LEN, 0) * 1.25);
+  const fv = C.bf.x.master || C.bf.x.v, dv = C.destiny.x.master || C.destiny.x.v;
+  const hv = C.heart.x.master || C.heart.x.v, lv = C.appearance.x.master || C.appearance.x.v;
+  const rv = C.reality.master || C.reality.v;
+  const first = C.parts[1] || C.parts[0];
+
+  const who = `Від народження ваше число — ${nuLabel(C.bf.x)}, ${NU_CORE[fv].t.toLowerCase()}: ${NU_CORE[fv].p.toLowerCase().replace(/\.$/, "")}. Завдання життя дає інше — ${nuLabel(C.destiny.x)}: ${NU_POS.destiny.x[dv].split(".")[0].replace(/^Ваше завдання — /, "").toLowerCase()}.`;
+  const want = hv === lv
+    ? `Те, чого ви хочете, і те, яким вас бачать, збігається — число ${nuLabel(C.heart.x)}. Ви майже не граєте ролі: люди бачать вас таким, який ви є всередині.`
+    : `Усередині вас веде число ${nuLabel(C.heart.x)} — ${NU_POS.heart.x[hv].split(".")[0].toLowerCase()}. А ось бачать вас інакше, як число ${nuLabel(C.appearance.x)}: ${NU_POS.look.x[lv].split(".")[0].toLowerCase()}. Звідси й непорозуміння: від вас часто чекають не того, чого ви самі хочете.`;
+  const made = `Найсильніше у вас ${NU_PLANE_INFO[domPlane.id].t.toLowerCase()} (${domPlane.expr} з ${len} літер).` +
+    (hi.length ? ` Понад норму ${hi.length === 1 ? "повторюється число" : "повторюються числа"} ${hi.join(", ")} — ${hi.map(n => NU_CORE[n].t.toLowerCase()).join("; ")}.` : "") +
+    (lo.length ? ` Бракує ${numWord(lo.length)} ${lo.join(", ")}: ці риси доводиться добирати свідомо.` : "");
+  const chal = `${NU_CHAL_KIND[C.challenges.kind].t.toLowerCase()} — число ${C.challenges.main}. ${NU_CHAL[C.challenges.main]}`;
+  const nowTxt = `Вам ${age}, іде ${si + 1}-й етап життя з числом ${nuLabel(st.x)} (${st.to === null ? "з " + st.from + " років і далі" : st.from + "–" + st.to + " років"}). ${NU_STAGE[st.x.v]} У ${Y} році ваше персональне число — ${nuLabel(py)}: ${NU_PY[py.master || py.v].toLowerCase()}`;
+  const aptTxt = apt.length ? apt.map(a => a.t.toLowerCase()).join("; ") : "яскраво вираженого ухилу немає — багато залежить від вибору й обставин";
+  const goal = `${NU_POS.real.x[rv]}`;
+
+  const txt = [
+    `НУМЕРОЛОГІЧНИЙ ВИСНОВОК — ${C.name}`,
+    `Народження: ${fmtDate(C.d, C.m, C.y)}`,
+    `Хто ви. ${who}`,
+    `Чого хочете і яким вас бачать. ${want}`,
+    `З чого зроблений характер. ${made}`,
+    `Головна трудність. ${capf(chal)}`,
+    `До чого є хист: ${aptTxt}.`,
+    `Де ви зараз. ${nowTxt}`,
+    `Куди все приходить. ${goal}`,
+    `Нумерологія не є наукою й нічого не передбачає. Це впорядкований привід подумати про себе, не більше.`
+  ].join("\n\n");
+
+  return `<div class="card" style="border-color:#e7bd5c66;box-shadow:0 0 0 1px #e7bd5c33,0 8px 24px #0006">
+    <h2>💬 Висновок простою мовою</h2>
+    <p class="small"><b>Хто ви.</b> ${who}</p>
+    <p class="small"><b>Чого хочете і яким вас бачать.</b> ${want}</p>
+    <p class="small"><b>З чого зроблений характер.</b> ${made}</p>
+    <p class="small"><b>Головна трудність.</b> ${capf(chal)}</p>
+    <p class="small"><b>До чого є хист.</b> ${capf(aptTxt)}.</p>
+    <p class="small"><b>Де ви зараз.</b> ${nowTxt}</p>
+    <p class="small"><b>Куди все приходить.</b> ${goal}</p>
+    <p class="tiny mute">Нумерологія не є наукою й нічого не передбачає. Це впорядкований привід подумати про себе, не більше.</p>
+    <button class="btn sm sec" id="c-copy">📋 Копіювати висновок</button></div>
+    <textarea id="sum-txt" style="display:none">${esc(txt)}</textarea>`;
+}
+
+/* ---------- view: stages ---------- */
+function viewStages() {
+  const C = chart();
+  if (!C) return `<div class="card"><h2>⌛ Етапи життя</h2>
+    <p class="small">Щоб побачити етапи й персональні роки, складіть карту.</p>
+    <button class="btn" data-p="new">＋ Скласти карту</button></div>` + discCard();
+  const now = new Date(), Y = now.getFullYear(), age = ageOn(C, now);
+  const st = nuStageAt(C.stages, age);
+  const years = [];
+  for (let k = -2; k <= 9; k++) {
+    const y = Y + k, a = y - C.y - (new Date(y, C.m - 1, C.d) > new Date(y, 11, 31) ? 1 : 0);
+    years.push({ y, py: nuPersonalYear(C.bf, y), age: y - C.y });
+  }
+  return profChips() + `
+  <div class="card"><h2>⌛ Чотири етапи життя</h2>
+    <p class="small mute">Перший етап закінчується у ${36 - C.bf.x.v} років (36 мінус сила народження ${C.bf.x.v}), далі кожен триває дев'ять років.</p>
+    <div class="tl">${C.stages.map((s, i) => `<div class="st ${s === st ? "now" : ""}">
+      <div class="dot">${s.x.v}</div>
+      <b>${i + 1}-й етап · число ${nuLabel(s.x)}${s === st ? " · зараз" : ""}</b>
+      <div class="small mute">${s.to === null ? `з ${s.from} років і далі` : `${s.from}–${s.to} років`} · виклик ${C.challenges.all[i]}</div>
+      <p class="small" style="margin:4px 0 0">${NU_STAGE[s.x.v]}</p></div>`).join("")}</div>
+    <p class="tiny mute">Числа етапів: день+місяць, день+рік, сума перших двох, місяць+рік — усі зведені до однієї цифри.</p></div>
+
+  <div class="card"><h2>✦ Персональні роки</h2>
+    <div class="tw"><table class="t"><tr><th>Рік</th><th>Вік</th><th>Число</th><th>Що це за рік</th></tr>
+      ${years.map(r => `<tr style="${r.y === Y ? "background:#e7bd5c14" : ""}">
+        <td>${r.y === Y ? "<b>" + r.y + "</b>" : r.y}</td><td>${r.age}</td>
+        <td><b style="color:var(--gold2)">${nuLabel(r.py)}</b></td>
+        <td>${esc(NU_PY[r.py.master || r.py.v].split(".")[0])}</td></tr>`).join("")}</table></div>
+    <p class="tiny mute">Персональний рік змінюється у день народження, а не 1 січня.</p></div>
+
+  <div class="card"><h2>▦ Персональні місяці ${Y}</h2>
+    <div class="tw"><table class="t"><tr><th>Місяць</th><th>Число</th><th>Чим добрий</th></tr>
+      ${MON.map((n, i) => { const pm = nuPersonalMonth(nuPersonalYear(C.bf, Y), i + 1);
+        return `<tr style="${i + 1 === now.getMonth() + 1 ? "background:#56d0c414" : ""}"><td>${capf(n)}</td>
+        <td><b style="color:var(--gold2)">${nuLabel(pm)}</b></td><td>${esc(NU_PM[pm.v])}</td></tr>`; }).join("")}</table></div></div>` + discCard();
+}
+
+/* ---------- view: reference ---------- */
+function viewRef() {
+  return `<div class="card"><h2>⌕ Довідник</h2>
+    <p class="small mute">Числа, таблиця літер і те, як усе це читається.</p></div>
+  <div class="card"><h2>◆ Значення чисел</h2>
+    ${[1,2,3,4,5,6,7,8,9,11,22].map(n => `<div class="posrow" data-core="${n}">
+      <div class="num ${n > 9 ? "t" : ""}">${n}</div>
+      <div><b>${NU_CORE[n].n} — ${NU_CORE[n].t}</b><small>${esc(NU_CORE[n].e.split(".")[0])}.</small></div>
+      <div class="ch">›</div></div>`).join("")}</div>
+  ${NU_REF.map(r => `<div class="card"><h2>${r.g} ${r.t}</h2>${r.b}</div>`).join("")}`;
+}
+viewRef.bind_ = () => {
+  document.querySelectorAll("#v-ref [data-core]").forEach(e => e.onclick = () => {
+    const n = +e.dataset.core;
+    openSheet(`${NU_CORE[n].g} ${NU_CORE[n].n}`, coreCard(n, `<h3 style="color:var(--gold2);margin-top:14px">У різних позиціях карти</h3>` +
+      ["force","destiny","heart","look","real"].map(k => NU_POS[k].x[n] ? `<p class="small"><b>${NU_POS[k].t}.</b> ${NU_POS[k].x[n]}</p>` : "").join("") +
+      (NU_STAGE[n] ? `<p class="small"><b>Як етап життя.</b> ${NU_STAGE[n]}</p>` : "") +
+      (NU_PY[n] ? `<p class="small"><b>Як персональний рік.</b> ${NU_PY[n]}</p>` : "")));
+  });
+  const abc = $("ref-abc");
+  if (abc) {
+    const cols = [[],[],[],[],[],[],[],[],[]];
+    [..."АБВГДЕЄЖЗИІЙКЛМНОПРСТУФХЦЧШЩЬЮЯ"].forEach(ch => cols[NU_NUM[ch] - 1].push(ch));
+    cols[NU_NUM["Г"] - 1].push("Ґ"); cols[NU_NUM["І"] - 1].push("Ї");
+    abc.innerHTML = `<div class="abc">${cols.map((_, i) => `<div class="h">${i + 1}</div>`).join("")}
+      ${cols.map(c => `<div class="c">${c.join("<br>")}</div>`).join("")}</div>`;
+  }
+  const km = $("ref-karm");
+  if (km) km.innerHTML = Object.keys(NU_KARMIC).map(k => `<p class="small"><b>${k}.</b> ${NU_KARMIC[k]}</p>`).join("");
+};
+
+/* ---------- view: print and products ---------- */
+let POOPT = store.get("poopt", { theme: "night", text: "dest", sizes: ["8x10"], jpg: true, pdf: true });
+const savePo = () => store.set("poopt", POOPT);
+
+function viewProd() {
+  const C = chart();
+  if (!C) return `<div class="card"><h2>🖨 Друк</h2>
+    <p class="small">Щоб роздрукувати карту, спочатку складіть її.</p>
+    <button class="btn" data-p="new">＋ Скласти карту</button></div>` + discCard();
+
+  return profChips() + `
+  <div class="card"><h2>📄 Аркуш А4</h2>
+    <p class="small">Повна карта з описами на одній сторінці: головні числа, ім'я по літерах, плани, виклик, етапи й поточний рік. Готується як JPG і PDF у 200 dpi.</p>
+    <button class="btn" id="p-a4">Зробити аркуш А4</button></div>
+
+  <div class="card"><h2>🖼 Постер</h2>
+    <p class="small">Оформлений постер із числом долі в центрі — для друку вдома або на продаж.</p>
+    <label class="f">Оформлення</label>
+    <div class="seg" id="p-theme">${Object.keys(PO_THEMES).map(k => `<button data-t="${k}" class="${POOPT.theme === k ? "on" : ""}">${PO_THEMES[k].n}</button>`).join("")}</div>
+    <label class="f">Текст унизу</label>
+    <div class="seg" id="p-text">
+      <button data-x="dest" class="${POOPT.text === "dest" ? "on" : ""}">Про завдання життя</button>
+      <button data-x="core" class="${POOPT.text === "core" ? "on" : ""}">Про саме число</button></div>
+    <label class="f">Розміри</label>
+    <div class="chips" id="p-sizes">${PO_SIZES.map(s => `<button data-s="${s.id}" class="${POOPT.sizes.includes(s.id) ? "on" : ""}">${s.n}</button>`).join("")}</div>
+    <label class="f">Формати</label>
+    <div class="chips" id="p-fmt">
+      <button data-f="jpg" class="${POOPT.jpg ? "on" : ""}">JPG</button>
+      <button data-f="pdf" class="${POOPT.pdf ? "on" : ""}">PDF</button></div>
+    <div id="p-pv" style="margin:10px 0"></div>
+    <div class="row" style="gap:8px"><button class="btn sec" id="p-prev" style="flex:1">👁 Показати</button>
+      <button class="btn" id="p-make" style="flex:1">⬇ Зберегти</button></div>
+    <p class="tiny mute" style="margin-top:6px">Великі розміри у 300 dpi готуються по одному й можуть зайняти кілька секунд.</p></div>
+
+  <div class="card"><h2>🔷 Кулон</h2>
+    <p class="small">Контур для лазерного різання: коло з отвором, число долі, ім'я та дата. Файл SVG у міліметрах.</p>
+    <label class="f">Діаметр, мм</label>
+    <input id="p-pd" type="number" min="18" max="60" value="${store.get("pdia", 30)}" inputmode="numeric">
+    <button class="btn teal" id="p-pend" style="margin-top:10px">⬇ Зберегти SVG</button></div>
+
+  <div class="card"><h2>🧲 Магніт</h2>
+    <p class="small">Круглий кольоровий магніт із числом долі — друкується у 600 dpi.</p>
+    <label class="f">Діаметр, мм</label>
+    <input id="p-md" type="number" min="25" max="90" value="${store.get("mdia", 55)}" inputmode="numeric">
+    <div id="p-mpv" style="margin:10px 0"></div>
+    <div class="row" style="gap:8px"><button class="btn sec" id="p-mprev" style="flex:1">👁 Показати</button>
+      <button class="btn teal" id="p-mag" style="flex:1">⬇ Зберегти</button></div></div>` + discCard();
+}
+viewProd.bind_ = () => {
+  const C = chart(); if (!C) return;
+  const nameBase = C.name.split(/\s+/).slice(0, 2).join(" ");
+
+  const a4 = $("p-a4"); if (a4) a4.onclick = () => makeSheetA4(C);
+
+  document.querySelectorAll("#p-theme [data-t]").forEach(b => b.onclick = () => {
+    POOPT.theme = b.dataset.t; savePo();
+    document.querySelectorAll("#p-theme [data-t]").forEach(q => q.classList.toggle("on", q === b));
+  });
+  document.querySelectorAll("#p-text [data-x]").forEach(b => b.onclick = () => {
+    POOPT.text = b.dataset.x; savePo();
+    document.querySelectorAll("#p-text [data-x]").forEach(q => q.classList.toggle("on", q === b));
+  });
+  document.querySelectorAll("#p-sizes [data-s]").forEach(b => b.onclick = () => {
+    const id = b.dataset.s, i = POOPT.sizes.indexOf(id);
+    if (i >= 0) { if (POOPT.sizes.length === 1) { toast("Лишіть хоча б один розмір"); return; } POOPT.sizes.splice(i, 1); }
+    else POOPT.sizes.push(id);
+    savePo(); b.classList.toggle("on");
+  });
+  document.querySelectorAll("#p-fmt [data-f]").forEach(b => b.onclick = () => {
+    const f = b.dataset.f;
+    if (POOPT[f] && !(f === "jpg" ? POOPT.pdf : POOPT.jpg)) { toast("Лишіть хоча б один формат"); return; }
+    POOPT[f] = !POOPT[f]; savePo(); b.classList.toggle("on");
+  });
+
+  const prev = $("p-prev"); if (prev) prev.onclick = async () => {
+    $("p-pv").innerHTML = '<div class="small mute">⏳ Малюю…</div>';
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const s = PO_SIZES.find(z => z.id === POOPT.sizes[0]) || PO_SIZES[0];
+    const cv = await poRender(C, POOPT, s, 900);
+    const im = new Image(); im.src = cv.toDataURL("image/jpeg", 0.9);
+    im.style.cssText = "width:100%;max-width:420px;border-radius:10px;box-shadow:0 6px 22px #0007;display:block;margin:0 auto";
+    $("p-pv").innerHTML = ""; $("p-pv").appendChild(im); cvFree(cv);
+  };
+  const make = $("p-make"); if (make) make.onclick = async () => {
+    toast("Готую файли…");
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const files = [];
+      for (const id of POOPT.sizes) {
+        const s = PO_SIZES.find(z => z.id === id);
+        await new Promise(r => setTimeout(r, 40));
+        const cv = await poRender(C, POOPT, s);
+        files.push(...cvFiles(cv, s.dpi, `Постер ${nameBase} ${s.id}`, s.w, s.h, { jpg: POOPT.jpg, pdf: POOPT.pdf }));
+        cvFree(cv);
+      }
+      const how = await saveFiles(files, "Постер");
+      toast(how === "cancelled" ? "Скасовано" : "Готово: " + files.length + " файл(ів)");
+    } catch (e) { toast("Не вдалося: " + (e && e.message || e)); }
+  };
+
+  const pend = $("p-pend"); if (pend) pend.onclick = async () => {
+    const dia = Math.max(18, Math.min(60, +$("p-pd").value || 30));
+    store.set("pdia", dia);
+    const svg = pendantSVG(C, dia);
+    const b64 = btoa(unescape(encodeURIComponent(svg)));
+    const how = await saveFiles([{ name: `Кулон ${nameBase} ${dia}мм.svg`, b64, type: "image/svg+xml" }], "Кулон");
+    toast(how === "cancelled" ? "Скасовано" : "Готово");
+  };
+
+  const mprev = $("p-mprev"); if (mprev) mprev.onclick = async () => {
+    $("p-mpv").innerHTML = '<div class="small mute">⏳ Малюю…</div>';
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const dia = Math.max(25, Math.min(90, +$("p-md").value || 55));
+    const cv = drawMagnet(C, dia, 150);
+    const im = new Image(); im.src = cv.toDataURL("image/png");
+    im.style.cssText = "width:200px;max-width:70%;border-radius:50%;box-shadow:0 6px 22px #0007;display:block;margin:0 auto";
+    $("p-mpv").innerHTML = ""; $("p-mpv").appendChild(im); cvFree(cv);
+  };
+  const mag = $("p-mag"); if (mag) mag.onclick = async () => {
+    const dia = Math.max(25, Math.min(90, +$("p-md").value || 55));
+    store.set("mdia", dia);
+    toast("Готую магніт…");
+    try {
+      if (document.fonts && document.fonts.ready) await document.fonts.ready;
+      const cv = drawMagnet(C, dia, 600);
+      const files = cvFiles(cv, 600, `Магніт ${nameBase} ${dia}мм`, dia / 25.4, dia / 25.4);
+      cvFree(cv);
+      const how = await saveFiles(files, "Магніт");
+      toast(how === "cancelled" ? "Скасовано" : "Готово");
+    } catch (e) { toast("Не вдалося: " + (e && e.message || e)); }
+  };
+};
+
+/* ---------- about ---------- */
+function aboutSheet() {
+  openSheet("ⓘ Про застосунок", `
+    <p class="small"><b>Числа і доля</b> — класична нумерологія українською. Версія: <span class="appver">веб-версія</span>.</p>
+    <p class="small">Система розрахунку відповідає класичній нумерології Джуно Джордан: число долі з імені, сила народження з дати, число серця з голосних, зовнішній вигляд з приголосних, плани вираження, прихований виклик та етапи життя.</p>
+    <p class="small">Таблиця літер адаптована до українського алфавіту за тим самим принципом, що й у першоджерелі: літери за абеткою, числа 1–9 по колу, Ґ рахується як Г, Ї — як І.</p>
+    <p class="small">Усі тлумачення написані спеціально для цього застосунку. Це не переклад жодної книжки.</p>
+    <p class="small"><b>Дані</b> зберігаються лише на вашому пристрої й нікуди не надсилаються.</p>
+    <div class="row" style="gap:8px;margin:12px 0">
+      <button class="btn sec sm" id="ab-bk" style="flex:1">💾 Резервна копія</button>
+      <button class="btn sec sm" id="ab-pr" style="flex:1">📄 Приватність</button></div>
+    <div class="disc">Нумерологія не є наукою. Немає перевірених даних про те, що числа імені впливають на характер чи долю. Користуйтеся картою як приводом подумати, а не як підставою для рішень про здоров'я, гроші чи стосунки.</div>`);
+  const b = $("ab-bk"); if (b) b.onclick = () => { closeSheet(); if (window.bkUI) window.bkUI(); else toast("Копія доступна лише в Android-версії"); };
+  const p = $("ab-pr"); if (p) p.onclick = () => { location.href = "privacy.html"; };
+}
+
+/* ---------- init ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
+$("sh-x").onclick = closeSheet;
+$("sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
+$("b-about").onclick = aboutSheet;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+/* Android back button closes the sheet first, then steps back through the tabs. */
+if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+  window.Capacitor.Plugins.App.addListener("backButton", () => {
+    if ($("sheet").classList.contains("on")) { closeSheet(); return; }
+    if (VIEW !== "today") { go("today"); return; }
+    window.Capacitor.Plugins.App.exitApp();
+  });
+}
+
+render();
+
+</script>
+<script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+</body>
+</html>
