@@ -1,0 +1,6 @@
+{
+  "appId": "ua.bogven.homeo",
+  "appName": "Гомеопат",
+  "webDir": "www",
+  "android": { "backgroundColor": "#f8f5f4" }
+}
