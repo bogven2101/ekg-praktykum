@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">АНБ-модель</string>
+    <string name="title_activity_main">АНБ-модель</string>
+    <string name="package_name">ua.bogven.anb</string>
+    <string name="custom_url_scheme">ua.bogven.anb</string>
+</resources>
