@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<!--BK--><script>window.BK_APP="anb";
+/* Резервні копії даних (спільний модуль для всіх застосунків).
+   1) Автокопія: кожна зміна localStorage дублюється у власне сховище Android (Capacitor Preferences),
+      яке не залежить від Chrome/WebView. Якщо сховище WebView спорожніло — дані відновлюються автоматично.
+   2) bkUI(): вікно «Зберегти копію у файл / Відновити з файлу / з автокопії». */
+(function(){
+window.APP_VER=(function(v){return v.indexOf("__")===0?"веб-версія":v})("__APPVER__");
+document.addEventListener("DOMContentLoaded",function(){if(window.APP_VER!=="веб-версія")[].forEach.call(document.querySelectorAll(".appver"),function(e){e.textContent=window.APP_VER})});
+var APP=window.BK_APP||"app",K="__bk_v1",ready=false,T=null,LS;
+try{LS=window.localStorage}catch(e){return}
+var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem,cl=Storage.prototype.clear;
+function P(){var c=window.Capacitor;return c&&c.Plugins&&c.Plugins.Preferences}
+function isNative(){var c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform())}
+function dump(){var o={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(k&&k.indexOf("__bk")!==0)o[k]=LS.getItem(k)}return o}
+function cnt(o){var n=0;for(var k in o)n++;return n}
+function save(){T=null;if(!ready)return;var p=P();if(!p)return;try{var d=dump();if(!cnt(d))return;p.set({key:K,value:JSON.stringify({app:APP,t:Date.now(),d:d})})}catch(e){}}
+function sched(){if(T)clearTimeout(T);T=setTimeout(save,1200)}
+Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===LS&&String(k).indexOf("__bk")!==0)sched()};
+Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===LS&&String(k).indexOf("__bk")!==0)sched()};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&T){clearTimeout(T);save()}});
+function getNative(){var p=P();if(!p)return Promise.resolve(null);return p.get({key:K}).then(function(r){try{return r&&r.value?JSON.parse(r.value):null}catch(e){return null}},function(){return null})}
+function apply(d){var k,keep=[];for(var i=0;i<LS.length;i++){k=LS.key(i);if(k&&k.indexOf("__bk")!==0)keep.push(k)}keep.forEach(function(x){ri.call(LS,x)});for(k in d)si.call(LS,k,d[k])}
+/* автовідновлення: лише якщо на старті сховище WebView порожнє */
+var startEmpty=cnt(dump())===0;
+if(isNative()&&P()){getNative().then(function(b){
+  var guard=false;try{guard=sessionStorage.getItem("__bk_r")==="1"}catch(e){}
+  if(startEmpty&&b&&b.d&&cnt(b.d)>0&&!guard){apply(b.d);try{sessionStorage.setItem("__bk_r","1")}catch(e){}location.reload();return}
+  ready=true;setTimeout(save,2500)})}
+else ready=true;
+/* ---------- вікно резервної копії ---------- */
+function fmt(t){var d=new Date(t);function z(n){return(n<10?"0":"")+n}return z(d.getDate())+"."+z(d.getMonth()+1)+"."+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes())}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function exportFile(){var d=dump(),n=cnt(d);if(!n){alert("Поки що немає збережених даних.");return Promise.resolve()}
+  var now=new Date(),name=APP+"-backup-"+now.getFullYear()+("0"+(now.getMonth()+1)).slice(-2)+("0"+now.getDate()).slice(-2)+".json",
+      txt=JSON.stringify({app:APP,v:1,t:Date.now(),d:d});
+  var c=window.Capacitor,FS=c&&c.Plugins&&c.Plugins.Filesystem,SH=c&&c.Plugins&&c.Plugins.Share;
+  if(isNative()&&FS&&SH){return FS.writeFile({path:name,data:b64(txt),directory:"CACHE"}).then(function(r){return SH.share({title:"Резервна копія",text:name,url:r.uri,dialogTitle:"Зберегти копію (Диск, Telegram, Файли…)"})}).then(function(){msg("✅ Копію передано: "+name)},function(e){var m=String(e&&e.message||e);if(/cancel/i.test(m))msg("Скасовано");else msg("Не вдалося: "+m)})}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);msg("✅ Збережено: "+name);return Promise.resolve()}
+function importText(txt){var o;try{o=JSON.parse(txt)}catch(e){alert("Це не файл резервної копії.");return}
+  if(!o||!o.d||typeof o.d!=="object"){alert("Це не файл резервної копії.");return}
+  if(o.app&&o.app!==APP){alert("Цей файл — копія іншого застосунку ("+o.app+").");return}
+  if(!confirm("Замінити поточні дані копією від "+fmt(o.t||Date.now())+" ("+cnt(o.d)+" записів)?"))return;
+  apply(o.d);ready=true;save();location.reload()}
+var box=null;function msg(t){var m=box&&box.querySelector("#bk-msg");if(m)m.textContent=t}
+window.bkUI=function(){if(box)box.remove();box=document.createElement("div");
+  box.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif";
+  var b="display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;";
+  box.innerHTML='<div style="background:#fff;color:#1b1b24;max-width:420px;width:100%;border-radius:18px;padding:18px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.4)">'+
+   '<div style="font-size:19px;font-weight:800;margin-bottom:6px">💾 Резервна копія даних</div><div style="font-size:12px;color:#888;margin:-4px 0 6px">Версія застосунку: '+window.APP_VER+'</div>'+
+   '<div style="font-size:14px;color:#555;line-height:1.4">Усі ваші записи в цьому застосунку. Збережіть копію на Google Диск або в Telegram — її можна відновити після збою чи на новому телефоні.</div>'+
+   '<div id="bk-auto" style="font-size:13px;color:#2a7a3a;margin:10px 0 4px">'+(isNative()?"Автокопія: перевіряю…":"Автокопія працює лише в Android-версії.")+'</div>'+
+   '<button id="bk-exp" style="'+b+'background:#2f5bd3;color:#fff">⬇ Зберегти копію у файл</button>'+
+   '<button id="bk-imp" style="'+b+'background:#eef1f8;color:#1b1b24">📂 Відновити з файлу</button>'+
+   '<button id="bk-nat" style="'+b+'background:#eef7ef;color:#1b1b24;display:none">↺ Відновити з автокопії</button>'+
+   '<input type="file" id="bk-file" style="display:none">'+
+   '<div id="bk-msg" style="font-size:13px;color:#444;min-height:18px;margin-top:4px"></div>'+
+   '<button id="bk-x" style="'+b+'background:none;color:#666;font-weight:600">Закрити</button></div>';
+  document.body.appendChild(box);
+  box.onclick=function(e){if(e.target===box){box.remove();box=null}};
+  box.querySelector("#bk-x").onclick=function(){box.remove();box=null};
+  box.querySelector("#bk-exp").onclick=exportFile;
+  var f=box.querySelector("#bk-file");box.querySelector("#bk-imp").onclick=function(){f.value="";f.click()};
+  f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;var r=new FileReader();r.onload=function(){importText(String(r.result))};r.readAsText(x)};
+  if(isNative())getNative().then(function(bk){var el=box&&box.querySelector("#bk-auto");if(!el)return;
+    if(bk&&bk.d){el.textContent="✅ Автокопія: "+fmt(bk.t)+" · "+cnt(bk.d)+" записів";var nb=box.querySelector("#bk-nat");nb.style.display="block";
+      nb.onclick=function(){if(confirm("Відновити дані з автокопії від "+fmt(bk.t)+"?")){apply(bk.d);location.reload()}}}
+    else el.textContent="Автокопія ще не створена — вона з'явиться після першої зміни даних."})};
+})();
+</script><!--/BK-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>АНБ-модель</title>
+<meta name="theme-color" content="#0c1118">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="АНБ-модель">
+<style>
+@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(fonts/manrope-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:500;font-display:swap;src:url(fonts/manrope-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-cyrillic-600-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:600;font-display:swap;src:url(fonts/manrope-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(fonts/manrope-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}@font-face{font-family:Manrope;font-weight:800;font-display:swap;src:url(fonts/manrope-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--bg:#0c1118;--bg2:#121a24;--card:#141d29;--ink:#e8edf3;--mute:#93a1b3;--line:#24313f;--gold:#4ea3d8;--gold2:#7cc4ee;--teal:#56d0c4;--teal-soft:#10333a;--red:#ff7a7a;--red-soft:#3d1f33;--ok:#6fd6a3;--ok-soft:#1b3a36;--warn:#ffc66b;--warn-soft:#3a2f1c;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(1100px 560px at 85% -12%,#17364d 0%,transparent 60%),radial-gradient(900px 500px at -10% 12%,#10333a 0%,transparent 55%),var(--bg);min-height:100dvh;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+input,textarea{user-select:text;-webkit-user-select:text}
+.grainy{position:fixed;inset:0;pointer-events:none;opacity:.5;z-index:0;background-image:radial-gradient(1px 1px at 24px 36px,#fff,transparent),radial-gradient(1px 1px at 128px 92px,#cfe8ff,transparent),radial-gradient(1.5px 1.5px at 212px 168px,#fff,transparent),radial-gradient(1px 1px at 312px 48px,#ffe9b0,transparent),radial-gradient(1px 1px at 88px 232px,#fff,transparent),radial-gradient(1px 1px at 272px 268px,#bfeee8,transparent);background-size:340px 300px}
+header{position:sticky;top:0;z-index:20;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:linear-gradient(#0c1118f2,#0c1118d9);backdrop-filter:blur(10px);border-bottom:1px solid #ffffff10;display:flex;align-items:center;gap:12px}
+header .logo{width:40px;height:40px;border-radius:12px;background:radial-gradient(circle at 35% 30%,#7cc4ee,#c8902c 60%,#7a4f12);display:grid;place-items:center;font:800 13px Manrope,system-ui,sans-serif;color:#2a1a00;box-shadow:0 0 18px #4ea3d855}
+header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.2px}
+header small{display:block;color:var(--mute);font-size:12px;font-weight:500}
+header .ib{margin-left:auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+main{position:relative;z-index:1;padding:14px 14px calc(92px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.view{display:none}.view.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;background:#0d141cf2;backdrop-filter:blur(12px);border-top:1px solid #ffffff14;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;background:none;border:0;color:var(--mute);font:600 11px Manrope,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:12px}
+nav.tabs button i{font-style:normal;font-size:20px;line-height:1.1}
+nav.tabs button.on{color:var(--gold2)}
+nav.tabs button.on i{filter:drop-shadow(0 0 6px #4ea3d888)}
+.card{background:linear-gradient(160deg,#17212e,#121923);border:1px solid #ffffff12;border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 8px 24px #0006}
+.card h2{margin:0 0 8px;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h3{margin:12px 0 6px;font-size:14px;color:var(--gold2)}
+.mute{color:var(--mute)}.small{font-size:13px}.tiny{font-size:12px}
+.big{font-size:30px;line-height:1.1;font-weight:800}
+.row{display:flex;gap:10px;align-items:center}.wrap{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;background:var(--teal-soft);color:#bdefe9;font-size:12px;font-weight:700;margin:2px 4px 2px 0}
+.pill.gold{background:#123247;color:var(--gold2)}.pill.red{background:var(--red-soft);color:#ffb3b3}.pill.ok{background:var(--ok-soft);color:#a8f0cb}
+.warn{background:var(--warn-soft);border:1px solid #6b5326;color:#ffe2ad;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+.good{background:var(--ok-soft);border:1px solid #2c5b52;color:#c9f5df;border-radius:14px;padding:10px 12px;font-size:13px;margin:8px 0}
+ul.l{margin:6px 0;padding-left:20px}ul.l li{margin:3px 0}
+ol.l{margin:6px 0;padding-left:22px}ol.l li{margin:3px 0}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}
+table.t th{text-align:left;color:var(--gold2);font-weight:700;padding:6px;border-bottom:1px solid var(--line);vertical-align:bottom}
+table.t td{padding:7px 6px;border-bottom:1px solid #ffffff0d;vertical-align:top}
+.tw{overflow-x:auto;margin:0 -4px;padding:0 4px}
+.btn{appearance:none;border:0;border-radius:14px;padding:12px 16px;font:700 15px Manrope,system-ui,sans-serif;background:linear-gradient(135deg,#7cc4ee,#2f7fb0);color:#06202e;box-shadow:0 6px 18px #4ea3d833;cursor:pointer}
+.btn.sec{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.teal{background:linear-gradient(135deg,#6fe0d3,#2a9d91);color:#06201e;box-shadow:0 6px 18px #56d0c433}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:12px}
+.btn:disabled{opacity:.5}
+label.f{display:block;font-size:12px;color:var(--mute);font-weight:700;margin:10px 0 4px}
+input,select,textarea{width:100%;background:#0f1822;border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:11px 12px;font:500 15px Manrope,system-ui,sans-serif;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+.seg{display:flex;background:#0f1822;border:1px solid var(--line);border-radius:14px;padding:3px;gap:3px;margin:8px 0}
+.seg button{flex:1;border:0;background:none;color:var(--mute);font:700 13px Manrope,system-ui,sans-serif;padding:8px 4px;border-radius:11px}
+.seg button.on{background:var(--teal-soft);color:#d6fffa}
+.num{flex:none;width:52px;height:52px;border-radius:16px;background:radial-gradient(circle at 35% 30%,#8fcff2,#2f7fb0 65%,#15475f);color:#06202e;display:grid;place-items:center;font:800 24px Manrope,system-ui,sans-serif;box-shadow:0 0 16px #4ea3d844}
+.num.sm{width:38px;height:38px;font-size:18px;border-radius:12px}
+.num.t{background:radial-gradient(circle at 35% 30%,#8ff0e6,#2a9d91 65%,#11514b);color:#06201e;box-shadow:0 0 16px #56d0c444}
+.posrow{display:flex;gap:12px;align-items:center;padding:11px 4px;border-bottom:1px solid #ffffff0d;cursor:pointer}
+.posrow:last-child{border-bottom:0}
+.posrow b{display:block;font-size:15px}.posrow small{color:var(--mute);font-size:12.5px}
+.posrow .ch{margin-left:auto;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border:1px solid var(--line);background:#0f1822;color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px Manrope,system-ui,sans-serif}
+.chips button.on{background:var(--gold);color:#06202e;border-color:var(--gold)}
+.sheet{position:fixed;inset:0;z-index:50;background:#05061299;display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet .box{background:linear-gradient(#17212e,#111820);width:100%;max-width:760px;max-height:92dvh;overflow:auto;border-radius:22px 22px 0 0;padding:6px 16px calc(24px + env(safe-area-inset-bottom));border-top:1px solid #ffffff1a;animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:#ffffff33;margin:6px auto 10px}
+.sheet .top{display:flex;align-items:center;gap:10px;position:sticky;top:-6px;background:#17212e;padding:6px 0 8px;z-index:2}
+.sheet .top h2{margin:0;font-size:18px;flex:1}
+.x{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.bars{display:grid;gap:7px;margin:8px 0}
+.barrow{display:grid;grid-template-columns:28px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.bar{height:9px;border-radius:9px;background:#0f1822;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.bar.hi i{background:linear-gradient(90deg,#7cc4ee,#d7a23d)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.kv b{color:var(--gold2);font-weight:700}
+.abc{display:grid;grid-template-columns:repeat(9,1fr);gap:4px;font-size:12px;text-align:center}
+.abc .h{color:var(--gold2);font-weight:800;padding:3px 0;border-bottom:1px solid var(--line)}
+.abc .c{padding:3px 0;line-height:1.6}
+.tl{position:relative;margin:10px 0 4px;padding-left:34px}
+.tl .st{position:relative;padding:0 0 14px}
+.tl .st:before{content:"";position:absolute;left:-23px;top:4px;bottom:-4px;width:2px;background:var(--line)}
+.tl .st:last-child:before{bottom:12px}
+.tl .st .dot{position:absolute;left:-34px;top:0;width:24px;height:24px;border-radius:9px;background:var(--teal-soft);color:#bdefe9;display:grid;place-items:center;font:800 12px Manrope,system-ui,sans-serif}
+.tl .st.now .dot{background:var(--gold);color:#2a1a00}
+.tl .st b{display:block;font-size:14.5px}
+.disc{font-size:12px;color:#c9c6e6;border:1px dashed #ffffff2a;border-radius:14px;padding:10px 12px;margin:12px 0}
+.empty{color:var(--mute);text-align:center;padding:20px 10px;font-size:14px}
+a{color:var(--gold2)}
+.prof{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.prof button{flex:none;border:1px solid var(--line);background:#0f1822;color:var(--ink);border-radius:999px;padding:7px 12px;font:700 13px Manrope,system-ui,sans-serif}
+.prof button.on{background:var(--gold);color:#06202e;border-color:var(--gold)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.trio div{background:#0f1822;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center}
+.trio div i{font-style:normal;font-size:22px;display:block}.trio div b{display:block;font-size:14px}.trio div small{color:var(--mute);font-size:11px}
+.lt{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.lt span{display:inline-grid;place-items:center;min-width:26px;padding:3px 2px;border-radius:8px;background:#0f1822;border:1px solid var(--line);font:700 12px Manrope,system-ui,sans-serif;line-height:1.15}
+.lt span.v{background:var(--teal-soft);border-color:#1d5b5c;color:#bdefe9}
+.lt span u{display:block;font-size:10px;text-decoration:none;color:var(--mute);font-weight:600}
+.lt span.v u{color:#8fd8d1}
+
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.lock{background:#2b1f12;border:1px solid #6b5326;color:#ffe2ad;border-radius:12px;padding:9px 11px;font-size:12.5px;margin:8px 0}
+.hyp{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0;background:#0f1822}
+.hyp b{display:block;font-size:14px;margin-bottom:2px}
+.res{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline;font-size:13.5px;padding:8px 0;border-bottom:1px solid #ffffff0d}
+.res .n{font-weight:800;color:var(--gold2);text-align:right;white-space:nowrap}
+.res small{grid-column:1/-1;color:var(--mute);font-size:12px;margin-top:-2px}
+.sig{color:#8ce0b4;font-weight:800}
+.nsig{color:var(--mute)}
+.ab{display:grid;gap:10px;margin:10px 0}
+.ab button{text-align:left;padding:14px;border-radius:16px;border:1px solid var(--line);background:#0f1822;color:var(--ink);font:400 14px Manrope,system-ui,sans-serif;line-height:1.5}
+.ab button b{display:block;font-size:13px;color:var(--gold2);margin-bottom:4px;letter-spacing:.4px}
+.prog{height:6px;border-radius:9px;background:#0f1822;overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--gold))}
+</style>
+</head>
+<body>
+<div class="grainy"></div>
+<header>
+  <div class="logo">АНБ</div>
+  <div><h1>АНБ-модель</h1><small>астрологія · нумерологія · біоритми</small></div>
+  <button class="ib" id="b-about" aria-label="Про дослідження">ⓘ</button>
+</header>
+<main>
+  <section class="view on" id="v-parts"></section>
+  <section class="view" id="v-profile"></section>
+  <section class="view" id="v-blind"></section>
+  <section class="view" id="v-analysis"></section>
+  <section class="view" id="v-method"></section>
+</main>
+<nav class="tabs">
+  <button data-v="parts" class="on"><i>▤</i>Учасники</button>
+  <button data-v="profile"><i>◈</i>Профіль</button>
+  <button data-v="blind"><i>◑</i>Сліпий тест</button>
+  <button data-v="analysis"><i>∑</i>Аналіз</button>
+  <button data-v="method"><i>⌕</i>Методика</button>
+</nav>
+<div class="sheet" id="sheet"><div class="box"><div class="grab"></div><div class="top"><h2 id="sh-t"></h2><button class="x" id="sh-x">✕</button></div><div id="sh-b"></div></div></div>
+<script>
+/* Astronomical engine, taken unchanged from the "Медична астрологія" app in this repo. */
+/* ===== Астрономічне ядро: Сонце, Місяць, планети, Асцендент, будинки (Плацидус) =====
+   Сонце — Meeus гл.25, Місяць — Meeus гл.47 (скорочені ряди), планети — елементи орбіт P. Schlyter
+   зі збуреннями Юпітера/Сатурна/Урана. Точність ~0,01–0,1° — достатньо для знаків і градусів. */
+const AST=(()=>{
+const R=Math.PI/180,D=180/Math.PI;
+const n360=x=>((x%360)+360)%360;
+const sn=x=>Math.sin(x*R),cs=x=>Math.cos(x*R);
+function jdOf(ms){return ms/86400000+2440587.5}
+function deltaT(y){ // секунди, наближено
+  if(y<1900)return -2.79; if(y<1950){const t=y-1900;return -2.79+1.494119*t-0.0598939*t*t+0.0061966*t*t*t-0.000197*t*t*t*t}
+  if(y<1986){const t=y-1975;return 45.45+1.067*t-t*t/260-t*t*t/718}
+  if(y<2005){const t=y-2000;return 63.86+0.3345*t-0.060374*t*t+0.0017275*t*t*t+0.000651814*t**4+0.00002373599*t**5}
+  if(y<2050){const t=y-2000;return 62.92+0.32217*t+0.005589*t*t}
+  return 93+0.5*(y-2050)}
+function nut(T){const Om=125.04452-1934.136261*T,L=280.4665+36000.7698*T,Lp=218.3165+481267.8813*T;
+  return {dpsi:(-17.20*sn(Om)-1.32*sn(2*L)-0.23*sn(2*Lp)+0.21*sn(2*Om))/3600,
+          deps:(9.20*cs(Om)+0.57*cs(2*L)+0.10*cs(2*Lp)-0.09*cs(2*Om))/3600}}
+function obl(T){return 23.4392911-0.0130042*T-1.64e-7*T*T+5.04e-7*T*T*T}
+function sunLon(T){
+  const L0=280.46646+36000.76983*T+0.0003032*T*T,M=357.52911+35999.05029*T-0.0001537*T*T;
+  const C=(1.914602-0.004817*T-0.000014*T*T)*sn(M)+(0.019993-0.000101*T)*sn(2*M)+0.000289*sn(3*M);
+  return n360(L0+C-0.00569)} /* аберація; нутацію додаємо окремо */
+const ML=[[0,0,1,0,6288774],[2,0,-1,0,1274027],[2,0,0,0,658314],[0,0,2,0,213618],[0,1,0,0,-185116],[0,0,0,2,-114332],[2,0,-2,0,58793],[2,-1,-1,0,57066],[2,0,1,0,53322],[2,-1,0,0,45758],[0,1,-1,0,-40923],[1,0,0,0,-34720],[0,1,1,0,-30383],[2,0,0,-2,15327],[0,0,1,2,-12528],[0,0,1,-2,10980],[4,0,-1,0,10675],[0,0,3,0,10034],[4,0,-2,0,8548],[2,1,-1,0,-7888],[2,1,0,0,-6766],[1,0,-1,0,-5163],[1,1,0,0,4987],[2,-1,1,0,4036],[2,0,2,0,3994],[4,0,0,0,3861],[2,0,-3,0,3665],[0,1,-2,0,-2689],[2,0,-1,2,-2602],[2,-1,-2,0,2390],[1,0,1,0,-2348],[2,-2,0,0,2236],[0,1,2,0,-2120],[0,2,0,0,-2069],[2,-2,-1,0,2048],[2,0,1,-2,-1773],[2,0,0,2,-1595],[4,-1,-1,0,1215],[0,0,2,2,-1110],[3,0,-1,0,-892],[2,1,1,0,-810],[4,-1,-2,0,759],[0,2,-1,0,-713],[2,2,-1,0,-700],[2,1,-2,0,691],[2,-1,0,-2,596],[4,0,1,0,549],[0,0,4,0,537],[4,-1,0,0,520],[1,0,-2,0,-487],[2,1,0,-2,-399],[0,0,2,-2,-381],[1,1,1,0,351],[3,0,-2,0,-340],[4,0,-3,0,330],[2,-1,2,0,327],[0,2,1,0,-323],[1,1,-1,0,299],[2,0,3,0,294]];
+const MB=[[0,0,0,1,5128122],[0,0,1,1,280602],[0,0,1,-1,277693],[2,0,0,-1,173237],[2,0,-1,1,55413],[2,0,-1,-1,46271],[2,0,0,1,32573],[0,0,2,1,17198],[2,0,1,-1,9266],[0,0,2,-1,8822],[2,-1,0,-1,8216],[2,0,-2,-1,4324],[2,0,1,1,4200],[2,1,0,-1,-3359],[2,-1,-1,1,2463],[2,-1,0,1,2211],[2,-1,-1,-1,2065],[0,1,-1,-1,-1870],[4,0,-1,-1,1828],[0,1,0,1,-1794],[0,0,0,3,-1749],[0,1,-1,1,-1565],[1,0,0,1,-1491],[0,1,1,1,-1475],[0,1,1,-1,-1410],[0,1,0,-1,-1344],[1,0,0,-1,-1335],[0,0,3,1,1107],[4,0,0,-1,1021],[4,0,-1,1,833]];
+function moon(T){
+  const Lp=218.3164477+481267.88123421*T-0.0015786*T*T,Dd=297.8501921+445267.1114034*T-0.0018819*T*T,
+  M=357.5291092+35999.0502909*T-0.0001536*T*T,Mp=134.9633964+477198.8675055*T+0.0087414*T*T,
+  F=93.2720950+483202.0175233*T-0.0036539*T*T,A1=119.75+131.849*T,A2=53.09+479264.290*T,A3=313.45+481266.484*T,
+  E=1-0.002516*T-0.0000074*T*T;
+  let sl=0,sb=0;
+  for(const[d,m,mp,f,c]of ML){const e=m?(Math.abs(m)===2?E*E:E):1;sl+=c*e*sn(d*Dd+m*M+mp*Mp+f*F)}
+  for(const[d,m,mp,f,c]of MB){const e=m?(Math.abs(m)===2?E*E:E):1;sb+=c*e*sn(d*Dd+m*M+mp*Mp+f*F)}
+  sl+=3958*sn(A1)+1962*sn(Lp-F)+318*sn(A2);
+  sb+=-2235*sn(Lp)+382*sn(A3)+175*sn(A1-F)+175*sn(A1+F)+127*sn(Lp-Mp)-115*sn(Lp+Mp);
+  return {lon:n360(Lp+sl/1e6),lat:sb/1e6}}
+/* --- Планети за Schlyter --- */
+const EL={
+ me:[48.3313,3.24587e-5,7.0047,5.00e-8,29.1241,1.01444e-5,0.387098,0,0.205635,5.59e-10,168.6562,4.0923344368],
+ ve:[76.6799,2.46590e-5,3.3946,2.75e-8,54.8910,1.38374e-5,0.723330,0,0.006773,-1.302e-9,48.0052,1.6021302244],
+ ma:[49.5574,2.11081e-5,1.8497,-1.78e-8,286.5016,2.92961e-5,1.523688,0,0.093405,2.516e-9,18.6021,0.5240207766],
+ ju:[100.4542,2.76854e-5,1.3030,-1.557e-7,273.8777,1.64505e-5,5.20256,0,0.048498,4.469e-9,19.8950,0.0830853001],
+ sa:[113.6634,2.38980e-5,2.4886,-1.081e-7,339.3939,2.97661e-5,9.55475,0,0.055546,-9.499e-9,316.9670,0.0334442282],
+ ur:[74.0005,1.3978e-5,0.7733,1.9e-8,96.6612,3.0565e-5,19.18171,-1.55e-8,0.047318,7.45e-9,142.5905,0.011725806],
+ ne:[131.7806,3.0173e-5,1.7700,-2.55e-7,272.8461,-6.027e-6,30.05826,3.313e-8,0.008606,2.15e-9,260.2471,0.005995147]};
+function kepler(M,e){let E=M+e*D*sn(M)*(1+e*cs(M));for(let i=0;i<12;i++){const dE=(E-e*D*sn(E)-M)/(1-e*cs(E));E-=dE;if(Math.abs(dE)<1e-7)break}return E}
+function helio(k,d){
+  const p=EL[k],N=p[0]+p[1]*d,i=p[2]+p[3]*d,w=p[4]+p[5]*d,a=p[6]+p[7]*d,e=p[8]+p[9]*d,M=n360(p[10]+p[11]*d);
+  const E=kepler(M,e),xv=a*(cs(E)-e),yv=a*Math.sqrt(1-e*e)*sn(E),v=Math.atan2(yv,xv)*D,r=Math.hypot(xv,yv);
+  let lon=Math.atan2(sn(N)*cs(v+w)+cs(N)*sn(v+w)*cs(i),cs(N)*cs(v+w)-sn(N)*sn(v+w)*cs(i))*D,
+      lat=Math.asin(sn(v+w)*sn(i))*D;
+  if(k==="ju"||k==="sa"||k==="ur"){
+    const Mj=19.8950+0.0830853001*d,Ms=316.9670+0.0334442282*d,Mu=142.5905+0.011725806*d;
+    if(k==="ju")lon+=-0.332*sn(2*Mj-5*Ms-67.6)-0.056*sn(2*Mj-2*Ms+21)+0.042*sn(3*Mj-5*Ms+21)-0.036*sn(Mj-2*Ms)+0.022*cs(Mj-Ms)+0.023*sn(2*Mj-3*Ms+52)-0.016*sn(Mj-5*Ms-69);
+    if(k==="sa"){lon+=0.812*sn(2*Mj-5*Ms-67.6)-0.229*cs(2*Mj-4*Ms-2)+0.119*sn(Mj-2*Ms-3)+0.046*sn(2*Mj-6*Ms-69)+0.014*sn(Mj-3*Ms+32);
+      lat+=-0.020*cs(2*Mj-4*Ms-2)+0.018*sn(2*Mj-6*Ms-49)}
+    if(k==="ur")lon+=0.040*sn(Ms-2*Mu+6)+0.035*sn(Ms-3*Mu+33)-0.015*sn(Mj-Mu+20)}
+  return {lon,lat,r}}
+function pluto(d){
+  const S=50.03+0.033459652*d,P=238.95+0.003968789*d;
+  let lon=238.9508+0.00400703*d-19.799*sn(P)+19.848*cs(P)+0.897*sn(2*P)-4.956*cs(2*P)+0.610*sn(3*P)+1.211*cs(3*P)-0.341*sn(4*P)-0.190*cs(4*P)+0.128*sn(5*P)-0.034*cs(5*P)-0.038*sn(6*P)+0.031*cs(6*P)+0.020*sn(S-P)-0.010*cs(S-P);
+  const lat=-3.9082-5.453*sn(P)-14.975*cs(P)+3.527*sn(2*P)+1.673*cs(2*P)-1.051*sn(3*P)+0.328*cs(3*P)+0.179*sn(4*P)-0.292*cs(4*P)+0.019*sn(5*P)+0.100*cs(5*P)-0.031*sn(6*P)-0.026*cs(6*P)+0.011*cs(S-P);
+  const r=40.72+6.68*sn(P)+6.90*cs(P)-1.18*sn(2*P)-0.03*cs(2*P)+0.15*sn(3*P)-0.14*cs(3*P);
+  /*PREC*/
+  return {lon,lat,r}}
+function sunSchlyter(d){const w=282.9404+4.70935e-5*d,e=0.016709-1.151e-9*d,M=n360(356.0470+0.9856002585*d);
+  const E=kepler(M,e),xv=cs(E)-e,yv=Math.sqrt(1-e*e)*sn(E);return {lon:n360(Math.atan2(yv,xv)*D+w),r:Math.hypot(xv,yv)}}
+function geo(k,d){
+  const h=k==="pl"?pluto(d):helio(k,d),s=sunSchlyter(d);
+  const x=h.r*cs(h.lon)*cs(h.lat)+s.r*cs(s.lon),y=h.r*sn(h.lon)*cs(h.lat)+s.r*sn(s.lon),z=h.r*sn(h.lat);
+  return {lon:n360(Math.atan2(y,x)*D),lat:Math.atan2(z,Math.hypot(x,y))*D,dist:Math.hypot(x,y,z)}}
+/* положення всіх тіл на момент ms (UTC) */
+const KEYS=["su","mo","me","ve","ma","ju","sa","ur","ne","pl"];
+function lonAt(k,ms){
+  const y=new Date(ms).getUTCFullYear(),jd=jdOf(ms)+deltaT(y)/86400,T=(jd-2451545)/36525,d=jd-2451543.5,dp=nut(T).dpsi;
+  if(k==="su")return n360(sunLon(T)+dp);
+  if(k==="mo")return n360(moon(T).lon+dp);
+  if(k==="nn")return n360(125.0445479-1934.1362891*T+0.0020754*T*T);
+  return n360(geo(k,d).lon-0.0057+dp)} /* приблизна аберація */
+function positions(ms){
+  const o={};for(const k of KEYS){const l=lonAt(k,ms);
+    const l1=lonAt(k,ms-43200000),l2=lonAt(k,ms+43200000);let sp=((l2-l1+540)%360)-180; /* °/добу */
+    o[k]={lon:l,speed:sp,retro:k!=="su"&&k!=="mo"&&sp<0}}
+  o.nn={lon:lonAt("nn",ms)};return o}
+function moonLat(ms){const y=new Date(ms).getUTCFullYear(),jd=jdOf(ms)+deltaT(y)/86400;return moon((jd-2451545)/36525).lat}
+/* зоряний час і кути */
+function lst(ms,lonE){const jd=jdOf(ms),T=(jd-2451545)/36525;
+  return n360(280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T-T*T*T/38710000+lonE)}
+function angles(ms,lat,lonE){
+  const y=new Date(ms).getUTCFullYear(),T=(jdOf(ms)+deltaT(y)/86400-2451545)/36525,n=nut(T),eps=obl(T)+n.deps;
+  const ramc=n360(lst(ms,lonE)+n.dpsi*cs(eps));
+  const mc=n360(Math.atan2(sn(ramc),cs(ramc)*cs(eps))*D);
+  const asc=n360(Math.atan2(cs(ramc),-(sn(ramc)*cs(eps)+Math.tan(lat*R)*sn(eps)))*D);
+  return {ramc,mc,asc,eps}}
+function eclFromRA(ra,eps){return n360(Math.atan2(sn(ra),cs(ra)*cs(eps))*D)}
+function houses(ms,lat,lonE){
+  const a=angles(ms,lat,lonE),{ramc,eps}=a,c=new Array(12);
+  c[0]=a.asc;c[9]=a.mc;c[3]=n360(a.mc+180);c[6]=n360(a.asc+180);
+  let sys="Плацидус";
+  if(Math.abs(lat)<66){
+    const tp=Math.tan(lat*R);
+    const solve=(fn)=>{let lam=eclFromRA(fn(90),eps);
+      for(let i=0;i<30;i++){const dec=Math.asin(sn(eps)*sn(lam))*D;let x=-tp*Math.tan(dec*R);x=Math.max(-1,Math.min(1,x));
+        const sda=Math.acos(x)*D;const nl=eclFromRA(fn(sda),eps);if(Math.abs(((nl-lam+540)%360)-180)<1e-6){lam=nl;break}lam=nl}
+      return lam};
+    c[10]=solve(sda=>ramc+sda/3);c[11]=solve(sda=>ramc+2*sda/3);
+    c[1]=solve(sda=>ramc+180-2*(180-sda)/3);c[2]=solve(sda=>ramc+180-(180-sda)/3);
+  }else{ sys="Порфирій";
+    const q1=((a.mc-a.asc+360)%360); // від ASC до MC проти годинникової — використовуємо рівні частини квадрантів
+    const arcA=(c[3]-c[0]+360)%360, arcB=(c[9]-c[3]+360)%360; // ASC→IC, IC→DSC...
+    c[1]=n360(c[0]+arcA/3);c[2]=n360(c[0]+2*arcA/3);
+    const arcC=(c[0]-c[9]+360)%360;c[10]=n360(c[9]+arcC/3);c[11]=n360(c[9]+2*arcC/3)}
+  c[4]=n360(c[10]+180);c[5]=n360(c[11]+180);c[7]=n360(c[1]+180);c[8]=n360(c[2]+180);
+  return {cusps:c,asc:a.asc,mc:a.mc,sys}}
+function houseOf(lon,cusps){for(let i=0;i<12;i++){const a=cusps[i],b=cusps[(i+1)%12],w=(b-a+360)%360,x=(lon-a+360)%360;if(x<w)return i+1}return 1}
+/* фаза Місяця */
+function phase(ms){const e=n360(lonAt("mo",ms)-lonAt("su",ms));return {elong:e,age:e/360*29.530589,illum:(1-cs(e))/2}}
+/* точний момент елонгації target (0 новолуння, 180 повня) поблизу ms */
+function findElong(ms,target){let t=ms;for(let i=0;i<8;i++){const e=n360(lonAt("mo",t)-lonAt("su",t)-target);const de=e>180?e-360:e;t-=de/12.19*86400000;if(Math.abs(de)<1e-4)break}return t}
+/* локальний час → UTC з урахуванням історичних часових поясів (Intl) */
+function tzOffsetMin(ms,tz){try{const f=new Intl.DateTimeFormat("en-US",{timeZone:tz,hourCycle:"h23",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  const p={};for(const x of f.formatToParts(new Date(ms)))p[x.type]=x.value;
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second);return (asUTC-ms)/60000}catch(e){return null}}
+function localToUTC(y,mo,d,h,mi,tz,manualOff){
+  const guess=Date.UTC(y,mo-1,d,h,mi);
+  if(manualOff!=null&&manualOff!=="")return guess-manualOff*60000;
+  let off=tzOffsetMin(guess,tz);if(off==null)return guess;
+  let t=guess-off*60000;const off2=tzOffsetMin(t,tz);if(off2!=null&&off2!==off)t=guess-off2*60000;return t}
+return {n360,lonAt,positions,moonLat,angles,houses,houseOf,phase,findElong,tzOffsetMin,localToUTC,jdOf}
+})();
+if(typeof module!=="undefined")module.exports=AST;
+
+</script>
+<script>
+/* Numerology engine, taken from the "НУМЕРОЛОГІЯ" app in this repo (Jordan method). */
+/* Numerology engine — Jordan's classical system, adapted to the Ukrainian alphabet.
+   Letter table: alphabetical order, numbers 1-9 cycling; Ґ counts as Г, Ї counts as І.
+   Every public function is pure: no DOM, no storage. */
+
+const NU_ALPHA = "АБВГДЕЄЖЗИІЙКЛМНОПРСТУФХЦЧШЩЬЮЯ"; /* 31 counted letters */
+
+const NU_NUM = (() => {
+  const m = {};
+  [...NU_ALPHA].forEach((ch, i) => { m[ch] = i % 9 + 1; });
+  m["Ґ"] = m["Г"];
+  m["Ї"] = m["І"];
+  return m;
+})();
+
+const NU_VOWELS = new Set([..."АЕЄИІЇОУЮЯ"]);
+
+/* Letters that carry no number: apostrophes, hyphens, spaces, latin, digits. */
+const nuLetters = s => [...String(s || "").toUpperCase().replace(/Ё/g, "Е")]
+  .filter(ch => NU_NUM[ch] !== undefined);
+
+const nuIsVowel = ch => NU_VOWELS.has(ch);
+
+const nuDigits = n => String(Math.abs(n)).split("").reduce((a, c) => a + (+c), 0);
+
+/* Reduce to a single digit, keeping the whole chain so the UI can show the work.
+   master: 11 or 22 seen on the way; karmic: 13, 14, 16 or 19 seen on the way. */
+function nuVal(total) {
+  const chain = [total];
+  let n = total;
+  while (n > 9) { n = nuDigits(n); chain.push(n); }
+  const twoDigit = chain.filter(x => x > 9);
+  return {
+    total,
+    chain,
+    v: n,
+    master: twoDigit.find(x => x === 11 || x === 22) || null,
+    karmic: twoDigit.find(x => x === 13 || x === 14 || x === 16 || x === 19) || null
+  };
+}
+
+/* Label such as "9", "(11) 2" or "(16) 7" — the book's own notation. */
+const nuLabel = x => (x.master || x.karmic) ? `(${x.master || x.karmic}) ${x.v}` : String(x.v);
+
+/* ---------- name ---------- */
+
+/* Split a full name into its parts (surname, given name, patronymic). */
+const nuParts = name => String(name || "").trim().split(/[\s]+/)
+  .map(p => p.replace(/^[-'’]+|[-'’]+$/g, "")).filter(p => nuLetters(p).length);
+
+function nuLetterRows(part) {
+  return nuLetters(part).map(ch => ({ ch, n: NU_NUM[ch], vowel: nuIsVowel(ch) }));
+}
+
+const nuSum = rows => rows.reduce((a, r) => a + r.n, 0);
+
+/* Destiny: each part is reduced on its own, then those digits are summed and reduced. */
+function nuDestiny(parts) {
+  const per = parts.map(p => ({ part: p, rows: nuLetterRows(p), x: nuVal(nuSum(nuLetterRows(p))) }));
+  return { per, x: nuVal(per.reduce((a, p) => a + p.x.v, 0)) };
+}
+
+/* Heart: vowels only. Appearance: consonants only (Й and Ь count as consonants). */
+function nuHeart(parts) {
+  const per = parts.map(p => ({ part: p, x: nuVal(nuSum(nuLetterRows(p).filter(r => r.vowel))) }));
+  return { per, x: nuVal(per.reduce((a, p) => a + p.x.v, 0)) };
+}
+function nuAppearance(parts) {
+  const per = parts.map(p => ({ part: p, x: nuVal(nuSum(nuLetterRows(p).filter(r => !r.vowel))) }));
+  return { per, x: nuVal(per.reduce((a, p) => a + p.x.v, 0)) };
+}
+
+/* ---------- birth date ---------- */
+
+/* Birth force: reduced day + reduced month ordinal + reduced year digit sum. */
+function nuBirthForce(d, m, y) {
+  const dd = nuVal(d), mm = nuVal(m), yy = nuVal(nuDigits(y));
+  return { dd, mm, yy, x: nuVal(dd.v + mm.v + yy.v) };
+}
+
+/* Reality: destiny plus birth force. */
+const nuReality = (destiny, force) => nuVal(destiny.v + force.v);
+
+/* ---------- planes of expression ---------- */
+
+const NU_PLANES = [
+  { id: "phys", nums: [4, 5] },
+  { id: "ment", nums: [1, 8] },
+  { id: "emo", nums: [2, 3, 6] },
+  { id: "intu", nums: [7, 9] }
+];
+
+/* Counts of every number 1-9 across all letters of the full name. */
+function nuCounts(parts) {
+  const c = {}; for (let i = 1; i <= 9; i++) c[i] = 0;
+  parts.forEach(p => nuLetterRows(p).forEach(r => { c[r.n]++; }));
+  return c;
+}
+
+/* Expression = how many letters fall in the plane.
+   Value = sum of (count x number) over the plane's numbers, reduced. */
+function nuPlanes(counts) {
+  return NU_PLANES.map(pl => {
+    const parts = pl.nums.map(n => ({ n, c: counts[n] })).filter(p => p.c);
+    const expr = parts.reduce((a, p) => a + p.c, 0);
+    return { id: pl.id, nums: pl.nums, parts, expr, x: nuVal(parts.reduce((a, p) => a + p.c * p.n, 0)) };
+  });
+}
+
+/* ---------- challenges ---------- */
+
+/* Four challenges, each the absolute difference of two reduced date numbers. */
+function nuChallenges(bf) {
+  const d = bf.dd.v, m = bf.mm.v, y = bf.yy.v;
+  const c1 = Math.abs(d - m), c2 = Math.abs(d - y);
+  const c3 = Math.abs(c1 - c2), c4 = Math.abs(m - y);
+  const all = [c1, c2, c3, c4];
+  const zeros = all.filter(v => v === 0).length;
+  const tally = {};
+  all.forEach(v => { tally[v] = (tally[v] || 0) + 1; });
+  const repeated = Object.keys(tally).map(Number)
+    .filter(v => v !== 0 && tally[v] >= 2)
+    .sort((a, b) => tally[b] - tally[a] || a - b);
+  let kind;
+  if (zeros === 4) kind = "absolute";
+  else if (zeros === 3 || zeros === 2) kind = "double";
+  else if (zeros === 1) kind = "single";
+  else if (repeated.length) kind = "standout";
+  else kind = "mixed";
+  /* The repeated value is what stands out; otherwise the third challenge rules the middle of life. */
+  const main = repeated.length ? repeated[0] : c3;
+  return { all, zeros, tally, kind, main };
+}
+
+/* ---------- life stages ---------- */
+
+/* Four stages; the first ends at 36 minus the birth force, each later one lasts 9 years. */
+function nuStages(bf) {
+  const d = bf.dd.v, m = bf.mm.v, y = bf.yy.v;
+  const s1 = nuVal(d + m), s2 = nuVal(d + y);
+  const s3 = nuVal(s1.v + s2.v), s4 = nuVal(m + y);
+  const end1 = 36 - bf.x.v;
+  const bounds = [[0, end1], [end1, end1 + 9], [end1 + 9, end1 + 18], [end1 + 18, null]];
+  return [s1, s2, s3, s4].map((x, i) => ({ i, x, from: bounds[i][0], to: bounds[i][1] }));
+}
+
+const nuStageAt = (stages, age) =>
+  stages.find(s => age >= s.from && (s.to === null || age < s.to)) || stages[3];
+
+/* The three earlier stages also map onto the day: 0-8, 8-16 and 16-24 hours. */
+const NU_HOURS = [[0, 8], [8, 16], [16, 24]];
+
+/* ---------- personal cycles ---------- */
+
+/* Personal year: reduced birth day + reduced birth month + reduced calendar year. */
+function nuPersonalYear(bf, year) {
+  return nuVal(bf.dd.v + bf.mm.v + nuVal(nuDigits(year)).v);
+}
+/* Personal month: personal year plus the month's own number. */
+const nuPersonalMonth = (py, month) => nuVal(py.v + nuVal(month).v);
+/* Personal day: month number + reduced day + personal year. */
+const nuPersonalDay = (py, month, day) => nuVal(nuVal(month).v + nuVal(day).v + py.v);
+/* Universal day, the same for everyone: month + day + reduced calendar year. */
+const nuUniversalDay = (year, month, day) =>
+  nuVal(nuVal(month).v + nuVal(day).v + nuVal(nuDigits(year)).v);
+
+/* ---------- whole chart ---------- */
+
+function nuChart(name, d, m, y) {
+  const parts = nuParts(name);
+  const destiny = nuDestiny(parts);
+  const heart = nuHeart(parts);
+  const appearance = nuAppearance(parts);
+  const bf = nuBirthForce(d, m, y);
+  const counts = nuCounts(parts);
+  return {
+    name: String(name || "").trim(), parts, d, m, y,
+    destiny, heart, appearance, bf,
+    reality: nuReality(destiny.x, bf.x),
+    counts,
+    planes: nuPlanes(counts),
+    challenges: nuChallenges(bf),
+    stages: nuStages(bf)
+  };
+}
+
+if (typeof module !== "undefined") module.exports = {
+  NU_NUM, nuVal, nuLabel, nuParts, nuChart, nuBirthForce, nuPersonalYear,
+  nuPersonalMonth, nuPersonalDay, nuUniversalDay, nuStages, nuChallenges
+};
+
+const NUM = { nuVal, nuBirthForce, nuLabel, nuChart, nuDigits };
+
+</script>
+<script>
+/* ANB engine — one birth record, three profiles computed independently, then compared.
+   Nothing here assumes the systems agree: the cross-map is a declared convention,
+   and every comparison it produces has to be read against the chance baseline in stats.js. */
+
+const SIGNS = ["Овен","Телець","Близнюки","Рак","Лев","Діва","Терези","Скорпіон","Стрілець","Козоріг","Водолій","Риби"];
+const ELEM = ["fire","earth","air","water"];           /* sign index % 4 */
+const MODAL = ["cardinal","fixed","mutable"];          /* sign index % 3 */
+const ELEM_UA = { fire: "вогонь", earth: "земля", air: "повітря", water: "вода" };
+const MODAL_UA = { cardinal: "кардинальна", fixed: "фіксована", mutable: "мутабельна" };
+
+const PLANETS = ["su","mo","me","ve","ma","ju","sa","ur","ne","pl"];
+const PLANET_UA = { su:"Сонце", mo:"Місяць", me:"Меркурій", ve:"Венера", ma:"Марс",
+                    ju:"Юпітер", sa:"Сатурн", ur:"Уран", ne:"Нептун", pl:"Плутон" };
+
+/* Classical rulers only — the modern ones would add another arbitrary choice. */
+const SIGN_RULER = ["ma","ve","me","mo","su","me","ve","ma","ju","sa","sa","ju"];
+
+/* Planetary days of the week, 0 = Sunday. This part is not disputed between schools. */
+const WEEKDAY_RULER = ["su","mo","ma","me","ju","ve","sa"];
+const WEEKDAY_UA = ["неділя","понеділок","вівторок","середа","четвер","п'ятниця","субота"];
+
+/* DECLARED CONVENTION, not a finding: one esoteric planet-number table among several.
+   Any agreement computed through it is partly definitional, so it is always reported
+   together with the baseline rate the same table produces on random dates. */
+const PLANET_NUM = { su:1, mo:2, ju:3, ur:4, me:5, ve:6, ne:7, sa:8, ma:9 };
+const PLANET_NUM_SOURCE = "езотерична відповідність, наведена у вихідному діалозі; у різних шкіл вона різна";
+
+const signOf = lon => Math.floor(((lon % 360) + 360) % 360 / 30);
+
+/* ---------- module A: astrology ---------- */
+function moduleA(rec, AST) {
+  const ms = AST.localToUTC(rec.y, rec.m, rec.d, rec.hh || 0, rec.mi || 0, rec.tz, rec.tzOff);
+  const P = AST.positions(ms);
+  const pos = {}; PLANETS.forEach(k => { pos[k] = P[k].lon; });
+  const hasTime = rec.hh !== null && rec.hh !== undefined && rec.lat != null && rec.lon != null;
+  const H = hasTime ? AST.houses(ms, rec.lat, rec.lon) : null;
+  const el = { fire:0, earth:0, air:0, water:0 }, mo = { cardinal:0, fixed:0, mutable:0 };
+  PLANETS.forEach(k => { const s = signOf(pos[k]); el[ELEM[s % 4]]++; mo[MODAL[s % 3]]++; });
+  const wd = new Date(ms).getUTCDay();
+  return {
+    ms, hasTime, pos,
+    sun: signOf(pos.su), moon: signOf(pos.mo),
+    asc: H ? signOf(H.asc) : null, mc: H ? signOf(H.mc) : null,
+    ascLon: H ? H.asc : null, cusps: H ? H.cusps : null,
+    chartRuler: H ? SIGN_RULER[signOf(H.asc)] : null,
+    sunRuler: SIGN_RULER[signOf(pos.su)],
+    elements: el, modalities: mo,
+    domElement: Object.keys(el).sort((a, b) => el[b] - el[a])[0],
+    domModality: Object.keys(mo).sort((a, b) => mo[b] - mo[a])[0],
+    weekday: wd, weekdayRuler: WEEKDAY_RULER[wd]
+  };
+}
+
+/* ---------- module N: numerology ---------- */
+/* Two life-path methods are kept apart on purpose: they can flag different special
+   numbers for the same date, so which one is used is a research variable, not a detail. */
+function moduleN(rec, NU) {
+  const digitSum = n => String(n).split("").reduce((a, c) => a + (+c), 0);
+  const raw = digitSum(rec.d) + digitSum(rec.m) + digitSum(rec.y);
+  const lpDigits = NU.nuVal(raw);                                   /* all digits at once */
+  const bf = NU.nuBirthForce(rec.d, rec.m, rec.y);                  /* each part reduced first */
+  const lpParts = bf.x;
+  return {
+    birthday: NU.nuVal(rec.d),
+    month: NU.nuVal(rec.m),
+    year: NU.nuVal(digitSum(rec.y)),
+    lpDigits, lpParts,
+    lpAgree: lpDigits.v === lpParts.v,
+    masterDigits: lpDigits.master, masterParts: lpParts.master,
+    karmicDigits: lpDigits.karmic, karmicParts: lpParts.karmic,
+    bf
+  };
+}
+
+/* ---------- module B: classical biorhythms ---------- */
+/* A mathematical block only. The 23/28/33-day theory has no accepted physiological basis. */
+const BIO_CYCLES = { phys: 23, emo: 28, intel: 33 };
+const BIO_UA = { phys: "фізичний", emo: "емоційний", intel: "інтелектуальний" };
+
+function moduleB(rec, onMs) {
+  const birth = Date.UTC(rec.y, rec.m - 1, rec.d);
+  const day = Math.floor((onMs - birth) / 86400000);
+  const out = { days: day, v: {}, phase: {}, critical: [] };
+  for (const k in BIO_CYCLES) {
+    const T = BIO_CYCLES[k];
+    const v = Math.sin(2 * Math.PI * day / T);
+    out.v[k] = v;
+    out.phase[k] = v > 0.05 ? "up" : v < -0.05 ? "down" : "critical";
+    if (out.phase[k] === "critical") out.critical.push(k);
+  }
+  return out;
+}
+
+/* ---------- declared cross-comparisons ---------- */
+/* Each returns true, false or null (not computable). They are the pre-registered
+   comparisons; their chance rates come from stats.js, never from intuition. */
+/* Declared element-number grouping, from the same esoteric tradition as PLANET_NUM. */
+const ELEM_NUM = { fire: [1,5,9], earth: [4,8], air: [3,6], water: [2,7] };
+
+const CROSS = {
+  c1: {
+    id: "c1",
+    t: "Управитель дня тижня ↔ число дня народження",
+    d: "Планета, якій традиційно належить день тижня народження, переводиться в число за оголошеною таблицею і порівнюється з числом дня народження.",
+    f: (A, N) => PLANET_NUM[A.weekdayRuler] === N.birthday.v
+  },
+  c2: {
+    id: "c2",
+    t: "Управитель знака Сонця ↔ число життєвого шляху",
+    d: "Планета-управитель сонячного знака переводиться в число і порівнюється з числом життєвого шляху (метод складання частин).",
+    f: (A, N) => PLANET_NUM[A.sunRuler] === N.lpParts.v
+  },
+  c3: {
+    id: "c3",
+    t: "Управитель Асцендента ↔ число життєвого шляху",
+    d: "Те саме, але від управителя Асцендента. Потребує часу й місця народження.",
+    f: (A, N) => A.chartRuler ? PLANET_NUM[A.chartRuler] === N.lpParts.v : null
+  },
+  c4: {
+    id: "c4",
+    t: "Стихія Сонця ↔ група числа життєвого шляху",
+    d: "Вогонь зіставляється з числами 1, 5, 9; земля — з 4, 8; повітря — з 3, 6; вода — з 2, 7. Відповідність оголошена, не виведена.",
+    f: (A, N) => ELEM_NUM[ELEM[A.sun % 4]].includes(N.lpParts.v)
+  },
+  c5: {
+    id: "c5",
+    t: "Два методи числа життєвого шляху дають те саме число",
+    d: "Перевірка самої нумерології: чи збігаються метод складання всіх цифр і метод зведення частин.",
+    f: (A, N) => N.lpAgree
+  },
+  c6: {
+    id: "c6",
+    t: "Особливе число за обома методами",
+    d: "Чи позначають обидва методи ту саму дату як особливу (майстер-число або кармічне).",
+    f: (A, N) => !!(N.masterDigits || N.karmicDigits) === !!(N.masterParts || N.karmicParts)
+  }
+};
+
+/* ---------- whole profile ---------- */
+function anbProfile(rec, AST, NU, onMs) {
+  const A = moduleA(rec, AST);
+  const N = moduleN(rec, NU);
+  const B = moduleB(rec, onMs === undefined ? Date.now() : onMs);
+  const cross = {};
+  for (const k in CROSS) cross[k] = CROSS[k].f(A, N, B);
+  return { rec, A, N, B, cross };
+}
+
+if (typeof module !== "undefined") module.exports = {
+  SIGNS, ELEM, MODAL, ELEM_UA, MODAL_UA, PLANETS, PLANET_UA, SIGN_RULER,
+  WEEKDAY_RULER, WEEKDAY_UA, PLANET_NUM, PLANET_NUM_SOURCE, ELEM_NUM, BIO_CYCLES, BIO_UA,
+  signOf, moduleA, moduleN, moduleB, CROSS, anbProfile
+};
+
+/* Statistics for the ANB study. Everything here answers one question:
+   is what we see more than the arithmetic alone would produce? */
+
+const lnFact = (() => { const c = [0, 0]; return n => { for (let i = c.length; i <= n; i++) c[i] = c[i - 1] + Math.log(i); return c[n]; }; })();
+const lnChoose = (n, k) => lnFact(n) - lnFact(k) - lnFact(n - k);
+
+/* P(X >= k) for X ~ Binomial(n, p). */
+function binomUpper(n, k, p) {
+  if (k <= 0) return 1;
+  let s = 0;
+  for (let i = k; i <= n; i++) s += Math.exp(lnChoose(n, i) + i * Math.log(p) + (n - i) * Math.log(1 - p));
+  return Math.min(1, s);
+}
+/* P(X <= k). */
+function binomLower(n, k, p) {
+  let s = 0;
+  for (let i = 0; i <= k; i++) s += Math.exp(lnChoose(n, i) + i * Math.log(p) + (n - i) * Math.log(1 - p));
+  return Math.min(1, s);
+}
+
+/* Clopper-Pearson interval: exact, never dips below 0 or above 1. */
+function ciExact(k, n, conf) {
+  conf = conf || 0.95;
+  const a = (1 - conf) / 2;
+  const find = (lo, hi, target, upper) => {
+    for (let i = 0; i < 80; i++) {
+      const m = (lo + hi) / 2;
+      if (upper) { if (binomLower(n, k, m) > target) lo = m; else hi = m; }
+      else { if (binomUpper(n, k, m) > target) hi = m; else lo = m; }
+    }
+    return (lo + hi) / 2;
+  };
+  return [k === 0 ? 0 : find(0, 1, a, false), k === n ? 1 : find(0, 1, a, true)];
+}
+
+/* One-sided exact test: did we beat the chance rate? */
+function binomTest(k, n, p0) {
+  return { k, n, rate: n ? k / n : 0, p0, p: binomUpper(n, k, p0), ci: ciExact(k, n) };
+}
+
+/* How many hits are needed at this n to clear the 5% level. */
+function critical(n, p0, alpha) {
+  alpha = alpha || 0.05;
+  for (let k = 0; k <= n; k++) if (binomUpper(n, k, p0) < alpha) return k;
+  return n + 1;
+}
+/* Chance of detecting a true rate p1 at this n. */
+const power = (n, p0, p1, alpha) => binomUpper(n, critical(n, p0, alpha), p1);
+
+/* Permutation test: break the link between x and y and see how often the real
+   statistic is beaten. Used for everything that is not a simple hit count. */
+function permTest(x, y, stat, iters, rnd) {
+  iters = iters || 10000;
+  rnd = rnd || Math.random;
+  const obs = stat(x, y);
+  const z = y.slice();
+  let ge = 0;
+  for (let it = 0; it < iters; it++) {
+    for (let i = z.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [z[i], z[j]] = [z[j], z[i]]; }
+    if (Math.abs(stat(x, z)) >= Math.abs(obs)) ge++;
+  }
+  return { obs, p: (ge + 1) / (iters + 1), iters };
+}
+
+/* Pearson correlation, for the chronobiology side where both values are numbers. */
+function pearson(x, y) {
+  const n = x.length;
+  const mx = x.reduce((a, b) => a + b, 0) / n, my = y.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { const a = x[i] - mx, b = y[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+  return sxx && syy ? sxy / Math.sqrt(sxx * syy) : 0;
+}
+
+/* Cramer's V for two categorical variables. */
+function cramersV(a, b) {
+  const ca = [...new Set(a)], cb = [...new Set(b)];
+  const n = a.length, t = {};
+  for (let i = 0; i < n; i++) { const k = a[i] + "|" + b[i]; t[k] = (t[k] || 0) + 1; }
+  const ra = {}, rb = {};
+  for (let i = 0; i < n; i++) { ra[a[i]] = (ra[a[i]] || 0) + 1; rb[b[i]] = (rb[b[i]] || 0) + 1; }
+  let chi = 0;
+  for (const x of ca) for (const y of cb) {
+    const o = t[x + "|" + y] || 0, e = ra[x] * rb[y] / n;
+    if (e > 0) chi += (o - e) * (o - e) / e;
+  }
+  const k = Math.min(ca.length, cb.length) - 1;
+  return k > 0 ? Math.sqrt(chi / (n * k)) : 0;
+}
+
+/* Holm correction — honest about how many comparisons were made. */
+function holm(ps) {
+  const idx = ps.map((p, i) => [p, i]).sort((u, v) => u[0] - v[0]);
+  const out = new Array(ps.length);
+  let prev = 0;
+  idx.forEach(([p, i], r) => { const adj = Math.min(1, Math.max(prev, (ps.length - r) * p)); out[i] = adj; prev = adj; });
+  return out;
+}
+
+if (typeof module !== "undefined") module.exports = {
+  binomUpper, binomLower, ciExact, binomTest, critical, power, permTest, pearson, cramersV, holm
+};
+
+/* Chronobiology module — the part of the study with a real evidence base.
+   Chronotype is derived the Munich way: from actual sleep times, not from a scored
+   questionnaire, so nothing here depends on licensed item wording. */
+
+const hhmmToMin = s => {
+  const m = String(s || "").match(/^(\d{1,2})[:.]?(\d{2})$/);
+  if (!m) return null;
+  const h = +m[1], mi = +m[2];
+  return (h >= 0 && h < 24 && mi >= 0 && mi < 60) ? h * 60 + mi : null;
+};
+const minToHHMM = v => {
+  v = ((v % 1440) + 1440) % 1440;
+  return String(Math.floor(v / 60)).padStart(2, "0") + ":" + String(Math.round(v % 60)).padStart(2, "0");
+};
+
+/* Sleep from bedtime through to wake, crossing midnight. */
+function sleepBlock(bed, latency, wake) {
+  const b = hhmmToMin(bed), w = hhmmToMin(wake);
+  if (b === null || w === null) return null;
+  const onset = b + (+latency || 0);
+  let dur = w - onset;
+  while (dur <= 0) dur += 1440;
+  if (dur > 960) return null;                 /* over 16 h is a data entry error */
+  return { onset: ((onset % 1440) + 1440) % 1440, dur, mid: ((onset + dur / 2) % 1440 + 1440) % 1440 };
+}
+
+/* Munich chronotype: mid-sleep on free days, corrected for sleep debt built up on work days. */
+function chronotype(c) {
+  const W = sleepBlock(c.wBed, c.wLat, c.wWake);
+  const F = sleepBlock(c.fBed, c.fLat, c.fWake);
+  if (!W || !F) return null;
+  const wd = Math.max(0, Math.min(7, +c.workDays || 0));
+  const fd = 7 - wd;
+  const sdWeek = (W.dur * wd + F.dur * fd) / 7;
+  /* Correction applies only when free-day sleep is the longer one. */
+  const msfsc = F.dur > sdWeek ? F.mid - (F.dur - sdWeek) / 2 : F.mid;
+  let sjl = F.mid - W.mid;
+  if (sjl > 720) sjl -= 1440; if (sjl < -720) sjl += 1440;
+  return {
+    W, F, workDays: wd, freeDays: fd,
+    msw: W.mid, msf: F.mid, msfsc: ((msfsc % 1440) + 1440) % 1440,
+    sdWeek, socialJetlag: Math.abs(sjl), sleepDebt: Math.max(0, F.dur - W.dur),
+    band: chronoBand(((msfsc % 1440) + 1440) % 1440)
+  };
+}
+
+/* Bands follow the usual Munich cut-offs, in local clock time of mid-sleep. */
+const CHRONO_BANDS = [
+  [0, 150, "вкрай ранній"],
+  [150, 210, "ранній"],
+  [210, 270, "помірно ранній"],
+  [270, 330, "проміжний"],
+  [330, 390, "помірно пізній"],
+  [390, 450, "пізній"],
+  [450, 1440, "вкрай пізній"]
+];
+const chronoBand = ms => (CHRONO_BANDS.find(b => ms >= b[0] && ms < b[1]) || CHRONO_BANDS[3])[2];
+
+const SHIFT_KINDS = [
+  { id: "day", t: "Тільки денні зміни" },
+  { id: "d24", t: "Доба через дві-три" },
+  { id: "rot", t: "Змінний графік із нічними" },
+  { id: "night", t: "Переважно нічні" },
+  { id: "none", t: "Не працює змінами" }
+];
+
+/* Plain self-report scales. Short on purpose: a long form on 50 people never gets filled in. */
+const SCALES = [
+  { id: "sleepQ", t: "Якість сну за останній місяць", lo: "дуже погана", hi: "дуже добра" },
+  { id: "sleepy", t: "Денна сонливість", lo: "немає", hi: "виражена" },
+  { id: "health", t: "Самооцінка здоров'я", lo: "погане", hi: "відмінне" },
+  { id: "mood", t: "Загальний настрій за останній місяць", lo: "пригнічений", hi: "рівний, добрий" },
+  { id: "recover", t: "Відновлення після зміни", lo: "дуже важко", hi: "легко" }
+];
+
+/* Photoperiod at birth — the one date-to-health link with real epidemiological support.
+   Day length is computed for the birth latitude, so it is a physical quantity, not a symbol. */
+function dayLengthHours(lat, date) {
+  const start = Date.UTC(date.getUTCFullYear(), 0, 0);
+  const n = Math.floor((date - start) / 86400000);
+  const decl = 23.44 * Math.PI / 180 * Math.sin(2 * Math.PI * (284 + n) / 365);
+  const phi = lat * Math.PI / 180;
+  const c = -Math.tan(phi) * Math.tan(decl);
+  if (c >= 1) return 0;
+  if (c <= -1) return 24;
+  return 2 * Math.acos(c) * 12 / Math.PI;
+}
+const SEASONS = ["зима", "весна", "літо", "осінь"];
+const seasonOf = m => [11, 0, 1].includes(m - 1) ? 0 : [2, 3, 4].includes(m - 1) ? 1 : [5, 6, 7].includes(m - 1) ? 2 : 3;
+
+function birthPhotoperiod(rec) {
+  const d = new Date(Date.UTC(rec.y, rec.m - 1, rec.d));
+  const lat = rec.lat == null ? 49 : rec.lat;
+  return { hours: dayLengthHours(lat, d), season: seasonOf(rec.m), seasonName: SEASONS[seasonOf(rec.m)] };
+}
+
+if (typeof module !== "undefined") module.exports = {
+  hhmmToMin, minToHHMM, sleepBlock, chronotype, chronoBand, CHRONO_BANDS,
+  SHIFT_KINDS, SCALES, dayLengthHours, birthPhotoperiod, SEASONS, seasonOf
+};
+
+/* Portrait lines for the blind test. One template for everybody, so that the real
+   description and the decoy differ only in content, never in style or length. */
+
+const D_SUN = ["рішучий і нетерплячий, береться першим","стійкий, неквапливий, цінує лад і затишок",
+ "рухливий розумом, говіркий, швидко переключається","вразливий і домашній, бере близько до серця",
+ "помітний, щедрий, любить визнання","уважний до деталей, критичний, любить порядок",
+ "миролюбний, шукає рівноваги, уникає різкості","стриманий зовні, глибокий і впертий усередині",
+ "відкритий, допитливий, не любить обмежень","витривалий, відповідальний, рахує наперед",
+ "незалежний, нестандартний, тримає дистанцію","м'який, чуйний, живе відчуттями"];
+const D_MOON = ["вдома потребує дії та швидкої розрядки","вдома потребує спокою, тепла й сталості",
+ "потребує розмови й новин, інакше нудьгує","потребує близьких поруч і відчуття дому",
+ "потребує уваги й теплого відгуку","заспокоюється, коли все впорядковано",
+ "погано переносить сварку, шукає злагоди","переживає глибоко й мовчки",
+ "відновлюється в дорозі й новому","замикається, коли втомився, тримає все в собі",
+ "потребує простору й свободи навіть удома","потребує тиші й самоти, щоб відійти"];
+const D_LP = {1:"йде своїм шляхом і погано зносить керівництво над собою",
+ 2:"працює найкраще у парі, домовляється краще, ніж наполягає",
+ 3:"виражає себе словом, легко сходиться з людьми",
+ 4:"доводить почате до кінця, цінує надійність понад швидкість",
+ 5:"потребує змін і нових вражень, довго на місці не тримається",
+ 6:"бере на себе турботу про інших, часто більше, ніж своє",
+ 7:"перевіряє все сам, потребує самоти для роботи думки",
+ 8:"мислить масштабом і результатом, добре керує справами",
+ 9:"думає ширше за власний інтерес, легко віддає",
+ 11:"надзвичайно чутливий до людей і настроїв, швидко виснажується",
+ 22:"береться за велике й доводить його працею"};
+const D_ELEM = {fire:"у цілому енергійний тип, що швидко спалахує",
+ earth:"у цілому практичний тип, що спирається на відчутне",
+ air:"у цілому розумовий тип, що живе ідеями й спілкуванням",
+ water:"у цілому чутливий тип, що орієнтується на відчуття"};
+
+/* Four lines, always in the same order. */
+function portrait(prof) {
+  const A = prof.A, N = prof.N;
+  const lp = N.lpParts.master || N.lpParts.v;
+  return [
+    "За складом " + D_SUN[A.sun] + ".",
+    "У близькому колі " + D_MOON[A.moon] + ".",
+    "За життєвим завданням " + (D_LP[lp] || D_LP[N.lpParts.v]) + ".",
+    capFirst(D_ELEM[ELEM[A.sun % 4]]) + "."
+  ];
+}
+const capFirst = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+
+if (typeof module !== "undefined") module.exports = { D_SUN, D_MOON, D_LP, D_ELEM, portrait };
+
+</script>
+<script>
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" })[c]);
+const ul = a => `<ul class="l">${a.map(x => `<li>${x}</li>`).join("")}</ul>`;
+const pct = x => (x * 100).toFixed(1) + "%";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("anb_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("anb_" + k, JSON.stringify(v)); } catch (e) {} }
+};
+let _toastT = null;
+function toast(t) {
+  let e = $("toast");
+  if (!e) { e = document.createElement("div"); e.id = "toast";
+    e.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));z-index:80;background:#17212e;border:1px solid #ffffff22;color:#e8edf3;padding:10px 16px;border-radius:14px;font:600 13.5px Manrope,system-ui,sans-serif;box-shadow:0 8px 24px #0008;max-width:88vw;text-align:center";
+    document.body.appendChild(e); }
+  e.textContent = t; e.style.display = "block";
+  clearTimeout(_toastT); _toastT = setTimeout(() => { e.style.display = "none"; }, 2800);
+}
+let ARM = null;
+function sure(key, label) {
+  if (ARM === key) { ARM = null; return true; }
+  ARM = key; toast(`Натисніть ще раз, щоб ${label}`);
+  setTimeout(() => { if (ARM === key) ARM = null; }, 4000);
+  return false;
+}
+function openSheet(t, h) { $("sh-t").innerHTML = t; $("sh-b").innerHTML = h; $("sheet").classList.add("on"); $("sh-b").scrollTop = 0; }
+const closeSheet = () => $("sheet").classList.remove("on");
+
+const MON = ["січень","лютий","березень","квітень","травень","червень","липень","серпень","вересень","жовтень","листопад","грудень"];
+const MONG = ["січня","лютого","березня","квітня","травня","червня","липня","серпня","вересня","жовтня","листопада","грудня"];
+const fmtDate = (d, m, y) => `${d} ${MONG[m - 1]} ${y}`;
+
+const CITIES = [
+  ["Івано-Франківськ",48.9226,24.7111],["Київ",50.4501,30.5234],["Львів",49.8397,24.0297],
+  ["Одеса",46.4825,30.7233],["Харків",49.9935,36.2304],["Дніпро",48.4647,35.0462],
+  ["Вінниця",49.2331,28.4682],["Тернопіль",49.5535,25.5948],["Чернівці",48.2921,25.9358],
+  ["Ужгород",48.6208,22.2879],["Луцьк",50.7472,25.3254],["Рівне",50.6199,26.2516],
+  ["Хмельницький",49.4229,26.9871],["Полтава",49.5883,34.5514],["Запоріжжя",47.8388,35.1396],
+  ["Миколаїв",46.9750,31.9946],["Житомир",50.2547,28.6587],["Черкаси",49.4444,32.0598]
+];
+
+/* ---------- study state ---------- */
+/* Baselines are exact: computed by enumerating every real date from 1940 to 2010
+   (and, for c3, every date 1960-1990 at eight moments of the day). */
+const HYP = [
+  { id:"blind", base:0.5,     t:"Сліпий вибір опису",
+    d:"Оцінювач обирає між справжнім описом учасника і чужим, не знаючи, де який. Випадковий рівень — 50%." },
+  { id:"c1", base:0.1119, t:"Управитель дня тижня ↔ число дня",  d:"" },
+  { id:"c2", base:0.1111, t:"Управитель знака Сонця ↔ життєвий шлях", d:"" },
+  { id:"c3", base:0.1110, t:"Управитель Асцендента ↔ життєвий шлях", d:"" },
+  { id:"c4", base:0.2499, t:"Стихія Сонця ↔ група життєвого шляху",   d:"" },
+  { id:"c6", base:0.6846, t:"Особливе число за обома методами",        d:"" }
+];
+
+let STUDY = store.get("study", { locked: false, lockedAt: null, chosen: ["blind","c1","c2","c3","c4"], note: "" });
+let PARTS = store.get("parts", []);
+let BLIND = store.get("blind", []);
+let REVEAL = store.get("reveal", false);
+const saveAll = () => { store.set("study", STUDY); store.set("parts", PARTS); store.set("blind", BLIND); store.set("reveal", REVEAL); };
+
+const recOf = p => ({ y:p.y, m:p.m, d:p.d, hh:p.hh, mi:p.mi, tz:"Europe/Kiev", lat:p.lat, lon:p.lon });
+const profOf = (p, onMs) => anbProfile(recOf(p), AST, NUM, onMs === undefined ? Date.now() : onMs);
+const hasTime = p => p.hh !== null && p.hh !== undefined;
+
+/* ---------- navigation ---------- */
+let VIEW = "parts";
+function render() {
+  const fn = { parts:viewParts, profile:viewProfile, blind:viewBlind, analysis:viewAnalysis, method:viewMethod }[VIEW];
+  const el = $("v-" + VIEW);
+  el.innerHTML = fn ? fn() : "";
+  if (fn && fn.bind_) fn.bind_();
+  window.scrollTo(0, 0);
+}
+function go(v) {
+  VIEW = v;
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("nav.tabs button").forEach(b => b.classList.toggle("on", b.dataset.v === v));
+  render();
+}
+
+/* ---------- participants ---------- */
+const nextCode = () => {
+  let n = 1;
+  while (PARTS.some(p => p.code === "П" + String(n).padStart(3, "0"))) n++;
+  return "П" + String(n).padStart(3, "0");
+};
+
+function viewParts() {
+  const done = PARTS.filter(p => p.chrono && p.chrono.fWake).length;
+  const tested = new Set(BLIND.map(b => b.pid)).size;
+  return `
+  <div class="card"><h2>▤ Учасники дослідження</h2>
+    <div class="small mute">Внесено ${PARTS.length} · анкета сну заповнена в ${done} · сліпий тест пройдено для ${tested}</div>
+    <div class="prog"><i style="width:${PARTS.length ? Math.min(100, PARTS.length / 50 * 100) : 0}%"></i></div>
+    <div class="tiny mute">Цільова вибірка — 50 осіб. При 50 учасниках сліпий тест потребує 32 влучань, щоб перевищити випадковість.</div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="p-new" style="flex:1">＋ Додати учасника</button>
+      <button class="btn sec" id="p-exp">⬇ CSV</button></div></div>
+  ${STUDY.locked ? "" : `<div class="lock">Гіпотези ще не зафіксовані. Зафіксуйте їх на вкладці «Методика» <b>до</b> внесення даних — інакше результат не можна буде трактувати.</div>`}
+  <div class="card"><h2>Список</h2>
+    ${PARTS.length ? PARTS.map((p, i) => `<div class="posrow" data-p="${i}">
+      <div class="num sm">${esc(p.code.replace("П",""))}</div>
+      <div><b>${esc(p.code)}${p.rel ? " · " + esc(p.rel) : ""}</b>
+      <small>${fmtDate(p.d, p.m, p.y)} · ${p.sex === "f" ? "жін" : "чол"} · ${hasTime(p) ? String(p.hh).padStart(2,"0") + ":" + String(p.mi).padStart(2,"0") : "час невідомий"}${p.chrono && p.chrono.fWake ? " · сон ✓" : ""}</small></div>
+      <div class="ch">›</div></div>`).join("") : `<p class="empty">Ще нікого не внесено.</p>`}</div>`;
+}
+viewParts.bind_ = () => {
+  $("p-new").onclick = () => partForm(null);
+  $("p-exp").onclick = exportCSV;
+  document.querySelectorAll("#v-parts [data-p]").forEach(e => e.onclick = () => partForm(+e.dataset.p));
+};
+
+function partForm(idx) {
+  const p = idx === null
+    ? { code: nextCode(), rel:"", sex:"m", d:"", m:1, y:"", hh:"", mi:"", city:0, lat:CITIES[0][1], lon:CITIES[0][2], consent:false }
+    : PARTS[idx];
+  openSheet(idx === null ? "＋ Новий учасник" : "✎ " + esc(p.code), `
+    <label class="f">Код учасника (імені не вносимо)</label>
+    <input id="f-code" value="${esc(p.code)}" maxlength="12">
+    <label class="f">Ким доводиться (необов'язково, без імені)</label>
+    <input id="f-rel" value="${esc(p.rel || "")}" placeholder="колега, родич, знайомий">
+    <label class="f">Стать</label>
+    <div class="seg" id="f-sex"><button data-s="m" class="${p.sex !== "f" ? "on" : ""}">чоловіча</button><button data-s="f" class="${p.sex === "f" ? "on" : ""}">жіноча</button></div>
+    <label class="f">Дата народження</label>
+    <div class="row"><input id="f-d" type="number" min="1" max="31" inputmode="numeric" value="${p.d || ""}" placeholder="день" style="flex:1">
+      <select id="f-m" style="flex:1.4">${MON.map((n,i)=>`<option value="${i+1}" ${+p.m===i+1?"selected":""}>${n}</option>`).join("")}</select>
+      <input id="f-y" type="number" min="1930" max="2026" inputmode="numeric" value="${p.y || ""}" placeholder="рік" style="flex:1.1"></div>
+    <label class="f">Час народження — лишіть порожнім, якщо невідомий</label>
+    <div class="row"><input id="f-hh" type="number" min="0" max="23" inputmode="numeric" value="${p.hh === null || p.hh === undefined ? "" : p.hh}" placeholder="год" style="flex:1">
+      <input id="f-mi" type="number" min="0" max="59" inputmode="numeric" value="${p.mi === null || p.mi === undefined ? "" : p.mi}" placeholder="хв" style="flex:1"></div>
+    <p class="tiny mute" style="margin-top:4px">Без часу Асцендент і будинки не рахуються, тож порівняння c3 для цієї людини випадає. Часовий пояс береться історичний для України автоматично.</p>
+    <label class="f">Місце народження</label>
+    <select id="f-city">${CITIES.map((c,i)=>`<option value="${i}" ${+p.city===i?"selected":""}>${c[0]}</option>`).join("")}</select>
+    <label class="f" style="display:flex;gap:8px;align-items:flex-start;margin-top:14px">
+      <input type="checkbox" id="f-cons" ${p.consent ? "checked" : ""} style="width:auto;margin-top:2px">
+      <span style="color:var(--ink);font-weight:500;font-size:13px">Людина поінформована про мету спостереження і згодна на внесення її даних під кодом</span></label>
+    <div class="row" style="margin-top:14px;gap:8px">
+      <button class="btn" id="f-ok" style="flex:1">Зберегти</button>
+      ${idx !== null ? `<button class="btn sec" id="f-chrono">😴 Сон</button><button class="btn sec" id="f-del">🗑</button>` : ""}
+    </div>`);
+  let sex = p.sex || "m";
+  document.querySelectorAll("#f-sex [data-s]").forEach(b => b.onclick = () => {
+    sex = b.dataset.s;
+    document.querySelectorAll("#f-sex [data-s]").forEach(q => q.classList.toggle("on", q === b));
+  });
+  $("f-ok").onclick = () => {
+    const d = +$("f-d").value, m = +$("f-m").value, y = +$("f-y").value;
+    const hhRaw = $("f-hh").value.trim(), miRaw = $("f-mi").value.trim();
+    if (!(d >= 1 && d <= 31) || !(y >= 1930 && y <= 2026)) { toast("Перевірте дату"); return; }
+    if (d > new Date(y, m, 0).getDate()) { toast("У цьому місяці менше днів"); return; }
+    if (!$("f-cons").checked) { toast("Без згоди вносити дані не можна"); return; }
+    const ci = +$("f-city").value;
+    const rec = { code: $("f-code").value.trim() || nextCode(), rel: $("f-rel").value.trim(), sex,
+      d, m, y, hh: hhRaw === "" ? null : Math.max(0, Math.min(23, +hhRaw)),
+      mi: hhRaw === "" ? null : Math.max(0, Math.min(59, +miRaw || 0)),
+      city: ci, lat: CITIES[ci][1], lon: CITIES[ci][2], consent: true,
+      chrono: (idx !== null ? p.chrono : null) || null };
+    if (idx === null) PARTS.push(rec); else PARTS[idx] = rec;
+    saveAll(); closeSheet(); render(); toast("Збережено");
+  };
+  if (idx !== null) {
+    $("f-chrono").onclick = () => chronoForm(idx);
+    $("f-del").onclick = () => {
+      if (!sure("del" + idx, "видалити учасника")) return;
+      BLIND = BLIND.filter(b => b.pid !== PARTS[idx].code);
+      PARTS.splice(idx, 1); saveAll(); closeSheet(); render();
+    };
+  }
+}
+
+/* ---------- sleep and shift questionnaire ---------- */
+function chronoForm(idx) {
+  const p = PARTS[idx], c = p.chrono || { workDays: 5, shift: "day", shiftYears: 0 };
+  const sc = c.scales || {};
+  openSheet("😴 Сон і зміни — " + esc(p.code), `
+    <p class="small mute">Хронотип рахується з реального часу сну, а не з балів анкети. Відповідайте за типовий останній місяць.</p>
+    <label class="f">Робочі дні: коли лягаєте / скільки засинаєте / коли встаєте</label>
+    <div class="row"><input id="c-wb" value="${esc(c.wBed||"")}" placeholder="23:00" style="flex:1">
+      <input id="c-wl" type="number" inputmode="numeric" value="${c.wLat??15}" placeholder="хв" style="flex:.7">
+      <input id="c-ww" value="${esc(c.wWake||"")}" placeholder="06:30" style="flex:1"></div>
+    <label class="f">Вільні дні: те саме</label>
+    <div class="row"><input id="c-fb" value="${esc(c.fBed||"")}" placeholder="00:30" style="flex:1">
+      <input id="c-fl" type="number" inputmode="numeric" value="${c.fLat??15}" placeholder="хв" style="flex:.7">
+      <input id="c-fw" value="${esc(c.fWake||"")}" placeholder="09:00" style="flex:1"></div>
+    <label class="f">Робочих днів на тиждень</label>
+    <input id="c-wd" type="number" min="0" max="7" inputmode="numeric" value="${c.workDays??5}">
+    <label class="f">Характер роботи</label>
+    <select id="c-sh">${SHIFT_KINDS.map(s=>`<option value="${s.id}" ${c.shift===s.id?"selected":""}>${s.t}</option>`).join("")}</select>
+    <label class="f">Стаж змінної роботи, років</label>
+    <input id="c-sy" type="number" min="0" max="60" inputmode="numeric" value="${c.shiftYears??0}">
+    ${SCALES.map(s=>`<label class="f">${s.t} — 1 ${s.lo}, 5 ${s.hi}</label>
+      <div class="seg" data-sc="${s.id}">${[1,2,3,4,5].map(v=>`<button data-v="${v}" class="${+sc[s.id]===v?"on":""}">${v}</button>`).join("")}</div>`).join("")}
+    <div id="c-prev" class="small mute" style="margin:10px 0"></div>
+    <button class="btn" id="c-ok" style="margin-top:4px">Зберегти анкету</button>`);
+  const picked = Object.assign({}, sc);
+  document.querySelectorAll("#sh-b [data-sc]").forEach(g => g.querySelectorAll("[data-v]").forEach(b => b.onclick = () => {
+    picked[g.dataset.sc] = +b.dataset.v;
+    g.querySelectorAll("[data-v]").forEach(q => q.classList.toggle("on", q === b));
+  }));
+  const collect = () => ({ wBed:$("c-wb").value.trim(), wLat:+$("c-wl").value||0, wWake:$("c-ww").value.trim(),
+    fBed:$("c-fb").value.trim(), fLat:+$("c-fl").value||0, fWake:$("c-fw").value.trim(),
+    workDays:+$("c-wd").value||0, shift:$("c-sh").value, shiftYears:+$("c-sy").value||0, scales:picked });
+  const preview = () => {
+    const r = chronotype(collect());
+    $("c-prev").innerHTML = r
+      ? `Середина сну з поправкою <b style="color:var(--gold2)">${minToHHMM(r.msfsc)}</b> — ${r.band} хронотип · соціальний джетлаг ${(r.socialJetlag/60).toFixed(1)} год · сон у робочі ${(r.W.dur/60).toFixed(1)} год, у вільні ${(r.F.dur/60).toFixed(1)} год`
+      : "Заповніть час сну у форматі 23:00, щоб порахувати хронотип.";
+  };
+  ["c-wb","c-wl","c-ww","c-fb","c-fl","c-fw","c-wd"].forEach(id => { $(id).oninput = preview; });
+  preview();
+  $("c-ok").onclick = () => {
+    const c2 = collect();
+    if (!chronotype(c2)) { toast("Перевірте час сну — потрібен формат 23:00"); return; }
+    PARTS[idx].chrono = c2; saveAll(); closeSheet(); render(); toast("Анкету збережено");
+  };
+}
+
+/* ---------- profile ---------- */
+let CURP = 0;
+function viewProfile() {
+  if (!PARTS.length) return `<div class="card"><h2>◈ Профіль</h2><p class="small">Спершу внесіть учасника.</p></div>`;
+  if (CURP >= PARTS.length) CURP = 0;
+  const p = PARTS[CURP], P = profOf(p);
+  const ch = p.chrono ? chronotype(p.chrono) : null;
+  const ph = birthPhotoperiod(recOf(p));
+  const bio = P.B;
+  return `
+  <div class="prof" style="margin-bottom:10px">${PARTS.map((q,i)=>`<button data-c="${i}" class="${i===CURP?"on":""}">${esc(q.code)}</button>`).join("")}</div>
+  <div class="card"><h2>◈ ${esc(p.code)}</h2>
+    <div class="small mute">${fmtDate(p.d,p.m,p.y)}${hasTime(p)?` о ${String(p.hh).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}`:""} · ${CITIES[p.city][0]}</div></div>
+
+  <div class="card"><h2>А · астрологія</h2>
+    <div class="kv"><b>Сонце</b><span>${SIGNS[P.A.sun]}</span>
+      <b>Місяць</b><span>${SIGNS[P.A.moon]}</span>
+      ${P.A.asc!==null?`<b>Асцендент</b><span>${SIGNS[P.A.asc]}</span><b>MC</b><span>${SIGNS[P.A.mc]}</span>`:`<b>Асцендент</b><span class="mute">немає часу народження</span>`}
+      <b>Стихії</b><span>${Object.keys(P.A.elements).map(k=>ELEM_UA[k]+" "+P.A.elements[k]).join(", ")}</span>
+      <b>День тижня</b><span>${WEEKDAY_UA[P.A.weekday]} — ${PLANET_UA[P.A.weekdayRuler]}</span></div></div>
+
+  <div class="card"><h2>Н · нумерологія</h2>
+    <div class="kv"><b>Число дня</b><span>${P.N.birthday.v}</span>
+      <b>Життєвий шлях</b><span>${P.N.lpParts.v} — обидва методи</span>
+      <b>Особливе число</b><span>${P.N.masterDigits||P.N.karmicDigits||"немає"} (усі цифри) · ${P.N.masterParts||P.N.karmicParts||"немає"} (частинами)</span></div>
+    <p class="tiny mute">Підсумкова цифра в обох методах збігається завжди — це властивість дати за модулем 9. Розходиться лише ярлик особливого числа.</p></div>
+
+  <div class="card"><h2>Б · біоритми на сьогодні</h2>
+    <div class="kv">${Object.keys(BIO_CYCLES).map(k=>`<b>${BIO_UA[k]}</b><span>${bio.v[k]>=0?"+":""}${bio.v[k].toFixed(3)} · ${bio.phase[k]==="up"?"висхідна":bio.phase[k]==="down"?"спадна":"критична"}</span>`).join("")}
+      <b>Днів від народження</b><span>${bio.days}</span></div>
+    <p class="tiny mute">Математичний блок. Класична теорія 23-28-33 не має підтвердженої фізіологічної основи.</p></div>
+
+  <div class="card"><h2>Х · хронобіологія</h2>
+    ${ch ? `<div class="kv"><b>Хронотип</b><span>${minToHHMM(ch.msfsc)} — ${ch.band}</span>
+      <b>Соціальний джетлаг</b><span>${(ch.socialJetlag/60).toFixed(1)} год</span>
+      <b>Сон робочі / вільні</b><span>${(ch.W.dur/60).toFixed(1)} / ${(ch.F.dur/60).toFixed(1)} год</span>
+      <b>Зміни</b><span>${(SHIFT_KINDS.find(s=>s.id===p.chrono.shift)||{t:"—"}).t}, стаж ${p.chrono.shiftYears} р.</span></div>`
+      : `<p class="small mute">Анкета сну не заповнена.</p>`}
+    <div class="kv" style="margin-top:6px"><b>Фотоперіод при народженні</b><span>${ph.hours.toFixed(1)} год світла, ${ph.seasonName}</span></div>
+    <button class="btn sec sm" id="pr-chrono" style="margin-top:10px">${ch?"✎ Змінити анкету":"＋ Заповнити анкету сну"}</button></div>
+
+  <div class="card"><h2>Перехресні порівняння</h2>
+    ${Object.keys(CROSS).map(k=>{const v=P.cross[k];
+      return `<div class="res"><span>${CROSS[k].t}</span><span class="n">${v===null?"—":v?"збіг":"розбіжність"}</span></div>`}).join("")}
+    <p class="tiny mute" style="margin-top:8px">На одній людині це нічого не означає. Сенс з'являється лише в частоті по всій групі проти базового рівня.</p></div>`;
+}
+viewProfile.bind_ = () => {
+  document.querySelectorAll("#v-profile [data-c]").forEach(b => b.onclick = () => { CURP = +b.dataset.c; render(); });
+  const b = $("pr-chrono"); if (b) b.onclick = () => chronoForm(CURP);
+};
+
+/* ---------- blind test ---------- */
+/* The pairing is fixed the first time a card is shown, so the test cannot be retried
+   until a convenient decoy turns up. */
+function hashCode(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function blindPending() { const done = new Set(BLIND.map(b => b.pid)); return PARTS.filter(p => !done.has(p.code)); }
+
+function makePair(p) {
+  const others = PARTS.filter(q => q.code !== p.code);
+  if (!others.length) return null;
+  const rnd = mulberry(hashCode(p.code + "|" + PARTS.length));
+  const decoy = others[Math.floor(rnd() * others.length)];
+  const realFirst = rnd() < 0.5;
+  return { decoy, realFirst };
+}
+
+function viewBlind() {
+  const pend = blindPending();
+  const n = BLIND.length;
+  if (PARTS.length < 2) return `<div class="card"><h2>◑ Сліпий тест</h2><p class="small">Потрібно щонайменше двоє учасників, щоб було з чим порівнювати.</p></div>`;
+  if (!pend.length) return `<div class="card"><h2>◑ Сліпий тест</h2>
+    <p class="small">Пройдено для всіх ${n} учасників. Результат — на вкладці «Аналіз».</p>
+    <div class="prog"><i style="width:100%"></i></div>
+    <button class="btn sec sm" id="bl-reset">Скинути відповіді</button></div>`;
+  const p = pend[0];
+  const pair = makePair(p);
+  const real = portrait(profOf(p));
+  const fake = portrait(profOf(pair.decoy));
+  const A = pair.realFirst ? real : fake, B = pair.realFirst ? fake : real;
+  return `
+  <div class="card"><h2>◑ Сліпий тест</h2>
+    <div class="prog"><i style="width:${n / PARTS.length * 100}%"></i></div>
+    <div class="small mute">Пройдено ${n} із ${PARTS.length}</div>
+    <p class="small" style="margin-top:10px">Нижче два описи. Один складений з дати народження учасника <b>${esc(p.code)}</b>${p.rel ? " (" + esc(p.rel) + ")" : ""}, другий — з дати іншої людини. Який із них краще пасує саме цій людині?</p>
+    <p class="tiny mute">Відповідь не показується і не змінюється. Якщо жоден не пасує — все одно оберіть той, що ближчий: порожніх відповідей методика не передбачає.</p>
+    <div class="ab">
+      <button data-ch="A"><b>ОПИС А</b>${A.map(l => esc(l)).join("<br>")}</button>
+      <button data-ch="B"><b>ОПИС Б</b>${B.map(l => esc(l)).join("<br>")}</button>
+    </div></div>`;
+}
+viewBlind.bind_ = () => {
+  const r = $("bl-reset");
+  if (r) r.onclick = () => { if (!sure("blreset", "скинути всі відповіді сліпого тесту")) return; BLIND = []; REVEAL = false; saveAll(); render(); };
+  document.querySelectorAll("#v-blind [data-ch]").forEach(b => b.onclick = () => {
+    const pend = blindPending(); if (!pend.length) return;
+    const p = pend[0], pair = makePair(p);
+    const chosenIsReal = (b.dataset.ch === "A") === pair.realFirst;
+    BLIND.push({ pid: p.code, decoy: pair.decoy.code, hit: chosenIsReal, at: Date.now() });
+    saveAll(); toast("Записано"); render();
+  });
+};
+
+/* ---------- analysis ---------- */
+function groupEta2(groups, vals) {
+  const gm = {}, n = vals.length;
+  const mean = vals.reduce((a, b) => a + b, 0) / n;
+  groups.forEach((g, i) => { (gm[g] = gm[g] || []).push(vals[i]); });
+  let ssb = 0, sst = 0;
+  vals.forEach(v => { sst += (v - mean) ** 2; });
+  for (const g in gm) { const m = gm[g].reduce((a, b) => a + b, 0) / gm[g].length; ssb += gm[g].length * (m - mean) ** 2; }
+  return sst ? ssb / sst : 0;
+}
+
+function viewAnalysis() {
+  const withChart = PARTS.length;
+  if (withChart < 2) return `<div class="card"><h2>∑ Аналіз</h2><p class="small">Замало даних.</p></div>`;
+  const pend = blindPending().length;
+  const locked = pend > 0 && !REVEAL;
+
+  /* cross-comparison rates across the cohort */
+  const profs = PARTS.map(p => profOf(p));
+  const rows = [];
+  const ps = [];
+  HYP.filter(h => h.id !== "blind").forEach(h => {
+    let k = 0, n = 0;
+    profs.forEach(P => { const v = P.cross[h.id]; if (v === null || v === undefined) return; n++; if (v) k++; });
+    if (!n) return;
+    const t = binomTest(k, n, h.base);
+    rows.push({ h, t }); ps.push(t.p);
+  });
+  const adj = holm(ps);
+  rows.forEach((r, i) => { r.adj = adj[i]; });
+
+  /* blind test */
+  const bk = BLIND.filter(b => b.hit).length, bn = BLIND.length;
+  const bt = bn ? binomTest(bk, bn, 0.5) : null;
+
+  /* chronobiology */
+  const ch = PARTS.map(p => p.chrono && chronotype(p.chrono)).filter(Boolean);
+  let chronoBlock = `<p class="small mute">Анкета сну ще не заповнена ні для кого.</p>`;
+  if (ch.length >= 3) {
+    const msf = ch.map(c => c.msfsc), sjl = ch.map(c => c.socialJetlag / 60);
+    const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+    const idx = PARTS.map((p, i) => p.chrono && chronotype(p.chrono) ? i : -1).filter(i => i >= 0);
+    const health = idx.map(i => (PARTS[i].chrono.scales || {}).health).map(v => +v || 0);
+    const quality = idx.map(i => (PARTS[i].chrono.scales || {}).sleepQ).map(v => +v || 0);
+    const okH = health.every(v => v > 0), okQ = quality.every(v => v > 0);
+    const r1 = okH ? permTest(sjl, health, (a, b) => pearson(a, b), 5000) : null;
+    const r2 = okQ ? permTest(sjl, quality, (a, b) => pearson(a, b), 5000) : null;
+    const sunEl = idx.map(i => ELEM[profOf(PARTS[i]).A.sun % 4]);
+    const lp = idx.map(i => String(profOf(PARTS[i]).N.lpParts.v));
+    const e1 = permTest(sunEl, msf, (g, v) => groupEta2(g, v), 5000);
+    const e2 = permTest(lp, msf, (g, v) => groupEta2(g, v), 5000);
+    chronoBlock = `
+      <div class="res"><span>Середина сну з поправкою, середня</span><span class="n">${minToHHMM(mean(msf))}</span></div>
+      <div class="res"><span>Соціальний джетлаг, середній</span><span class="n">${mean(sjl).toFixed(1)} год</span>
+        <small>понад 2 години вважають вираженим</small></div>
+      ${r1 ? `<div class="res"><span>Джетлаг ↔ самооцінка здоров'я</span><span class="n ${r1.p<0.05?"sig":"nsig"}">r = ${r1.obs.toFixed(2)}, p = ${r1.p.toFixed(3)}</span></div>` : ""}
+      ${r2 ? `<div class="res"><span>Джетлаг ↔ якість сну</span><span class="n ${r2.p<0.05?"sig":"nsig"}">r = ${r2.obs.toFixed(2)}, p = ${r2.p.toFixed(3)}</span></div>` : ""}
+      <div class="res"><span>Стихія Сонця пояснює хронотип</span><span class="n ${e1.p<0.05?"sig":"nsig"}">η² = ${e1.obs.toFixed(3)}, p = ${e1.p.toFixed(3)}</span>
+        <small>це і є головне питання: чи додає символіка щось понад хронотип</small></div>
+      <div class="res"><span>Число життєвого шляху пояснює хронотип</span><span class="n ${e2.p<0.05?"sig":"nsig"}">η² = ${e2.obs.toFixed(3)}, p = ${e2.p.toFixed(3)}</span></div>`;
+  }
+
+  return `
+  <div class="card"><h2>∑ Сліпий тест</h2>
+    ${locked
+      ? `<div class="lock">Результат закрито, поки тест не пройдено для всіх. Лишилося ${pend}. Якщо подивитися зараз, решта відповідей перестане бути сліпою.
+         <div style="margin-top:8px"><button class="btn sec sm" id="an-reveal">Усе одно показати</button></div></div>`
+      : bn ? `<div class="res"><span>Влучань</span><span class="n">${bk} з ${bn} — ${pct(bt.rate)}</span>
+          <small>випадковий рівень 50% · потрібно ${critical(bn, 0.5)} влучань</small></div>
+        <div class="res"><span>Точний біноміальний тест</span><span class="n ${bt.p<0.05?"sig":"nsig"}">p = ${bt.p.toFixed(4)}</span></div>
+        <div class="res"><span>95% довірчий інтервал</span><span class="n">${pct(bt.ci[0])} – ${pct(bt.ci[1])}</span></div>
+        <p class="small" style="margin-top:8px">${bt.p < 0.05
+          ? "Частка влучань перевищує випадковість. Перед висновком переконайтеся, що жодна відповідь не ставилася після перегляду результату."
+          : "Частка влучань не відрізняється від випадкової. Для цієї вибірки це означає, що сильного зв'язку немає; слабкий на такій кількості не видно."}</p>`
+      : `<p class="small mute">Відповідей ще немає.</p>`}</div>
+
+  <div class="card"><h2>∑ Перехресні збіги проти випадковості</h2>
+    ${rows.length ? rows.map(r => `<div class="res"><span>${r.h.t}</span>
+      <span class="n ${r.adj<0.05?"sig":"nsig"}">${r.t.k}/${r.t.n} — ${pct(r.t.rate)}</span>
+      <small>базовий рівень ${pct(r.h.base)} · p = ${r.t.p.toFixed(3)} · після поправки на ${rows.length} порівнянь p = ${r.adj.toFixed(3)}</small></div>`).join("")
+      : `<p class="small mute">Немає даних.</p>`}
+    <p class="tiny mute" style="margin-top:8px">Базові рівні пораховані повним перебором усіх реальних дат 1940–2010. Перевищення базового рівня — єдине, що тут щось означає.</p></div>
+
+  <div class="card"><h2>∑ Хронобіологія</h2>${chronoBlock}</div>
+
+  <div class="card"><h2>⬇ Дані</h2>
+    <p class="small">Знеособлена таблиця з усіма змінними для зовнішнього аналізу.</p>
+    <button class="btn" id="an-exp">Зберегти CSV</button></div>`;
+}
+viewAnalysis.bind_ = () => {
+  const r = $("an-reveal");
+  if (r) r.onclick = () => { if (!sure("reveal", "розкрити результат достроково")) return; REVEAL = true; saveAll(); render(); };
+  const e = $("an-exp"); if (e) e.onclick = exportCSV;
+};
+
+/* ---------- method and pre-registration ---------- */
+function viewMethod() {
+  return `
+  <div class="card"><h2>⌕ Що саме перевіряється</h2>
+    <p class="small">Три системи рахуються з однієї дати народження, тому їхня взаємна узгодженість є властивістю календаря, а не людини. Єдине, що тут щось означає — перевищення базового рівня, порахованого на всіх реальних датах.</p>
+    <div class="tw"><table class="t"><tr><th>Порівняння</th><th>Базовий рівень</th><th>Треба з 50</th></tr>
+      ${HYP.map(h => `<tr><td>${h.t}</td><td><b style="color:var(--gold2)">${pct(h.base)}</b></td><td>${critical(50, h.base)}</td></tr>`).join("")}
+    </table></div>
+    <p class="tiny mute">Базові рівні — повний перебір 25 933 реальних днів 1940–2010; для Асцендента ще й 90 584 карт на різні моменти доби.</p></div>
+
+  <div class="card"><h2>⚯ Таблиця відповідностей чисел і планет</h2>
+    <p class="small">Саме через цю таблицю рахуються порівняння c1, c2 і c3. Вона оголошена, а не виведена: у різних езотеричних шкіл вона різна, і заміна таблиці змінює всі результати разом із базовими рівнями.</p>
+    <div class="tw"><table class="t"><tr><th>Число</th><th>Планета</th><th>Бере участь</th></tr>
+      ${[1,2,3,4,5,6,7,8,9].map(n => {
+        const pl = Object.keys(PLANET_NUM).find(k => PLANET_NUM[k] === n);
+        const modern = pl === "ur" || pl === "ne";
+        const used = SIGN_RULER.includes(pl) || WEEKDAY_RULER.includes(pl);
+        return `<tr><td><b style="color:var(--gold2)">${n}</b></td>
+          <td>${PLANET_UA[pl]}${modern ? "<sup>*</sup>" : ""}</td>
+          <td class="${used ? "" : "mute"}">${used ? "так" : "ніколи"}</td></tr>`;
+      }).join("")}
+    </table></div>
+    <p class="tiny mute"><sup>*</sup> Уран і Нептун — сучасні відповідності, яких класична традиція не знала.</p>
+    <div class="warn">Наслідок, який треба мати на увазі: управителями днів тижня і знаків є лише сім класичних планет, тому числа <b>4</b> і <b>7</b> астрологічна сторона не видає ніколи. Людина з числом життєвого шляху 4 або 7 не може дати збіг у c2 і c3 у принципі — а це <b>22,2%</b> усіх дат. У базових рівнях це вже враховано, але при тлумаченні про це треба пам'ятати.</div>
+    <p class="small">Джерело таблиці: ${esc(PLANET_NUM_SOURCE)}.</p></div>
+
+  <div class="card"><h2>⚑ Фіксація гіпотез</h2>
+    ${STUDY.locked
+      ? `<div class="good">Гіпотези зафіксовано ${new Date(STUDY.lockedAt).toLocaleDateString("uk-UA")}. Перелік змінити не можна — саме це й робить результат придатним для трактування.</div>
+         <div class="tagrow">${STUDY.chosen.map(id => `<span class="pill gold">${esc((HYP.find(h => h.id === id) || {}).t || id)}</span>`).join("")}</div>
+         ${STUDY.note ? `<p class="small"><b>Нотатка:</b> ${esc(STUDY.note)}</p>` : ""}`
+      : `<p class="small">Оберіть порівняння, які заявляєте заздалегідь, і зафіксуйте їх <b>до</b> внесення даних. Усе, що перевірите понад цей перелік, буде пошуковим і потребуватиме окремої перевірки на новій групі.</p>
+         <div class="chips" id="m-pick">${HYP.map(h => `<button data-h="${h.id}" class="${STUDY.chosen.includes(h.id) ? "on" : ""}">${esc(h.t)}</button>`).join("")}</div>
+         <label class="f">Нотатка до протоколу (необов'язково)</label>
+         <textarea id="m-note" rows="2" placeholder="кого включаємо, як набираємо">${esc(STUDY.note || "")}</textarea>
+         <button class="btn" id="m-lock" style="margin-top:10px">🔒 Зафіксувати гіпотези</button>`}</div>
+
+  <div class="card"><h2>◆ Що вже доведено розрахунком</h2>
+    <p class="small"><b>Два методи числа життєвого шляху ніколи не розходяться.</b> Перевірено на 47 847 датах від 1900 до 2030: підсумкова цифра збігається у 100% випадків, бо обидва методи дають дату за модулем 9. Розходиться лише ярлик особливого числа — у 34,6% дат. Отже суперечка шкіл стосується назви, а не числа.</p>
+    <p class="small"><b>Стихія й число життєвого шляху збігаються у чверті випадків просто так.</b> Базовий рівень 24,99% — це наслідок того, що дев'ять чисел поділено на чотири групи, а не ознака зв'язку.</p></div>
+
+  <div class="card"><h2>△ Обмеження, які треба назвати в будь-якому звіті</h2>
+    ${ul([
+      "Оцінювач знає учасників особисто, тому сліпий вибір із двох описів — єдина частина, захищена від упередження.",
+      "Вибірка нераптова: родичі, знайомі й колеги схожі між собою за віком, фахом і способом життя.",
+      "На 50 учасниках видно лише сильний зв'язок. Відсутність результату не доводить відсутності зв'язку.",
+      "Класичні біоритми 23-28-33 не мають підтвердженої фізіологічної основи й присутні тут як математичний блок.",
+      "Планетарно-числова таблиця — одна з кількох езотеричних; збіг, отриманий через неї, почасти закладений у саму таблицю.",
+      "Дані не можна використовувати для діагностики, оцінки ризику хвороб чи призначення лікування."
+    ])}</div>
+
+  <div class="card"><h2>🔒 Дані й згода</h2>
+    <p class="small">Імена не вносяться — лише коди. Усе зберігається на цьому пристрої й нікуди не надсилається. Згода кожного учасника відмічається у його картці. Для публікації результатів потрібне погодження етичної комісії — внутрішнє спостереження його не замінює.</p>
+    <button class="btn sec sm" id="m-wipe">🗑 Стерти всі дані дослідження</button></div>`;
+}
+viewMethod.bind_ = () => {
+  const pick = $("m-pick");
+  if (pick) pick.querySelectorAll("[data-h]").forEach(b => b.onclick = () => {
+    const id = b.dataset.h, i = STUDY.chosen.indexOf(id);
+    if (i >= 0) STUDY.chosen.splice(i, 1); else STUDY.chosen.push(id);
+    saveAll(); b.classList.toggle("on");
+  });
+  const l = $("m-lock");
+  if (l) l.onclick = () => {
+    if (!STUDY.chosen.length) { toast("Оберіть хоча б одне порівняння"); return; }
+    if (PARTS.length) { if (!sure("lockLate", "зафіксувати, хоча дані вже вносяться")) return; }
+    else if (!sure("lock", "зафіксувати перелік назавжди")) return;
+    STUDY.note = ($("m-note") || {}).value || "";
+    STUDY.locked = true; STUDY.lockedAt = Date.now();
+    saveAll(); render(); toast("Гіпотези зафіксовано");
+  };
+  const w = $("m-wipe");
+  if (w) w.onclick = () => {
+    if (!sure("wipe", "стерти всі дані безповоротно")) return;
+    PARTS = []; BLIND = []; REVEAL = false;
+    STUDY = { locked: false, lockedAt: null, chosen: ["blind","c1","c2","c3","c4"], note: "" };
+    saveAll(); render(); toast("Дані стерто");
+  };
+};
+
+/* ---------- export ---------- */
+function exportCSV() {
+  if (!PARTS.length) { toast("Немає даних"); return; }
+  const head = ["code","rel","sex","birth","time","place","lat","sun","moon","asc","dom_element","weekday_ruler",
+    "birthday_num","life_path","special_digits","special_parts","photoperiod_h","season",
+    "bio_phys","bio_emo","bio_intel","msfsc_min","chronotype","social_jetlag_h","sleep_work_h","sleep_free_h",
+    "shift","shift_years","sleepQ","sleepy","health","mood","recover","blind_hit","blind_decoy"];
+  const q = v => { const s = String(v == null ? "" : v); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const lines = [head.join(",")];
+  PARTS.forEach(p => {
+    const P = profOf(p), ch = p.chrono ? chronotype(p.chrono) : null, ph = birthPhotoperiod(recOf(p));
+    const sc = (p.chrono && p.chrono.scales) || {};
+    const b = BLIND.find(x => x.pid === p.code);
+    lines.push([p.code, p.rel, p.sex, `${p.y}-${String(p.m).padStart(2,"0")}-${String(p.d).padStart(2,"0")}`,
+      hasTime(p) ? `${String(p.hh).padStart(2,"0")}:${String(p.mi).padStart(2,"0")}` : "",
+      CITIES[p.city][0], p.lat.toFixed(4),
+      SIGNS[P.A.sun], SIGNS[P.A.moon], P.A.asc === null ? "" : SIGNS[P.A.asc],
+      ELEM_UA[P.A.domElement], PLANET_UA[P.A.weekdayRuler],
+      P.N.birthday.v, P.N.lpParts.v, P.N.masterDigits || P.N.karmicDigits || "", P.N.masterParts || P.N.karmicParts || "",
+      ph.hours.toFixed(2), ph.seasonName,
+      P.B.v.phys.toFixed(3), P.B.v.emo.toFixed(3), P.B.v.intel.toFixed(3),
+      ch ? Math.round(ch.msfsc) : "", ch ? ch.band : "", ch ? (ch.socialJetlag/60).toFixed(2) : "",
+      ch ? (ch.W.dur/60).toFixed(2) : "", ch ? (ch.F.dur/60).toFixed(2) : "",
+      p.chrono ? p.chrono.shift : "", p.chrono ? p.chrono.shiftYears : "",
+      sc.sleepQ || "", sc.sleepy || "", sc.health || "", sc.mood || "", sc.recover || "",
+      b ? (b.hit ? 1 : 0) : "", b ? b.decoy : ""].map(q).join(","));
+  });
+  const txt = "\ufeff" + lines.join("\n");
+  const name = `АНБ-дані-${new Date().toISOString().slice(0,10)}.csv`;
+  const b64 = btoa(unescape(encodeURIComponent(txt)));
+  const c = window.Capacitor, FS = c && c.Plugins && c.Plugins.Filesystem, SH = c && c.Plugins && c.Plugins.Share;
+  if (c && c.isNativePlatform && c.isNativePlatform() && FS && SH) {
+    FS.writeFile({ path: name, data: b64, directory: "CACHE" })
+      .then(r => SH.share({ title: "Дані АНБ", url: r.uri, dialogTitle: "Зберегти таблицю" }))
+      .then(() => toast("Передано"), e => toast(/cancel/i.test(String(e && e.message)) ? "Скасовано" : "Не вдалося"));
+  } else {
+    const a = document.createElement("a");
+    a.href = "data:text/csv;charset=utf-8;base64," + b64; a.download = name;
+    document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1500);
+    toast("Збережено " + name);
+  }
+}
+
+/* ---------- about ---------- */
+function aboutSheet() {
+  openSheet("ⓘ Про дослідження", `
+    <p class="small"><b>АНБ-модель</b> — інструмент спостереження, а не калькулятор гороскопів. Версія: <span class="appver">веб-версія</span>.</p>
+    <p class="small">Астрономічні положення рахуються на пристрої, з урахуванням історичного часового поясу України. Нумерологія — класичний метод, обидва варіанти числа життєвого шляху. Біоритми — математичний блок без фізіологічної основи. Хронобіологія — єдина частина з реальною доказовою базою.</p>
+    <p class="small">Жоден показник не придатний для діагностики, оцінки ризику хвороб чи призначення лікування.</p>
+    <button class="btn sec sm" id="ab-bk" style="margin-top:8px">💾 Резервна копія</button>`);
+  const b = $("ab-bk"); if (b) b.onclick = () => { closeSheet(); if (window.bkUI) window.bkUI(); else toast("Копія доступна лише в Android-версії"); };
+}
+
+/* ---------- init ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b => b.onclick = () => go(b.dataset.v));
+$("sh-x").onclick = closeSheet;
+$("sheet").onclick = e => { if (e.target.id === "sheet") closeSheet(); };
+$("b-about").onclick = aboutSheet;
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+  window.Capacitor.Plugins.App.addListener("backButton", () => {
+    if ($("sheet").classList.contains("on")) { closeSheet(); return; }
+    if (VIEW !== "parts") { go("parts"); return; }
+    window.Capacitor.Plugins.App.exitApp();
+  });
+}
+render();
+
+</script>
+<script>if(!(window.Capacitor)&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
+</body>
+</html>
