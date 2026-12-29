@@ -102,6 +102,7 @@ function draw(){
 
 /* ---------- Довідник рослин ---------- */
 let flt = '';
+let prt = '';
 function renderList(){
   const q = ($('q').value||'').trim().toLowerCase();
   let list = PLANTS.filter(p => !q ||
@@ -110,6 +111,7 @@ function renderList(){
   if (flt === 'hom')   list = list.filter(p => p.h);
   if (flt === 'toxic') list = list.filter(p => p.s && p.s.level !== 'caution');
   if (flt === 'red')   list = list.filter(p => p.red || p.redq);
+  if (prt) { const set = new Set(PIDX[prt] || []); list = list.filter(p => set.has(p.n)); }
   $('plants').innerHTML = list.length ? list.map(p => `<div class="item" data-n="${p.n}">
     <b>${esc(p.name)}</b>${badge(p)}<div class="lat">${esc(p.lat)}</div></div>`).join('')
     : '<div class="dim">Нічого не знайдено.</div>';
@@ -545,6 +547,26 @@ document.querySelectorAll('#imode [data-m]').forEach(b =>
   b.onclick = () => { IMODE = b.dataset.m; IQ = ''; $('iq').value = ''; renderInter(); });
 $('plants').onclick = e => { const i = e.target.closest('.item'); if (i) openPlant(+i.dataset.n); };
 initRep(); route();
+$('prt').innerHTML = '<button class="chip on" data-pk="">Уся сировина</button>' +
+  PGROUPS.map(([k, lbl, ic]) => {
+    const n = (PIDX[k] || []).length;
+    return n ? `<button class="chip" data-pk="${k}">${ic} ${esc(lbl)} <span class="dim">${n}</span></button>` : '';
+  }).join('');
+$('prt').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
+  prt = b.dataset.pk;
+  $('prt').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+  renderList(); };
+
+$('prt').innerHTML = '<button class="chip on" data-pk="">Уся сировина</button>' +
+  PGROUPS.map(([k, lbl, ic]) => {
+    const n = (PIDX[k] || []).length;
+    return n ? `<button class="chip" data-pk="${k}">${ic} ${esc(lbl)} <span class="dim">${n}</span></button>` : '';
+  }).join('');
+$('prt').onclick = e => { const b = e.target.closest('.chip'); if (!b) return;
+  prt = b.dataset.pk;
+  $('prt').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+  renderList(); };
+
 $('flt').onclick = e => { const b = e.target.closest('.chip'); if(!b) return;
   flt = b.dataset.k; $('flt').querySelectorAll('.chip').forEach(c=>c.classList.toggle('on', c===b));
   renderList(); };
