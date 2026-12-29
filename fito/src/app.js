@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VIEWS = ['rep','list','api','zoo','cal','diet','about'];
+const VIEWS = ['rep','list','api','zoo','cal','diet','test','about'];
 let cur = 'rep', sel = new Set(), size = 4;
 
 function show(v){
@@ -13,6 +13,7 @@ function show(v){
   if (v === 'zoo') renderZoo();
   if (v === 'cal') renderCal();
   if (v === 'diet') renderDiet();
+  if (v === 'test') renderTest();
   if (v === 'about') renderAbout();
 }
 function route(){ const h = (location.hash||'#rep').slice(1); show(VIEWS.includes(h) ? h : 'rep'); }
@@ -198,6 +199,112 @@ function dietCard(d, open){
       ${d.yes?`<div class="small" style="margin-bottom:8px"><b>Рекомендовано.</b> ${esc(d.yes)}</div>`:''}
       ${d.no?`<div class="small" style="color:var(--red)"><b>Обмежити або вилучити.</b> ${esc(d.no)}</div>`:''}
     </div></details>`;
+}
+
+
+/* ---------- Симуляційні кейси ---------- */
+let QZ = null, QZN = 10, QZT = '';
+
+function qzBest(){
+  try { return +(localStorage.getItem('fito-best-' + QZN + QZT) || 0); } catch(e){ return 0; }
+}
+function qzSaveBest(v){
+  try { if (v > qzBest()) localStorage.setItem('fito-best-' + QZN + QZT, String(v)); } catch(e){}
+}
+function qzShuffle(a){
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+
+function renderTest(){
+  const pool = QZT ? CASES.filter(c => c[1] === QZT) : CASES;
+  const best = qzBest();
+  $('test').innerHTML = `
+  <div class="note small">Кейси перевіряють те, де помилка коштує дорого: протипоказання,
+    дози, взаємодії та різницю між матеріальною дозою й потенцією. Правильну відповідь
+    щоразу переставляють, тож запам'ятати позицію не вийде.</div>
+  <div class="card"><h3>Тема</h3>
+    <select id="qz-t">
+      <option value="">Усі теми (${CASES.length})</option>
+      ${THEMES.map(([k,v]) => {
+        const n = CASES.filter(c => c[1] === k).length;
+        return n ? `<option value="${k}"${k===QZT?' selected':''}>${esc(v)} (${n})</option>` : '';
+      }).join('')}
+    </select>
+    <h3 style="margin-top:14px">Скільки кейсів</h3>
+    <div class="row">${[5,10,25].filter(n => n <= pool.length || n === 5).map(n =>
+      `<button class="btn ${n===QZN?'':'sec'}" data-n="${n}">${n}</button>`).join('')}</div>
+    ${best ? `<div class="dim" style="margin-top:10px">Найкращий результат: ${best}%</div>` : ''}
+    <div class="row" style="margin-top:12px"><button class="btn" id="qz-go">Почати</button></div>
+  </div>`;
+  $('qz-t').onchange = e => { QZT = e.target.value; renderTest(); };
+  document.querySelectorAll('[data-n]').forEach(b =>
+    b.onclick = () => { QZN = +b.dataset.n; renderTest(); });
+  $('qz-go').onclick = qzStart;
+}
+
+function qzStart(){
+  const pool = QZT ? CASES.filter(c => c[1] === QZT) : CASES;
+  QZ = { q: qzShuffle(pool).slice(0, Math.min(QZN, pool.length)), i: 0, ok: 0, wrong: [] };
+  qzStep();
+}
+
+function qzStep(){
+  if (QZ.i >= QZ.q.length) return qzDone();
+  const c = QZ.q[QZ.i];
+  const theme = (THEMES.find(t => t[0] === c[1]) || ['', ''])[1];
+  const opts = qzShuffle(c[3].map((text, k) => ({ text, right: k === 0 })));
+  $('test').innerHTML = `
+  <div class="card">
+    <div class="dim" style="font-size:12px">Кейс ${QZ.i+1} з ${QZ.q.length} · ${esc(theme)}</div>
+    <div style="margin:10px 0 14px;font-weight:600;line-height:1.45">${esc(c[2])}</div>
+    <div id="qz-o">${opts.map((o,k) =>
+      `<button class="btn sec" data-k="${k}" style="display:block;width:100%;text-align:left;
+        margin-bottom:8px;white-space:normal;line-height:1.4">${esc(o.text)}</button>`).join('')}</div>
+    <div id="qz-ex"></div>
+  </div>`;
+  document.querySelectorAll('#qz-o [data-k]').forEach(b => b.onclick = () => {
+    const o = opts[+b.dataset.k];
+    if (o.right) QZ.ok++; else QZ.wrong.push(c);
+    document.querySelectorAll('#qz-o [data-k]').forEach((x,k) => {
+      x.disabled = true;
+      if (opts[k].right) x.style.cssText += ';border-color:var(--ac);color:var(--ac)';
+      else if (x === b) x.style.cssText += ';border-color:var(--red);color:var(--red)';
+      else x.style.opacity = '.55';
+    });
+    $('qz-ex').innerHTML = `
+      <div class="alert ${o.right?'a-ok':'a-warn'}" style="margin-top:4px">
+        ${o.right ? 'Правильно.' : 'Хибно.'}</div>
+      <div class="small" style="margin-top:8px">${esc(c[4])}</div>
+      ${c[0] ? `<div class="row" style="margin-top:10px">
+        <button class="btn sec" id="qz-card">Відкрити статтю</button></div>` : ''}
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="qz-next">${QZ.i+1 >= QZ.q.length ? 'Підсумок' : 'Далі'}</button></div>`;
+    if (c[0] && $('qz-card')) $('qz-card').onclick = () => openPlant(c[0]);
+    $('qz-next').onclick = () => { QZ.i++; qzStep(); };
+  });
+}
+
+function qzDone(){
+  const pct = Math.round(QZ.ok / QZ.q.length * 100);
+  qzSaveBest(pct);
+  $('test').innerHTML = `
+  <div class="card"><h3>Підсумок</h3>
+    <div style="font-size:30px;font-weight:800;margin:6px 0">${pct}%</div>
+    <div class="dim">${QZ.ok} з ${QZ.q.length} правильно</div>
+    ${QZ.wrong.length ? `<h3 style="margin-top:16px">Повторити</h3>${
+      QZ.wrong.map(c => `<div class="item" data-p="${c[0]||''}" style="cursor:${c[0]?'pointer':'default'}">
+        ${esc(c[2].slice(0,90))}${c[2].length>90?'…':''}</div>`).join('')}` : ''}
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="qz-again">Ще раз</button>
+      <button class="btn sec" id="qz-back">До вибору</button></div></div>`;
+  document.querySelectorAll('#test [data-p]').forEach(el => {
+    const n = +el.getAttribute('data-p');
+    if (n) el.onclick = () => openPlant(n);
+  });
+  $('qz-again').onclick = qzStart;
+  $('qz-back').onclick = renderTest;
 }
 
 function renderDiet(){
