@@ -1522,6 +1522,7 @@ render();
    Нічого не правити тут вручну: правити tools/upd.js і запускати інжектор. ===== */
 (function(){
   var SITE = "https://bogven2101.github.io/ekg-praktykum/";
+  var REL  = "https://github.com/bogven2101/ekg-praktykum/releases/latest/download/";
   var APK  = window.UPD_APK || "";
   var WEB  = window.UPD_WEB || "";
   var NAME = window.UPD_NAME || "Додаток";
@@ -1614,7 +1615,7 @@ render();
           'Встановлення поверх наявного зберігає ваші дані.'
         : 'Браузерна версія оновлюється кнопкою «Оновити зараз».') + '</div>' +
       '<div class="updqs">' +
-        (APK ? '<div class="updq"><div class="updq-im">' + qr(SITE + APK, "#1b5e20") +
+        (APK ? '<div class="updq"><div class="updq-im">' + qr(REL + APK, "#1b5e20") +
                '</div><div class="updq-l">Android · APK</div></div>' : '') +
         '<div class="updq"><div class="updq-im">' + qr(SITE + WEB, "#0d47a1") +
         '</div><div class="updq-l">iPhone · веб</div></div>' +
@@ -1665,7 +1666,7 @@ render();
     if (chk) chk.onclick = function(){ check(chk, out); };
     if (now) now.onclick = function(){ hardReload(now); };
     var apkb = document.getElementById("upd-apk");
-    if (apkb) apkb.onclick = function(){ window.open(SITE + APK, "_system"); };
+    if (apkb) apkb.onclick = function(){ window.open(REL + APK, "_system"); };
     if (cp)  cp.onclick  = function(){
       var url = SITE + WEB;
       if (navigator.clipboard && navigator.clipboard.writeText)
@@ -1698,7 +1699,7 @@ render();
       "background:transparent;color:#fff;border:0;font-size:17px;padding:4px 6px";
     document.body.appendChild(b);
     b.querySelector("#upd-ban-go").onclick = NATIVE
-      ? function(){ window.open(SITE + APK, "_system"); }
+      ? function(){ window.open(REL + APK, "_system"); }
       : function(){ hardReload(this); };
     b.querySelector("#upd-ban-x").onclick = function(){ b.remove(); };
   }
