@@ -253,6 +253,27 @@ function renderInter(){
         ${ex ? `<div class="dim" style="font-size:12px">${esc(ex)}</div>` : ''}
         </div></summary><div class="in">${rows.map(interRow).join('')}</div></details>`;
     }).join('');
+  } else if (IMODE === 'cond') {
+    body = CGROUPS.map(([k, t, sub, intro]) => {
+      let rows = COND.filter(c => c[1] === k);
+      if (q) rows = rows.filter(c => {
+        const p = PLANTS.find(n => n.n === c[0]);
+        return (t + ' ' + (p ? p.name : '') + ' ' + c[2] + ' ' + c[3] + ' ' + c[4]).toLowerCase().includes(q);
+      });
+      if (!rows.length) return '';
+      return `<details class="acc" open><summary><span>❤️</span><div>
+        <b>${esc(t)}</b> <span class="pill">${rows.length}</span>
+        <div class="dim" style="font-size:12px">${esc(sub)}</div></div></summary>
+        <div class="in"><div class="small" style="margin-bottom:10px">${esc(intro)}</div>
+        ${rows.map(c => {
+          const p = PLANTS.find(n => n.n === c[0]);
+          return `<div class="ir">
+            <div class="ir-h"><b class="pt" data-p="${c[0]}">${esc(p ? p.name : '')}</b>
+              <span class="ev ev-the">${esc(c[2])}</span></div>
+            <div class="small">${esc(c[3])}</div>
+            <div class="small dim" style="margin-top:4px">${esc(c[4])}</div></div>`;
+        }).join('')}</div></details>`;
+    }).join('');
   } else {
     let rows = TOX;
     if (q) rows = rows.filter(x => (x[1] + x[2] + x[3] + x[6]).toLowerCase().includes(q));
@@ -269,10 +290,11 @@ function renderInter(){
   }
 
   $('inter').innerHTML = `
-  <div class="row" style="margin-bottom:10px">
+  <div class="row" style="margin-bottom:10px;flex-wrap:wrap">
     <button class="btn ${IMODE==='drug'?'':'sec'}" data-m="drug">Взаємодії</button>
-    <button class="btn ${IMODE==='tox'?'':'sec'}" data-m="tox">Отруєння</button></div>
-  <div class="note small">${IMODE === 'drug'
+    <button class="btn ${IMODE==='tox'?'':'sec'}" data-m="tox">Отруєння</button>
+    <button class="btn ${IMODE==='cond'?'':'sec'}" data-m="cond">Провідність</button></div>
+  <div class="note small">${IMODE === 'cond' ? esc(CNOTE) : IMODE === 'drug'
     ? 'Рослини згруповано за класом препарату, з яким вони несумісні. Позначка показує, '
     + 'наскільки взаємодія підтверджена: документовано — описані випадки або дослідження '
     + 'в пацієнтів; очікувано — передбачувано з фармакології; теоретично — лише in vitro '
