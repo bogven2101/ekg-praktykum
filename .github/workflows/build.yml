@@ -128,6 +128,7 @@ jobs:
         run: |
           mkdir -p _site
           cp -r www/. _site/
+          sed -i "s/__APPVER__/1.0.${{ github.run_number }}/g" _site/index.html
           mkdir -p _site/paramedic
           cp -r paramedic/www/. _site/paramedic/
           mkdir -p _site/bunker

@@ -8,7 +8,7 @@
    2) bkUI(): вікно «Зберегти копію у файл / Відновити з файлу / з автокопії». */
 (function(){
 window.APP_VER=(function(v){return v.indexOf("__")===0?"веб-версія":v})("__APPVER__");
-document.addEventListener("DOMContentLoaded",function(){if(window.APP_VER!=="веб-версія")[].forEach.call(document.querySelectorAll(".appver"),function(e){e.textContent=window.APP_VER})});
+document.addEventListener("DOMContentLoaded",function(){[].forEach.call(document.querySelectorAll(".appver"),function(e){e.textContent=window.APP_VER==="веб-версія"?"веб-версія":"версія "+window.APP_VER})});
 var APP=window.BK_APP||"app",K="__bk_v1",ready=false,T=null,LS;
 try{LS=window.localStorage}catch(e){return}
 var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem,cl=Storage.prototype.clear;
@@ -310,7 +310,7 @@ textarea{min-height:70px;resize:vertical}
     </ul>
   </div>
 
-  <p class="foot">Навчальний застосунок. Криві схематичні й не замінюють клінічного рішення, повного 12-канального запису та актуальних протоколів (ESC, ERC, AHA, МОЗ України).<br><a href="privacy.html" style="color:var(--mute)">Політика конфіденційності</a></p>
+  <p class="foot">Навчальний застосунок. Криві схематичні й не замінюють клінічного рішення, повного 12-канального запису та актуальних протоколів (ESC, ERC, AHA, МОЗ України).<br><a href="privacy.html" style="color:var(--mute)">Політика конфіденційності</a><br><span class="appver" style="font-variant-numeric:tabular-nums">веб-версія</span></p>
 </section>
 
 <!-- АТЛАС -->
