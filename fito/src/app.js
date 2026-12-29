@@ -429,22 +429,6 @@ function renderAbout(){
   const re = PLANTS.filter(p=>p.s&&p.s.level==='restrict').length;
   const ca = PLANTS.filter(p=>p.s&&p.s.level==='caution').length;
   $('about').innerHTML = `
-  <div class="card"><h3>Поділитися застосунком</h3>
-    <div class="dim" style="margin-bottom:10px">Наведіть камеру телефона на потрібний код.</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div style="text-align:center">
-        <div style="border:1px solid var(--line);border-radius:10px;overflow:hidden">
-          ${qrSVG(SITE + 'Fitodovidnyk.apk', '#1b5e20')}</div>
-        <div class="dim" style="margin-top:6px;font-weight:700">Android · APK</div></div>
-      <div style="text-align:center">
-        <div style="border:1px solid var(--line);border-radius:10px;overflow:hidden">
-          ${qrSVG(SITE + 'fito/', '#0d47a1')}</div>
-        <div class="dim" style="margin-top:6px;font-weight:700">iPhone · веб</div></div>
-    </div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn sec" id="shlink">Скопіювати посилання</button></div>
-    <div class="dim" style="margin-top:8px;font-size:12px">
-      Viber не пропускає файли .apk — надсилайте посилання або код.</div></div>
   <div class="card"><h3>Джерело</h3><div class="dim">
     Ботанічний опис, місця зростання, строки заготівлі та традиційні показання спираються на
     працю В. В. Кархута «Ліки навколо нас» (3-тє вид., Київ, «Здоров'я», 1993).
