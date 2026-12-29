@@ -53,7 +53,7 @@ jobs:
       - name: Встановити залежності і синхронізувати веб-частину
         run: |
           npm ci
-          sed -i "s/__APPVER__/1.0.${{ github.run_number }}/g" www/index.html
+          sed -i "s/__APPVER__/1.0.${{ github.run_number }}/g" www/index.html www/sw.js
           npx cap sync android
 
       - name: Відновити ключ підпису
@@ -128,7 +128,6 @@ jobs:
         run: |
           mkdir -p _site
           cp -r www/. _site/
-          find _site -maxdepth 2 -name index.html -exec sed -i "s/__APPVER__/1.0.${{ github.run_number }}/g" {} +
           mkdir -p _site/paramedic
           cp -r paramedic/www/. _site/paramedic/
           mkdir -p _site/bunker
@@ -149,6 +148,9 @@ jobs:
           cp -r fito/www/. _site/fito/
           mkdir -p _site/apps
           cp -r apps/. _site/apps/
+          V=1.0.${{ github.run_number }}
+          find _site -maxdepth 2 \( -name index.html -o -name sw.js \) -exec sed -i "s/__APPVER__/$V/g" {} +
+          for d in _site _site/*/; do [ -f "$d/index.html" ] && echo "$V" > "$d/ver.txt"; done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
