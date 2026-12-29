@@ -557,6 +557,97 @@ textarea{min-height:70px;resize:vertical}
 </section>
 
 <!-- ТЕСТ -->
+<!-- ПУЛЬС ЧЕРЕЗ КАМЕРУ -->
+<section class="view" id="v-pulse">
+  <h2>Пульс через камеру</h2>
+  <p class="lead">Фотоплетизмографія: камера з підсвіткою читає зміну кровонаповнення пальця.</p>
+
+  <div class="card">
+    <h3>Як знімати</h3>
+    <ol class="steps">
+      <li>Накрийте <b>об'єктив задньої камери</b> подушечкою пальця повністю.</li>
+      <li>Тисніть легко — сильний тиск перетискає капіляри й сигнал зникає.</li>
+      <li>Тримайте руку нерухомо 20–30 секунд.</li>
+    </ol>
+    <p class="hint" id="pl-torch"></p>
+    <div class="row">
+      <button class="btn" id="pl-go">Почати вимірювання</button>
+      <button class="btn ghost" id="pl-stop" hidden>Зупинити</button>
+    </div>
+  </div>
+
+  <div class="card" id="pl-live" hidden>
+    <h3>Сигнал</h3>
+    <div id="pl-wave" class="wavebox"></div>
+    <div class="grid2">
+      <div><div class="big" id="pl-bpm">—</div><div class="hint">уд/хв</div></div>
+      <div><div class="big" id="pl-t">0</div><div class="hint">секунд</div></div>
+    </div>
+    <div class="bar"><div class="bar-in" id="pl-q"></div></div>
+    <p class="hint" id="pl-msg">Прикладіть палець до об'єктива.</p>
+  </div>
+
+  <div class="card" id="pl-res" hidden>
+    <h3>Результат</h3>
+    <table class="t" id="pl-tab"></table>
+    <p class="hint" id="pl-note"></p>
+  </div>
+
+  <div class="card warn-card">
+    <h3>Межі методу</h3>
+    <p>Це <b>вимірювання</b>, а не діагноз. Метод дає частоту й регулярність ритму,
+    але не форму комплексів: відрізнити надшлуночкову тахікардію від шлуночкової
+    або виявити ішемію він не може. Рух, холодні руки, лак на нігтях і слабка
+    перфузія спотворюють сигнал. При нерегулярному ритмі потрібна ЕКГ.</p>
+  </div>
+</section>
+
+<!-- ВИМІРЮВАННЯ ПО ФОТО -->
+<section class="view" id="v-caliper">
+  <h2>Калібр по фото</h2>
+  <p class="lead">Зніміть паперову ЕКГ, задайте масштаб і вимірюйте інтервали дотиком.</p>
+
+  <div class="card" id="cl-start">
+    <h3>Знімок</h3>
+    <p class="hint">Знімайте згори, без нахилу: перспектива спотворює масштаб.
+    Кадр має охоплювати щонайменше 5 великих клітин.</p>
+    <div class="row">
+      <label class="btn" for="cl-file">Зробити знімок</label>
+      <input type="file" id="cl-file" accept="image/*" capture="environment" hidden>
+    </div>
+  </div>
+
+  <div class="card" id="cl-work" hidden>
+    <div class="row" style="margin-bottom:8px">
+      <button class="btn" id="cl-mode-cal">1. Масштаб</button>
+      <button class="btn ghost" id="cl-mode-mes">2. Вимірювати</button>
+      <button class="btn ghost" id="cl-clear">Скинути</button>
+    </div>
+    <canvas id="cl-cv" class="cvbox"></canvas>
+    <p class="hint" id="cl-hint"></p>
+    <div class="row">
+      <label>Швидкість стрічки
+        <select id="cl-speed">
+          <option value="25">25 мм/с</option>
+          <option value="50">50 мм/с</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  <div class="card" id="cl-res" hidden>
+    <h3>Виміряно</h3>
+    <table class="t" id="cl-tab"></table>
+    <div class="row">
+      <button class="btn ghost" id="cl-as-rr">Це RR</button>
+      <button class="btn ghost" id="cl-as-qt">Це QT</button>
+      <button class="btn ghost" id="cl-as-qrs">Це QRS</button>
+      <button class="btn ghost" id="cl-as-pq">Це PQ</button>
+    </div>
+    <table class="t" id="cl-sum"></table>
+  </div>
+</section>
+
 <section class="view" id="v-quiz">
   <h2>Тест</h2>
   <p class="lead">10, 20 або 30 випадкових питань: стрічки ЕКГ і теорія. Після кожної відповіді — пояснення, в кінці — розбір помилок.</p>
@@ -580,6 +671,8 @@ textarea{min-height:70px;resize:vertical}
   <a href="#atlas" data-v="atlas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l2-5 3 11 3-14 2 8h6"/></svg>Атлас</a>
   <a href="#analyze" data-v="analyze"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>Розбір</a>
   <a href="#calc" data-v="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></svg>Калькулятори</a>
+  <a href="#pulse" data-v="pulse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-6 3 12 2-6h7"/></svg>Пульс</a>
+  <a href="#caliper" data-v="caliper"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v18M18 3v18"/><path d="M6 8h12M6 16h12"/></svg>Калібр</a>
   <a href="#quiz" data-v="quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>Тест</a>
 </nav>
 
@@ -852,12 +945,13 @@ const A=[
 ];
 
 /* ===================== Навігація ===================== */
-const views=["basics","atlas","analyze","calc","quiz"];
+const views=["basics","atlas","analyze","calc","pulse","caliper","quiz"];
 function route(){
   let h=(location.hash||"").slice(1); if(!views.includes(h)) h="basics";
   const sh=document.getElementById("sheet");if(sh)sh.classList.remove("on");
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+h));
   document.querySelectorAll("nav.tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===h));
+  if(h!=="pulse" && typeof PL!=="undefined" && PL && PL.on) plStop();
   if(h==="atlas") renderList();
   if(h==="quiz" && !quiz) quizStart();
   window.scrollTo(0,0);
@@ -1407,6 +1501,321 @@ document.addEventListener("change",e=>{if(e.target.type==="checkbox")e.target.pa
 if(true){const h=$("ph-help");if(h)h.textContent="У галереї можна вибрати одразу кілька фото й відео. Фото також можна скопіювати й вставити в поле нижче.";}
 anatomy();steps();renderCats();route();
 if(!window.EKG_NATIVE&&"serviceWorker" in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+
+/* ============ ПУЛЬС ЧЕРЕЗ КАМЕРУ (фотоплетизмографія) ============ */
+var PL = { stream:null, track:null, raf:null, buf:[], t0:0, on:false, torch:false };
+
+function plMsg(t){ const n=document.getElementById("pl-msg"); if(n) n.textContent=t; }
+
+async function plStart(){
+  const live=document.getElementById("pl-live");
+  try{
+    PL.stream = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:{ideal:"environment"}, width:{ideal:320}, height:{ideal:240},
+              frameRate:{ideal:30} }, audio:false });
+  }catch(e){
+    plMsg("Камера недоступна: "+(e.name==="NotAllowedError"?"немає дозволу":e.message));
+    live.hidden=false; return;
+  }
+  PL.track = PL.stream.getVideoTracks()[0];
+  /* torch is an Android capability; iOS Safari exposes no control over the flash */
+  try{
+    const caps = PL.track.getCapabilities ? PL.track.getCapabilities() : {};
+    if(caps.torch){ await PL.track.applyConstraints({advanced:[{torch:true}]}); PL.torch=true; }
+  }catch(e){ PL.torch=false; }
+  document.getElementById("pl-torch").textContent = PL.torch
+    ? "Підсвітку увімкнено."
+    : "Підсвітка недоступна на цьому пристрої — знімайте при яскравому світлі, сигнал буде слабший.";
+
+  const v=document.createElement("video");
+  v.srcObject=PL.stream; v.playsInline=true; v.muted=true; await v.play();
+  const cv=document.createElement("canvas"); cv.width=64; cv.height=48;
+  const cx=cv.getContext("2d",{willReadFrequently:true});
+
+  PL.buf=[]; PL.t0=performance.now(); PL.on=true;
+  live.hidden=false; document.getElementById("pl-res").hidden=true;
+  document.getElementById("pl-go").hidden=true;
+  document.getElementById("pl-stop").hidden=false;
+
+  const tick=()=>{
+    if(!PL.on) return;
+    cx.drawImage(v,0,0,64,48);
+    const d=cx.getImageData(16,12,32,24).data;
+    let r=0,g=0,n=0;
+    for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; n++; }
+    r/=n; g/=n;
+    const t=(performance.now()-PL.t0)/1000;
+    PL.buf.push({t, v:r, g});
+    if(PL.buf.length>1800) PL.buf.shift();
+    plDraw();
+    if(t>=30){ plStop(); return; }
+    PL.raf=requestAnimationFrame(tick);
+  };
+  PL.raf=requestAnimationFrame(tick);
+}
+
+function plStop(){
+  PL.on=false;
+  if(PL.raf) cancelAnimationFrame(PL.raf);
+  if(PL.track){ try{ PL.track.applyConstraints({advanced:[{torch:false}]}); }catch(e){} }
+  if(PL.stream) PL.stream.getTracks().forEach(t=>t.stop());
+  PL.stream=null; PL.track=null;
+  document.getElementById("pl-go").hidden=false;
+  document.getElementById("pl-stop").hidden=true;
+  plReport();
+}
+
+/* mean-centred over a moving window: removes the slow drift of finger pressure */
+function plDetrend(a, w){
+  const out=new Array(a.length);
+  for(let i=0;i<a.length;i++){
+    const s=Math.max(0,i-w), e=Math.min(a.length,i+w+1);
+    let m=0; for(let k=s;k<e;k++) m+=a[k];
+    out[i]=a[i]-m/(e-s);
+  }
+  return out;
+}
+
+function plPeaks(y, t){
+  const sd=Math.sqrt(y.reduce((s,x)=>s+x*x,0)/y.length)||1;
+  const thr=sd*0.5, pk=[];
+  for(let i=2;i<y.length-2;i++){
+    if(y[i]>thr && y[i]>=y[i-1] && y[i]>=y[i-2] && y[i]>y[i+1] && y[i]>=y[i+2]){
+      /* refractory 300 ms: nothing physiological beats faster than 200/min */
+      if(!pk.length || t[i]-t[pk[pk.length-1]]>0.3) pk.push(i);
+      else if(y[i]>y[pk[pk.length-1]]) pk[pk.length-1]=i;
+    }
+  }
+  return pk;
+}
+
+function plAnalyse(){
+  if(PL.buf.length<60) return null;
+  const skip=PL.buf.filter(p=>p.t>2);         /* first 2 s: exposure still settling */
+  if(skip.length<60) return null;
+  const t=skip.map(p=>p.t), raw=skip.map(p=>p.v);
+  const fps=skip.length/(t[t.length-1]-t[0]);
+  const y=plDetrend(raw, Math.round(fps*0.75));
+  const pk=plPeaks(y,t);
+  if(pk.length<4) return {weak:true, fps, dur:t[t.length-1]-t[0], y, t, pk:[]};
+  const rr=[]; for(let i=1;i<pk.length;i++) rr.push((t[pk[i]]-t[pk[i-1]])*1000);
+  const srt=rr.slice().sort((a,b)=>a-b);
+  const med=srt[Math.floor(srt.length/2)];
+  const good=rr.filter(x=>x>med*0.5 && x<med*1.8);
+  const mean=good.reduce((s,x)=>s+x,0)/good.length;
+  let sd=Math.sqrt(good.reduce((s,x)=>s+(x-mean)*(x-mean),0)/good.length);
+  let sq=0; for(let i=1;i<good.length;i++) sq+=(good[i]-good[i-1])**2;
+  const rmssd=Math.sqrt(sq/Math.max(1,good.length-1));
+  const amp=Math.sqrt(y.reduce((s,x)=>s+x*x,0)/y.length);
+  return { bpm:Math.round(60000/mean), rr:good, mean:Math.round(mean),
+           sd:Math.round(sd), rmssd:Math.round(rmssd),
+           cv:sd/mean, beats:good.length, fps, amp,
+           dur:t[t.length-1]-t[0], y, t, pk };
+}
+
+function plDraw(){
+  const box=document.getElementById("pl-wave"); if(!box) return;
+  const a=plAnalyse();
+  document.getElementById("pl-t").textContent=((performance.now()-PL.t0)/1000).toFixed(0);
+  if(!a){ return; }
+  if(a.bpm) document.getElementById("pl-bpm").textContent=a.bpm;
+  const q=Math.min(100, Math.round(a.amp*14));
+  document.getElementById("pl-q").style.width=q+"%";
+  plMsg(a.weak||q<18 ? "Сигнал слабкий: накрийте об'єктив повністю й не тисніть."
+                      : "Сигнал добрий, тримайте нерухомо.");
+  /* last 6 s of the waveform */
+  const n=a.y.length, from=Math.max(0, n-Math.round(a.fps*6));
+  const seg=a.y.slice(from), ts=a.t.slice(from);
+  if(seg.length<4) return;
+  const mx=Math.max(...seg.map(Math.abs))||1;
+  const W=300,H=70;
+  const pts=seg.map((v,i)=>`${(i/(seg.length-1)*W).toFixed(1)},${(H/2-v/mx*(H/2-4)).toFixed(1)}`).join(" ");
+  const marks=a.pk.filter(i=>i>=from).map(i=>{
+    const x=(i-from)/(seg.length-1)*W;
+    return `<circle cx="${x.toFixed(1)}" cy="${(H/2-a.y[i]/mx*(H/2-4)).toFixed(1)}" r="2.5" fill="var(--red)"/>`;
+  }).join("");
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+    <polyline points="${pts}" fill="none" stroke="var(--trace)" stroke-width="1.4"
+      stroke-linejoin="round" vector-effect="non-scaling-stroke"/>${marks}</svg>`;
+}
+
+function plReport(){
+  const a=plAnalyse(), res=document.getElementById("pl-res");
+  if(!a || a.weak || a.beats<5){
+    res.hidden=false;
+    document.getElementById("pl-tab").innerHTML=
+      `<tr><td>Результат</td><td class="mono">недостатньо якісний сигнал</td></tr>`;
+    document.getElementById("pl-note").textContent=
+      "Ударів розпізнано замало. Накрийте об'єктив повністю, тисніть легко, "+
+      "зігрійте руки й повторіть.";
+    return;
+  }
+  /* three bands, not a yes/no: physiological sinus arrhythmia must not read
+     as pathology, and a borderline spread must not read as a clean rhythm */
+  const lvl = a.cv<0.07 ? 0 : a.cv<0.15 ? 1 : 2;
+  const word = ["регулярний","помірна варіабельність","виражено нерегулярний"][lvl];
+  res.hidden=false;
+  document.getElementById("pl-tab").innerHTML=`
+    <tr><td>Частота</td><td class="mono">${a.bpm} уд/хв</td></tr>
+    <tr><td>Середній RR</td><td class="mono">${a.mean} мс</td></tr>
+    <tr><td>Розкид RR (SD)</td><td class="mono">${a.sd} мс</td></tr>
+    <tr><td>RMSSD</td><td class="mono">${a.rmssd} мс</td></tr>
+    <tr><td>Ударів проаналізовано</td><td class="mono">${a.beats}</td></tr>
+    <tr><td>Тривалість запису</td><td class="mono">${a.dur.toFixed(0)} с</td></tr>
+    <tr><td>Ритм</td><td class="mono">${word}</td></tr>
+    <tr><td>Розкид (CV)</td><td class="mono">${(a.cv*100).toFixed(1)} %</td></tr>`;
+  document.getElementById("pl-note").textContent = [
+    "Інтервали рівномірні. Це не виключає порушень, які видно тільки на ЕКГ.",
+    "Розкид помірний. Так виглядає дихальна аритмія — у молодих це норма, — "+
+    "а також поодинокі екстрасистоли. Для розрізнення потрібна ЕКГ.",
+    "Розкид великий. Так виглядає фібриляція передсердь або часта екстрасистолія, "+
+    "але так само виглядають артефакти руху. Якщо пацієнт лежав нерухомо — знімайте ЕКГ."
+  ][lvl];
+}
+
+/* ============ КАЛІБР ПО ФОТО ============ */
+var CL = { img:null, pts:[], mode:"cal", mmPerPx:0, last:null,
+             vals:{}, scale:1, ox:0, oy:0 };
+
+function clHint(){
+  const n=document.getElementById("cl-hint");
+  n.textContent = CL.mode==="cal"
+    ? (CL.mmPerPx
+        ? "Масштаб задано. Перемкніться на «Вимірювати»."
+        : "Торкніться двох точок рівно за 5 великих клітин одна від одної (25 мм).")
+    : (CL.mmPerPx
+        ? "Торкніться початку й кінця інтервалу."
+        : "Спершу задайте масштаб.");
+}
+
+function clFit(){
+  const cv=document.getElementById("cl-cv");
+  const w=cv.parentElement.clientWidth-2;
+  cv.width=w; cv.height=Math.round(w*0.72);
+  CL.scale=Math.min(cv.width/CL.img.width, cv.height/CL.img.height);
+  CL.ox=(cv.width-CL.img.width*CL.scale)/2;
+  CL.oy=(cv.height-CL.img.height*CL.scale)/2;
+}
+
+function clDraw(){
+  const cv=document.getElementById("cl-cv"), cx=cv.getContext("2d");
+  cx.fillStyle="#000"; cx.fillRect(0,0,cv.width,cv.height);
+  cx.drawImage(CL.img, CL.ox, CL.oy, CL.img.width*CL.scale, CL.img.height*CL.scale);
+  const col = CL.mode==="cal" ? "#24508f" : "#c21f32";
+  CL.pts.forEach(p=>{
+    cx.strokeStyle=col; cx.lineWidth=1.5;
+    cx.beginPath(); cx.moveTo(p.x,0); cx.lineTo(p.x,cv.height); cx.stroke();
+    cx.fillStyle=col; cx.beginPath(); cx.arc(p.x,p.y,4,0,7); cx.fill();
+  });
+  if(CL.pts.length===2){
+    const [a,b]=CL.pts;
+    cx.strokeStyle=col; cx.lineWidth=2;
+    cx.beginPath(); cx.moveTo(a.x,(a.y+b.y)/2); cx.lineTo(b.x,(a.y+b.y)/2); cx.stroke();
+  }
+}
+
+function clTap(e){
+  if(!CL.img) return;
+  const cv=document.getElementById("cl-cv"), r=cv.getBoundingClientRect();
+  const src=e.touches&&e.touches[0] ? e.touches[0] : e;
+  const x=(src.clientX-r.left)*cv.width/r.width;
+  const y=(src.clientY-r.top)*cv.height/r.height;
+  if(CL.pts.length>=2) CL.pts=[];
+  CL.pts.push({x,y});
+  clDraw();
+  if(CL.pts.length===2) clDone();
+}
+
+function clDone(){
+  const dx=Math.abs(CL.pts[1].x-CL.pts[0].x);
+  if(CL.mode==="cal"){
+    if(dx<10){ clHintSet("Точки надто близько — візьміть ширший відрізок."); return; }
+    CL.mmPerPx = 25/dx;                       /* 5 big squares = 25 mm */
+    clHintSet("Масштаб: "+(1/CL.mmPerPx).toFixed(1)+" пікселів на міліметр. "+
+              "Перемкніться на «Вимірювати».");
+    return;
+  }
+  if(!CL.mmPerPx){ clHintSet("Спершу задайте масштаб."); return; }
+  const mm=dx*CL.mmPerPx;
+  const sp=+document.getElementById("cl-speed").value;
+  const ms=mm/sp*1000;
+  CL.last={mm,ms};
+  document.getElementById("cl-res").hidden=false;
+  document.getElementById("cl-tab").innerHTML=`
+    <tr><td>Відстань</td><td class="mono">${mm.toFixed(1)} мм</td></tr>
+    <tr><td>Час</td><td class="mono">${Math.round(ms)} мс</td></tr>
+    ${ms>0?`<tr><td>Якщо це RR</td><td class="mono">${Math.round(60000/ms)} уд/хв</td></tr>`:""}`;
+  clSum();
+}
+
+function clHintSet(t){ document.getElementById("cl-hint").textContent=t; }
+
+function clSum(){
+  const v=CL.vals, out=[];
+  if(v.rr) out.push(["RR", v.rr+" мс"], ["ЧСС", Math.round(60000/v.rr)+" уд/хв"]);
+  if(v.pq) out.push(["PQ", v.pq+" мс"+(v.pq>200?" — подовжений":v.pq<120?" — вкорочений":"")]);
+  if(v.qrs) out.push(["QRS", v.qrs+" мс"+(v.qrs>120?" — широкий":"")]);
+  if(v.qt) out.push(["QT", v.qt+" мс"]);
+  if(v.qt && v.rr){
+    const s=v.rr/1000;
+    const b=Math.round(v.qt/Math.sqrt(s)), f=Math.round(v.qt/Math.cbrt(s));
+    out.push(["QTc за Базеттом", b+" мс"], ["QTc за Фредеріціа", f+" мс"]);
+    const risk = b>500 ? "QTc понад 500 мс — високий ризик torsades de pointes"
+              : b>470 ? "QTc подовжений"
+              : b<340 ? "QTc вкорочений" : "QTc у межах норми";
+    out.push(["Оцінка QTc", risk]);
+  }
+  document.getElementById("cl-sum").innerHTML = out.length
+    ? out.map(([a,b])=>`<tr><td>${a}</td><td class="mono">${b}</td></tr>`).join("")
+    : `<tr><td colspan="2" class="mono">Призначте виміряне кнопками вище.</td></tr>`;
+}
+
+function clInit(){
+  const f=document.getElementById("cl-file");
+  if(!f) return;
+  f.onchange=e=>{
+    const file=e.target.files&&e.target.files[0]; if(!file) return;
+    const fr=new FileReader();
+    fr.onload=()=>{
+      const im=new Image();
+      im.onload=()=>{
+        CL.img=im; CL.pts=[]; CL.mmPerPx=0; CL.mode="cal"; CL.vals={};
+        document.getElementById("cl-work").hidden=false;
+        document.getElementById("cl-res").hidden=true;
+        clFit(); clDraw(); clHint(); clMode("cal");
+      };
+      im.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  };
+  const cv=document.getElementById("cl-cv");
+  cv.addEventListener("click", clTap);
+  cv.addEventListener("touchstart", e=>{ e.preventDefault(); clTap(e); }, {passive:false});
+  document.getElementById("cl-mode-cal").onclick=()=>clMode("cal");
+  document.getElementById("cl-mode-mes").onclick=()=>clMode("mes");
+  document.getElementById("cl-clear").onclick=()=>{
+    CL.pts=[]; CL.vals={}; CL.mmPerPx=0; clMode("cal");
+    document.getElementById("cl-res").hidden=true; clDraw(); };
+  const set=(k)=>()=>{ if(!CL.last) return; CL.vals[k]=Math.round(CL.last.ms); clSum(); };
+  document.getElementById("cl-as-rr").onclick=set("rr");
+  document.getElementById("cl-as-qt").onclick=set("qt");
+  document.getElementById("cl-as-qrs").onclick=set("qrs");
+  document.getElementById("cl-as-pq").onclick=set("pq");
+  document.getElementById("cl-speed").onchange=()=>{ if(CL.pts.length===2) clDone(); };
+  window.addEventListener("resize", ()=>{ if(CL.img){ clFit(); CL.pts=[]; clDraw(); } });
+}
+
+function clMode(m){
+  CL.mode=m; CL.pts=[];
+  document.getElementById("cl-mode-cal").className = m==="cal"?"btn":"btn ghost";
+  document.getElementById("cl-mode-mes").className = m==="mes"?"btn":"btn ghost";
+  clDraw(); clHint();
+}
+
+document.getElementById("pl-go").onclick=plStart;
+document.getElementById("pl-stop").onclick=plStop;
+clInit();
+
 </script>
 </body>
 </html>

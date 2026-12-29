@@ -4,7 +4,7 @@ const SITE="https://bogven2101.github.io/ekg-praktykum/";
 const REL="https://github.com/bogven2101/ekg-praktykum/releases/latest/download/";
 const APPS=[
  {name:"ЕКГ Практикум",icon:"../icon-192.png",color:"#0b5e8a",web:"",apk:"EKG-Praktykum.apk",cat:"Медицина",
-  desc:"Вивчення та розшифровка ЕКГ: атлас станів, оклюзійний інфаркт (OMI) і еквіваленти STEMI, тести, калькулятори, навчальний розбір фото ЕКГ."},
+  desc:"Вивчення та розшифровка ЕКГ: атлас станів, оклюзійний інфаркт (OMI) і еквіваленти STEMI, тести, калькулятори, навчальний розбір фото ЕКГ, вимірювання інтервалів і QTc по знімку паперової стрічки, вимірювання пульсу камерою з підсвіткою."},
  {name:"Довідник парамедика",icon:"../paramedic/icon-192.png",color:"#b71c1c",web:"paramedic/",apk:"Paramedyk.apk",cat:"Медицина",
   desc:"Протоколи ЕМД за збірником МОЗ і настановами ERC 2025, маніпуляції, інструменти (СЛР-таймер, дози, шкали) та симуляційні тести."},
  {name:"Довідник рефлексотерапевта",icon:"../reflexo/icon-192.png",color:"#1f7a64",web:"reflexo/",apk:"Reflexoterapevt.apk",cat:"Медицина",
