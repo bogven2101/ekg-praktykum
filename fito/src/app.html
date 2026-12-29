@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="uk"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0f1a12">
+<title>Фітодовідник</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0f1a12;--card:#16241a;--line:#24392a;--tx:#e8f0e9;--dim:#9db3a3;
+--ac:#6fbf73;--ac2:#a5d6a7;--red:#e57373;--amb:#ffb74d;--ok:#81c784}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);
+font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+-webkit-text-size-adjust:100%}
+body{min-height:100dvh;padding-top:env(safe-area-inset-top);
+padding-bottom:calc(60px + env(safe-area-inset-bottom));user-select:none;touch-action:manipulation}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+h1{font-size:19px;margin:4px 0 14px;font-weight:600}
+h2{font-size:16px;margin:18px 0 8px;color:var(--ac2);font-weight:600}
+h3{font-size:15px;margin:0 0 8px;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px}
+.dim{color:var(--dim);font-size:13px}
+.lat{font-style:italic;color:var(--ac2);font-size:13px}
+input,select,button{font:inherit;color:inherit}
+input[type=search],select{width:100%;background:#0c150f;border:1px solid var(--line);
+border-radius:9px;padding:10px 12px;color:var(--tx);outline:none}
+input[type=search]:focus,select:focus{border-color:var(--ac)}
+.btn{background:var(--ac);color:#06130a;border:0;border-radius:9px;padding:11px 15px;
+font-weight:600;cursor:pointer;width:100%}
+.btn.sec{background:transparent;border:1px solid var(--line);color:var(--tx)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{background:#0c150f;border:1px solid var(--line);border-radius:999px;
+padding:7px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ac);color:#06130a;border-color:var(--ac);font-weight:600}
+.item{padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.item:last-child{border-bottom:0}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;
+margin-left:6px;vertical-align:1px;font-weight:600}
+.b-stop{background:#4a1f1f;color:var(--red)}
+.b-restrict{background:#4a3a1f;color:var(--amb)}
+.b-caution{background:#2e3d22;color:var(--ok)}
+.b-red{background:#4a1f3a;color:#f48fb1}
+.b-hom{background:#1f2f4a;color:#90caf9}
+.a-red{background:#2a1424;border:1px solid #5a2648}
+.a-hom{background:#141f2a;border:1px solid #26405a}
+.alert{border-radius:10px;padding:11px;margin:10px 0;font-size:14px;line-height:1.45}
+.a-stop{background:#2a1414;border:1px solid #5a2626}
+.a-warn{background:#2a2414;border:1px solid #5a4a26}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0c150f;
+border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:40}
+nav.tabs a{flex:1;text-align:center;padding:9px 1px 7px;font-size:10px;color:var(--dim);
+text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tabs a.on{color:var(--ac)}
+nav.tabs svg{width:21px;height:21px}
+.view{display:none}.view.on{display:block}
+.sheet{position:fixed;inset:0;background:var(--bg);z-index:50;overflow-y:auto;display:none}
+.sheet.on{display:block}
+.sheet .top{position:sticky;top:0;background:#0c150f;border-bottom:1px solid var(--line);
+padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:10px}
+.x{background:0;border:0;color:var(--tx);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.g{text-align:right;color:var(--ac2);white-space:nowrap;padding-left:10px;font-weight:600}
+.pill{font-size:12px;color:var(--dim)}
+#fab{position:fixed;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));width:54px;height:54px;
+border-radius:50%;background:var(--ac);color:#06130a;border:0;display:flex;align-items:center;
+justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:45;cursor:pointer}
+#fab svg{width:25px;height:25px}
+#find .top input{flex:1;background:#0c150f;border:1px solid var(--line);border-radius:9px;
+padding:9px 12px;color:var(--tx);outline:none}
+#find .top input:focus{border-color:var(--ac)}
+</style></head><body>
+<div class="wrap">
+
+<section class="view on" id="v-rep">
+  <h1>Підбір збору</h1>
+  <div class="card">
+    <h3>Показання</h3>
+    <select id="ind"></select>
+    <h3 style="margin-top:14px">Стан пацієнта</h3>
+    <div class="chips" id="flags"></div>
+    <h3>Рослин у зборі</h3>
+    <div class="chips" id="size"></div>
+    <button class="btn" id="go" style="margin-top:6px">Скласти збір</button>
+  </div>
+  <div id="out"></div>
+</section>
+
+<section class="view" id="v-list">
+  <h1>Рослини</h1>
+  <div class="card"><input type="search" id="q" placeholder="Назва українською або латиною">
+    <div class="chips" id="flt" style="margin-bottom:0">
+      <button class="chip on" data-k="">Усі</button>
+      <button class="chip" data-k="hom">Гомеопатичні</button>
+      <button class="chip" data-k="toxic">Отруйні й обмежені</button>
+      <button class="chip" data-k="red">Червона книга</button>
+    </div></div>
+  <div class="card" id="plants"></div>
+</section>
+
+<section class="view" id="v-zoo">
+  <h1>Тваринний ряд і гриби</h1>
+  <div class="chips" id="zt">
+    <button class="chip on" data-z="zoo">Гомеопатія: тваринні</button>
+    <button class="chip" data-z="fun">Гриби</button>
+  </div>
+  <div id="zoolist"></div>
+</section>
+
+<section class="view" id="v-cal">
+  <h1>Календар збирання</h1>
+  <div id="cal"></div>
+</section>
+
+<section class="view" id="v-api">
+  <h1>Продукти бджільництва</h1>
+  <div id="apilist"></div>
+</section>
+
+<section class="view" id="v-about">
+  <h1>Про довідник</h1>
+  <div id="about"></div>
+</section>
+
+</div>
+
+<button id="fab" aria-label="Пошук рослини">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+   <circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+
+<div class="sheet" id="find"><div class="top">
+  <button class="x" id="fx">✕</button>
+  <input type="search" id="fq" placeholder="Назва рослини: каштан, бузина, бузок…" autocomplete="off">
+  </div><div class="wrap"><div class="card" id="fres"></div></div></div>
+
+<div class="sheet" id="sheet"><div class="top">
+  <button class="x" id="sx">✕</button><b id="stitle"></b></div>
+  <div class="wrap" id="sbody"></div></div>
+
+<nav class="tabs">
+  <a href="#rep" data-v="rep"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20"/></svg>Збір</a>
+  <a href="#list" data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Рослини</a>
+  <a href="#api" data-v="api"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v6c0 4-3 7-7 8-4-1-7-4-7-8V7z"/><path d="M9 11h6M9 14h6"/></svg>Бджоли</a>
+  <a href="#zoo" data-v="zoo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16c0-4 3.5-7 8-7s8 3 8 7"/><path d="M8 9V6M16 9V6"/><circle cx="12" cy="18" r="2"/></svg>Інше</a>
+  <a href="#cal" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Календар</a>
+  <a href="#about" data-v="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>Про</a>
+</nav>
+<!--DATA--><!--ENGINE--><!--APP--><!--APP2-->
+</body></html>
+<!--BK--><script>window.BK_APP="fito";
+/* Резервні копії даних (спільний модуль для всіх застосунків).
+   1) Автокопія: кожна зміна localStorage дублюється у власне сховище Android (Capacitor Preferences),
+      яке не залежить від Chrome/WebView. Якщо сховище WebView спорожніло — дані відновлюються автоматично.
+   2) bkUI(): вікно «Зберегти копію у файл / Відновити з файлу / з автокопії». */
+(function(){
+window.APP_VER=(function(v){return v.indexOf("__")===0?"веб-версія":v})("__APPVER__");
+document.addEventListener("DOMContentLoaded",function(){if(window.APP_VER!=="веб-версія")[].forEach.call(document.querySelectorAll(".appver"),function(e){e.textContent=window.APP_VER})});
+var APP=window.BK_APP||"app",K="__bk_v1",ready=false,T=null,LS;
+try{LS=window.localStorage}catch(e){return}
+var si=Storage.prototype.setItem,ri=Storage.prototype.removeItem,cl=Storage.prototype.clear;
+function P(){var c=window.Capacitor;return c&&c.Plugins&&c.Plugins.Preferences}
+function isNative(){var c=window.Capacitor;return !!(c&&c.isNativePlatform&&c.isNativePlatform())}
+function dump(){var o={};for(var i=0;i<LS.length;i++){var k=LS.key(i);if(k&&k.indexOf("__bk")!==0)o[k]=LS.getItem(k)}return o}
+function cnt(o){var n=0;for(var k in o)n++;return n}
+function save(){T=null;if(!ready)return;var p=P();if(!p)return;try{var d=dump();if(!cnt(d))return;p.set({key:K,value:JSON.stringify({app:APP,t:Date.now(),d:d})})}catch(e){}}
+function sched(){if(T)clearTimeout(T);T=setTimeout(save,1200)}
+Storage.prototype.setItem=function(k,v){si.call(this,k,v);if(this===LS&&String(k).indexOf("__bk")!==0)sched()};
+Storage.prototype.removeItem=function(k){ri.call(this,k);if(this===LS&&String(k).indexOf("__bk")!==0)sched()};
+document.addEventListener("visibilitychange",function(){if(document.hidden&&T){clearTimeout(T);save()}});
+function getNative(){var p=P();if(!p)return Promise.resolve(null);return p.get({key:K}).then(function(r){try{return r&&r.value?JSON.parse(r.value):null}catch(e){return null}},function(){return null})}
+function apply(d){var k,keep=[];for(var i=0;i<LS.length;i++){k=LS.key(i);if(k&&k.indexOf("__bk")!==0)keep.push(k)}keep.forEach(function(x){ri.call(LS,x)});for(k in d)si.call(LS,k,d[k])}
+/* автовідновлення: лише якщо на старті сховище WebView порожнє */
+var startEmpty=cnt(dump())===0;
+if(isNative()&&P()){getNative().then(function(b){
+  var guard=false;try{guard=sessionStorage.getItem("__bk_r")==="1"}catch(e){}
+  if(startEmpty&&b&&b.d&&cnt(b.d)>0&&!guard){apply(b.d);try{sessionStorage.setItem("__bk_r","1")}catch(e){}location.reload();return}
+  ready=true;setTimeout(save,2500)})}
+else ready=true;
+/* ---------- вікно резервної копії ---------- */
+function fmt(t){var d=new Date(t);function z(n){return(n<10?"0":"")+n}return z(d.getDate())+"."+z(d.getMonth()+1)+"."+d.getFullYear()+" "+z(d.getHours())+":"+z(d.getMinutes())}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function exportFile(){var d=dump(),n=cnt(d);if(!n){alert("Поки що немає збережених даних.");return Promise.resolve()}
+  var now=new Date(),name=APP+"-backup-"+now.getFullYear()+("0"+(now.getMonth()+1)).slice(-2)+("0"+now.getDate()).slice(-2)+".json",
+      txt=JSON.stringify({app:APP,v:1,t:Date.now(),d:d});
+  var c=window.Capacitor,FS=c&&c.Plugins&&c.Plugins.Filesystem,SH=c&&c.Plugins&&c.Plugins.Share;
+  if(isNative()&&FS&&SH){return FS.writeFile({path:name,data:b64(txt),directory:"CACHE"}).then(function(r){return SH.share({title:"Резервна копія",text:name,url:r.uri,dialogTitle:"Зберегти копію (Диск, Telegram, Файли…)"})}).then(function(){msg("✅ Копію передано: "+name)},function(e){var m=String(e&&e.message||e);if(/cancel/i.test(m))msg("Скасовано");else msg("Не вдалося: "+m)})}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},2000);msg("✅ Збережено: "+name);return Promise.resolve()}
+function importText(txt){var o;try{o=JSON.parse(txt)}catch(e){alert("Це не файл резервної копії.");return}
+  if(!o||!o.d||typeof o.d!=="object"){alert("Це не файл резервної копії.");return}
+  if(o.app&&o.app!==APP){alert("Цей файл — копія іншого застосунку ("+o.app+").");return}
+  if(!confirm("Замінити поточні дані копією від "+fmt(o.t||Date.now())+" ("+cnt(o.d)+" записів)?"))return;
+  apply(o.d);ready=true;save();location.reload()}
+var box=null;function msg(t){var m=box&&box.querySelector("#bk-msg");if(m)m.textContent=t}
+window.bkUI=function(){if(box)box.remove();box=document.createElement("div");
+  box.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,sans-serif";
+  var b="display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;";
+  box.innerHTML='<div style="background:#fff;color:#1b1b24;max-width:420px;width:100%;border-radius:18px;padding:18px 18px 12px;box-shadow:0 10px 40px rgba(0,0,0,.4)">'+
+   '<div style="font-size:19px;font-weight:800;margin-bottom:6px">💾 Резервна копія даних</div><div style="font-size:12px;color:#888;margin:-4px 0 6px">Версія застосунку: '+window.APP_VER+'</div>'+
+   '<div style="font-size:14px;color:#555;line-height:1.4">Усі ваші записи в цьому застосунку. Збережіть копію на Google Диск або в Telegram — її можна відновити після збою чи на новому телефоні.</div>'+
+   '<div id="bk-auto" style="font-size:13px;color:#2a7a3a;margin:10px 0 4px">'+(isNative()?"Автокопія: перевіряю…":"Автокопія працює лише в Android-версії.")+'</div>'+
+   '<button id="bk-exp" style="'+b+'background:#2f5bd3;color:#fff">⬇ Зберегти копію у файл</button>'+
+   '<button id="bk-imp" style="'+b+'background:#eef1f8;color:#1b1b24">📂 Відновити з файлу</button>'+
+   '<button id="bk-nat" style="'+b+'background:#eef7ef;color:#1b1b24;display:none">↺ Відновити з автокопії</button>'+
+   '<input type="file" id="bk-file" style="display:none">'+
+   '<div id="bk-msg" style="font-size:13px;color:#444;min-height:18px;margin-top:4px"></div>'+
+   '<button id="bk-x" style="'+b+'background:none;color:#666;font-weight:600">Закрити</button></div>';
+  document.body.appendChild(box);
+  box.onclick=function(e){if(e.target===box){box.remove();box=null}};
+  box.querySelector("#bk-x").onclick=function(){box.remove();box=null};
+  box.querySelector("#bk-exp").onclick=exportFile;
+  var f=box.querySelector("#bk-file");box.querySelector("#bk-imp").onclick=function(){f.value="";f.click()};
+  f.onchange=function(){var x=f.files&&f.files[0];if(!x)return;var r=new FileReader();r.onload=function(){importText(String(r.result))};r.readAsText(x)};
+  if(isNative())getNative().then(function(bk){var el=box&&box.querySelector("#bk-auto");if(!el)return;
+    if(bk&&bk.d){el.textContent="✅ Автокопія: "+fmt(bk.t)+" · "+cnt(bk.d)+" записів";var nb=box.querySelector("#bk-nat");nb.style.display="block";
+      nb.onclick=function(){if(confirm("Відновити дані з автокопії від "+fmt(bk.t)+"?")){apply(bk.d);location.reload()}}}
+    else el.textContent="Автокопія ще не створена — вона з'явиться після першої зміни даних."})};
+})();
+</script><!--/BK-->

@@ -25,7 +25,7 @@ nos=[]
 for r in table("nosod.txt"):
     if r[0][0]=="#":nos.append([r[0][1:],[]])
     else:nos[-1][1].append(r)
-data="\n".join(["const NOSOD="+J(nos)+";","const REMS="+J(rems)+";","const CUR="+R("data/cur.json")+";","const MMU="+J(table("mm.txt"))+";","const HEEL="+J(heel)+";","const NOSO="+J(table("noso.txt"))+";","const DICT="+J(R("dict.txt").strip())+";",R("method.js"),R("reck.js"),R("fpmm.js")])
+data="\n".join(["const NOSOD="+J(nos)+";","const REMS="+J(rems)+";","const CUR="+R("data/cur.json")+";","const MMU="+J(table("mm.txt"))+";","const HEEL="+J(heel)+";","const NOSO="+J(table("noso.txt"))+";","const DICT="+J(R("dict.txt").strip())+";",R("method.js"),R("reck.js"),R("fpmm.js"),R("ngs.js")])
 pack="".join(f'<script type="text/plain" id="z-{n}">{R("data/"+n+".txt")}</script>\n' for n in ("rub","rem","boer"))
 h=h.replace("<!--PACK-->",pack).replace("/*DATA*/",data).replace("/*APP*/",R("app.js"))
 open(sys.argv[1],"w",encoding="utf-8").write(h);print("ok",len(h))

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Фітодовідник</string>
+    <string name="title_activity_main">Фітодовідник</string>
+    <string name="package_name">ua.bogven.fito</string>
+    <string name="custom_url_scheme">ua.bogven.fito</string>
+</resources>

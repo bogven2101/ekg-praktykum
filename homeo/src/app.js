@@ -191,7 +191,7 @@ const nosoList=()=>NOSO.map((n,k)=>`<div class="mod" data-act="noso" data-i="${k
 /* ---------- Heel / Reckeweg ---------- */
 let HT="prep",HQ="",HG="";
 const TAGS={};FP_MM.forEach(r=>r[5].forEach(t=>TAGS[t]=(TAGS[t]||0)+1));
-function renderHeel(){const V=$("#v-heel");V.innerHTML=`<div class="chips">${[["prep","💊 Препарати Heel"],["phase","🧬 Фази"],["nos","🧫 Нозоди"],["plan","🧭 Підбір"],["my","📝 Мої схеми"],["book","📚 Засоби з книги"]].map(x=>`<button data-ht="${x[0]}" class="${HT===x[0]?"on":""}">${x[1]}</button>`).join("")}</div><div id="hb"></div>`;
+function renderHeel(){const V=$("#v-heel");V.innerHTML=`<div class="chips">${[["prep","💊 Препарати Heel"],["phase","🧬 Фази"],["nos","🧫 Нозоди"],["plan","🧭 Підбір"],["my","📝 Мої схеми"],["ngs","🇺🇦 НГС"],["book","📚 Засоби з книги"]].map(x=>`<button data-ht="${x[0]}" class="${HT===x[0]?"on":""}">${x[1]}</button>`).join("")}</div><div id="hb"></div>`;
   V.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{HT=b.dataset.ht;HQ="";renderHeel()});const B=$("#hb");V.querySelector("[data-ht].on").scrollIntoView({block:"nearest",inline:"center"});
   if(HT==="my"){mySchemes(B);return}
   if(HT==="nos"){B.innerHTML=`<div class="note small"><b>Нозоди</b> — потенційовані препарати з патологічного матеріалу. За Рекевегом їх застосовують переважно при хронічних і рецидивних процесах та затяжному одужанні: рідкими введеннями, разом із дренажем (Lymphomyosot, Galium-Heel). Не є вакцинами й не захищають від інфекції.</div><input id="hq" value="${esc(HQ)}" placeholder="🔍 Нозод або стан"><div id="hl" style="margin-top:8px"></div>${acc("💉","Нозод з аутокров'ю (за Рекевегом)",AUTOHEMO)}${acc("📄","Herpes simplex-Nosode-Injeel: з інструкції",HERPLEAF)}<p class="tiny mute">Показання традиційні, подані стисло; ефективність не доведено. Пухлинні нозоди не наведено: онкологічне лікування ними не замінюють. Перед призначенням перевірте реєстрацію в Україні.</p>`;
@@ -199,6 +199,30 @@ function renderHeel(){const V=$("#v-heel");V.innerHTML=`<div class="chips">${[["
    run();$("#hq").oninput=e=>{HQ=e.target.value;run()};return}
   if(HT==="phase"){B.innerHTML=FP_RECK;return}
   if(HT==="plan"){B.innerHTML=HEELP+`<div class="card small"><h2>🧩 Складання схеми</h2>${METHOD[METHOD.length-1][2]}</div>`;return}
+  if(HT==="ngs"){
+   const run=()=>{const q=HQ.toLowerCase().trim();
+    const L=NGS.filter(d=>!q||(d.n+" "+d.l+" "+d.i+" "+d.c.map(c=>c[0]).join(" ")).toLowerCase().includes(q));
+    $("#hl").innerHTML=`<p class="tiny mute">Знайдено: ${L.length}</p>`+L.map(d=>acc("💊",
+     `${esc(d.n)} <span class="tiny mute">${esc(d.l)}</span>`,
+     `<div class="small" style="margin-bottom:6px"><b>Склад</b> (на 10 г гранул, по 20 мг кожного):</div>
+      <div style="margin-bottom:8px">${d.c.map(([r,p])=>
+        `<div class="pt" data-rem="${esc(r)}" style="padding:5px 0;border-bottom:1px solid var(--line)">
+         <b>${esc(r)}</b> <span class="tiny mute">${esc(p)}</span></div>`).join("")}</div>
+      <div class="small"><b>Показання.</b> ${esc(d.i)}</div>
+      <div class="small" style="margin-top:6px"><b>Дозування.</b> ${esc(d.d)}</div>
+      <div class="small" style="margin-top:6px"><b>Вік.</b> ${esc(d.a)}</div>
+      <div class="tiny" style="color:var(--red);margin-top:6px">⚠️ ${esc(d.x)}</div>`,
+     false)).join("")||'<p class="small mute">Нічого не знайдено.</p>';
+    $("#hl").querySelectorAll("[data-rem]").forEach(el=>el.onclick=()=>{
+      MQ=el.getAttribute("data-rem").split(" ")[0];MF="all";renderMM();go("mm");});
+   };
+   B.innerHTML=`<div class="note small"><b>ПрАТ «Національна Гомеопатична Спілка»</b> — київський
+    виробник серії «-Гран»: комплексні гомеопатичні гранули, пенал 10 г або контейнер
+    дозуючий 5 г, без рецепта. Склад і дозування звірені з Компендіумом.
+    <div class="tiny" style="margin-top:6px">${esc(NGS_NOTE)}</div></div>
+    <input id="hq" value="${esc(HQ)}" placeholder="🔍 Препарат, показання або складник">
+    <div id="hl" style="margin-top:8px"></div>`;
+   run();$("#hq").oninput=e=>{HQ=e.target.value;run()};return}
   if(HT==="prep"){B.innerHTML=`<input id="hq" value="${esc(HQ)}" placeholder="🔍 Препарат або показання"><div id="hl" style="margin-top:8px"></div><p class="tiny mute">Показання подано за традиційним застосуванням виробника, стисло. Остаточне джерело — інструкція препарату.</p>`;
    const run=()=>{const q=HQ.toLowerCase().trim();$("#hl").innerHTML=HEEL.map(([g,L],k)=>{const M=L.filter(x=>!q||x.join(" ").toLowerCase().includes(q));return M.length?acc("💊",`${g} <span class="tiny mute">(${M.length})</span>`,M.map(x=>`<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b>${esc(x[0])}</b> <span class="tiny mute">${esc(x[1])}</span><div class="small">${esc(x[2])}</div>${x[3]?`<div class="tiny" style="color:var(--red);margin-top:2px">⚠️ ${esc(x[3])}</div>`:""}</div>`).join(""),!!q||!k):""}).join("")||'<p class="small mute">Нічого не знайдено.</p>'};
    run();$("#hq").oninput=e=>{HQ=e.target.value;run()};return}

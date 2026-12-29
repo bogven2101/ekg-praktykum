@@ -27,6 +27,7 @@ jobs:
           - { dir: "homeo", name: "Homeopat" }
           - { dir: "nume", name: "Numerolohiia" }
           - { dir: "anb", name: "ANB-model" }
+          - { dir: "fito", name: "Fitodovidnyk" }
     defaults:
       run:
         working-directory: ${{ matrix.app.dir }}
@@ -113,6 +114,7 @@ jobs:
             • Гомеопат — https://github.com/${{ github.repository }}/releases/latest/download/Homeopat.apk
             • НУМЕРОЛОГІЯ: числа і долі — https://github.com/${{ github.repository }}/releases/latest/download/Numerolohiia.apk
             • АНБ-модель (дослідницька) — https://github.com/${{ github.repository }}/releases/latest/download/ANB-model.apk
+            • Фітодовідник — https://github.com/${{ github.repository }}/releases/latest/download/Fitodovidnyk.apk
 
             Усі застосунки з QR-кодами: https://bogven2101.github.io/ekg-praktykum/apps/
             Файли .aab — для завантаження в Google Play.
@@ -145,6 +147,8 @@ jobs:
           cp -r nume/www/. _site/nume/
           mkdir -p _site/anb
           cp -r anb/www/. _site/anb/
+          mkdir -p _site/fito
+          cp -r fito/www/. _site/fito/
           mkdir -p _site/apps
           cp -r apps/. _site/apps/
       - uses: actions/configure-pages@v5

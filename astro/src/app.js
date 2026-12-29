@@ -18,7 +18,7 @@ const ymd=t=>{const d=new Date(t);return `${d.getFullYear()}-${String(d.getMonth
 const startDay=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
 const plural=(n,a,b,c)=>{n=Math.abs(n);const m10=n%10,m100=n%100;return m10===1&&m100!==11?a:(m10>=2&&m10<=4&&(m100<10||m100>=20)?b:c)};
 const DISC=`<div class="disc">⚠ Інформація має виключно пізнавальний характер і не замінює консультацію лікаря. Будь-які рішення щодо здоров'я приймайте спільно з лікарем. При невідкладному стані — телефонуйте 103.</div>`;
-function tbl(h,rows){return `<div class="tw"><table class="t">${h?`<tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>`:""}${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`}
+function tbl(h,rows){rows=rows.filter(Boolean);return `<div class="tw"><table class="t">${h?`<tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>`:""}${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`}
 const ul=a=>`<ul class="l">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
 
 /* ---------- Місяць: ілюстрація фази ---------- */
@@ -264,6 +264,18 @@ function renderChart(){const v=$("v-chart");const p=activeProfile();
     [`<b>Асцендент</b><br>${as?as.g+" "+as.n:"—"}`,as?`<b>Конституційний тип:</b> ${ELEM[as.el].n.toLowerCase()} (${ELEM[as.el].con.toLowerCase()})<br><span class="mute small">Управитель ASC — ${PL[ascRuler].n} у ${SG(sIdx(C.pos[ascRuler])).loc}${C.weak[ascRuler]?" — <span style='color:#ffb3b3'>ослаблений</span>":""}: «планета-охоронець» тіла</span>`:`<span class="mute">потрібен точний час народження</span>`],
     [`<b>Знак Сатурна</b><br>${sa.g} ${sa.n}`,`<b>Хронічна зона:</b> ${sa.org.toLowerCase()}`],
     [`<b>6-й будинок</b><br>${six?six.g+" "+six.n:"—"}`,six?`<b>Поточне здоров'я:</b> ${six.org.toLowerCase()}${PORD.filter(k=>C.house(k)===6).length?`<br><span class="small">Планети в 6-му: ${PORD.filter(k=>C.house(k)===6).map(k=>PL[k].n).join(", ")}</span>`:""}`:`<span class="mute">потрібен точний час</span>`],
+    (()=>{const bd=new Date(C.t);const dt=druidOf(bd.getMonth()+1,bd.getDate());
+      return dt?[`<b>Дерево друїдів</b><br>🌳 ${dt.t}`,
+        `<i>${dt.lat}</i>${dt.fix?` <span class="pill">${dt.fix}</span>`:""}`+
+        `<br><span class="small">Період: ${druidRange(dt)}.</span>`+
+        `<br><span class="tiny mute">Кельтський календар дерев — реконструкція XX ст. `+
+        `Це календарний знак, а не лікарське призначення: фітотерапія з нього не випливає.</span>`+
+        (dt.med?`<details class="acc" style="margin-top:8px"><summary><span>🌿</span><div>`+
+        `<span class="small">Чи застосовується ця рослина в медицині</span></div></summary>`+
+        `<div class="in"><span class="small">${dt.med}</span>`+
+        `<div class="tiny mute" style="margin-top:6px">Довідка з фітотерапії, незалежна від `+
+        `гороскопу: рослина має це застосування незалежно від дати народження.</div></div></details>`:"")]
+      :null})(),
     [`<b>Домінуюча стихія</b><br>${E.i} ${E.n}`,`<b>${E.con}.</b> Слабкості: ${E.weak.toLowerCase()}<br><b>Рекомендації:</b> ${E.rec.toLowerCase()}`]])}
    <div class="tiny mute">Стихії: ${Object.entries(C.el).map(([k,v])=>`${ELEM[k].i} ${v}`).join(" · ")} (Сонце, Місяць і ASC — подвійна вага)</div></div>`;
   // Планети

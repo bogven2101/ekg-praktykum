@@ -1,0 +1,8 @@
+{
+  "appId": "ua.bogven.fito",
+  "appName": "Фітодовідник",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0f1a12"
+  }
+}
