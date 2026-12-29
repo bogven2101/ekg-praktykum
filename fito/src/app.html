@@ -68,6 +68,16 @@ justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:45;cursor:p
 #find .top input{flex:1;background:#0c150f;border:1px solid var(--line);border-radius:9px;
 padding:9px 12px;color:var(--tx);outline:none}
 #find .top input:focus{border-color:var(--ac)}
+
+.ir{padding:10px 0;border-bottom:1px solid var(--line)}
+.ir:last-child{border-bottom:0}
+.ir-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
+.ev{font-size:11px;font-weight:700;padding:2px 7px;border-radius:9px;white-space:nowrap}
+.ev-doc{background:#7f1d1d;color:#fecaca}
+.ev-exp{background:#78350f;color:#fde68a}
+.ev-the{background:#1f3a2a;color:#a7d7b5}
+.p-red{background:#7f1d1d;color:#fecaca}
+.pt{cursor:pointer;text-decoration:underline;text-decoration-style:dotted}
 </style></head><body>
 <div class="wrap">
 
@@ -121,6 +131,11 @@ padding:9px 12px;color:var(--tx);outline:none}
   <div id="test"></div>
 </section>
 
+<section class="view" id="v-inter">
+  <h1>Сумісність і отруєння</h1>
+  <div id="inter"></div>
+</section>
+
 <section class="view" id="v-api">
   <h1>Продукти бджільництва</h1>
   <div id="apilist"></div>
@@ -154,9 +169,10 @@ padding:9px 12px;color:var(--tx);outline:none}
   <a href="#cal" data-v="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 11h18"/></svg>Календар</a>
   <a href="#diet" data-v="diet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7a3 3 0 0 0 3 3 3 3 0 0 0 3-3V2"/><path d="M6 12v10"/><path d="M18 2a3 3 0 0 0-3 3v6h3"/><path d="M18 11v11"/></svg>Дієта</a>
   <a href="#test" data-v="test"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>Тести</a>
+  <a href="#inter" data-v="inter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 20.5 3.5 13.5a5 5 0 0 1 7-7l1 1 1-1a5 5 0 0 1 7 7"/><path d="M12 8v4l3 2"/></svg>Сумісність</a>
   <a href="#about" data-v="about"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg>Про</a>
 </nav>
-<!--DATA--><!--DIET--><!--CASES--><!--ENGINE--><!--APP--><!--APP2-->
+<!--DATA--><!--DIET--><!--CASES--><!--INTER--><!--ENGINE--><!--APP--><!--APP2-->
 </body></html>
 <!--BK--><script>window.BK_APP="fito";
 /* Резервні копії даних (спільний модуль для всіх застосунків).

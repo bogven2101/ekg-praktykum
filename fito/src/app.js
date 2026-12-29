@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VIEWS = ['rep','list','api','zoo','cal','diet','test','about'];
+const VIEWS = ['rep','list','api','zoo','cal','diet','test','inter','about'];
 let cur = 'rep', sel = new Set(), size = 4;
 
 function show(v){
@@ -14,6 +14,7 @@ function show(v){
   if (v === 'cal') renderCal();
   if (v === 'diet') renderDiet();
   if (v === 'test') renderTest();
+  if (v === 'inter') renderInter();
   if (v === 'about') renderAbout();
 }
 function route(){ const h = (location.hash||'#rep').slice(1); show(VIEWS.includes(h) ? h : 'rep'); }
@@ -215,6 +216,81 @@ function qzShuffle(a){
   a = a.slice();
   for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
   return a;
+}
+
+
+/* ---------- Сумісність і отруєння ---------- */
+let IQ = '', IMODE = 'drug';
+const EVL = { 'док':['Документовано','ev-doc'], 'оч':['Очікувано','ev-exp'], 'теор':['Теоретично','ev-the'] };
+
+function interRow(x){
+  const p = PLANTS.find(q => q.n === x[0]);
+  const [lbl, cls] = EVL[x[4]] || ['', ''];
+  return `<div class="ir">
+    <div class="ir-h"><b class="pt" data-p="${x[0]}">${esc(p ? p.name : '')}</b>
+      <span class="ev ${cls}">${lbl}</span></div>
+    <div class="small"><b>Механізм.</b> ${esc(x[2])}</div>
+    <div class="small" style="margin-top:4px"><b>Що відбувається.</b> ${esc(x[3])}</div>
+    <div class="small" style="margin-top:4px;color:var(--ac)"><b>Дії.</b> ${esc(x[5])}</div>
+  </div>`;
+}
+
+function renderInter(){
+  const q = IQ.toLowerCase().trim();
+  let body = '';
+  if (IMODE === 'drug') {
+    body = DRUGS.map(([k, t, ex]) => {
+      let rows = INTER.filter(x => x[1] === k);
+      if (q) rows = rows.filter(x => {
+        const p = PLANTS.find(n => n.n === x[0]);
+        return (t + ' ' + ex + ' ' + (p ? p.name : '') + ' ' + x[2] + ' ' + x[3]).toLowerCase().includes(q);
+      });
+      if (!rows.length) return '';
+      const doc = rows.filter(r => r[4] === 'док').length;
+      return `<details class="acc"><summary><span>💊</span><div>
+        <b>${esc(t)}</b> <span class="pill">${rows.length}</span>
+        ${doc ? `<span class="pill p-red">${doc} документовано</span>` : ''}
+        ${ex ? `<div class="dim" style="font-size:12px">${esc(ex)}</div>` : ''}
+        </div></summary><div class="in">${rows.map(interRow).join('')}</div></details>`;
+    }).join('');
+  } else {
+    let rows = TOX;
+    if (q) rows = rows.filter(x => (x[1] + x[2] + x[3] + x[6]).toLowerCase().includes(q));
+    body = rows.map(x => `<details class="acc"><summary><span>☠️</span><div>
+      <b>${esc(x[1])}</b>
+      <div class="dim" style="font-size:12px">Летальність: ${esc(x[5])} · початок: ${esc(x[4])}</div>
+      </div></summary><div class="in">
+      <div class="small"><b>Механізм.</b> ${esc(x[2])}</div>
+      <div class="small" style="margin-top:6px"><b>Клінічна картина.</b> ${esc(x[3])}</div>
+      <div class="small" style="margin-top:6px;color:var(--ac)"><b>Тактика.</b> ${esc(x[6])}</div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn sec pt" data-p="${x[0]}">Відкрити статтю</button></div>
+      </div></details>`).join('');
+  }
+
+  $('inter').innerHTML = `
+  <div class="row" style="margin-bottom:10px">
+    <button class="btn ${IMODE==='drug'?'':'sec'}" data-m="drug">Взаємодії</button>
+    <button class="btn ${IMODE==='tox'?'':'sec'}" data-m="tox">Отруєння</button></div>
+  <div class="note small">${IMODE === 'drug'
+    ? 'Рослини згруповано за класом препарату, з яким вони несумісні. Позначка показує, '
+    + 'наскільки взаємодія підтверджена: документовано — описані випадки або дослідження '
+    + 'в пацієнтів; очікувано — передбачувано з фармакології; теоретично — лише in vitro '
+    + 'або поодинокі повідомлення. Перелік не вичерпний: якщо рослини тут немає, '
+    + 'взаємодія не виключена, а невідома.'
+    : 'Клінічна картина при випадковому чи навмисному прийомі. Час початку важливий: '
+    + 'при деяких отруєннях пацієнт у перші години виглядає добре.'}</div>
+  <input id="iq" value="${esc(IQ)}" placeholder="🔍 Препарат, рослина або симптом">
+  <div style="margin-top:10px">${body || '<p class="small mute">Нічого не знайдено.</p>'}</div>`;
+
+  document.querySelectorAll('#inter [data-m]').forEach(b =>
+    b.onclick = () => { IMODE = b.dataset.m; renderInter(); });
+  document.querySelectorAll('#inter [data-p]').forEach(el =>
+    el.onclick = () => openPlant(+el.getAttribute('data-p')));
+  $('iq').oninput = e => {
+    IQ = e.target.value; const pos = e.target.selectionStart;
+    renderInter(); const n = $('iq'); n.focus(); n.setSelectionRange(pos, pos);
+  };
 }
 
 function renderTest(){
