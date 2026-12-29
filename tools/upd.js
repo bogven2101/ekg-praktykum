@@ -6,6 +6,9 @@
   var WEB  = window.UPD_WEB || "";
   var NAME = window.UPD_NAME || "Додаток";
 
+  var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform &&
+                  window.Capacitor.isNativePlatform());
+
   function ver(){
     var v = window.APP_VER;
     return (!v || v.indexOf("__") === 0) ? null : v;
@@ -59,7 +62,8 @@
             'Яка стоїть у вас, визначити не вдалося — оновіть і звірте номер нижче.';
         else if (num(latest) > num(mine))
           out.innerHTML = '<b>Є новіша версія: ' + latest + '</b> (у вас ' + mine + '). ' +
-            'У браузері — кнопка «Оновити зараз». В APK — скануйте код Android нижче.';
+            (NATIVE ? 'Натисніть «Завантажити новий APK» — встановлення поверх ' +
+             'наявного зберігає ваші дані.' : 'Натисніть «Оновити зараз».');
         else
           out.innerHTML = 'У вас найновіша версія (' + mine + ').';
         reset();
@@ -80,10 +84,15 @@
       '<div class="updv">' + NAME + (v ? ' · версія ' + v : ' · веб-версія') + '</div>' +
       '<div class="updrow">' +
         '<button class="btn" id="upd-chk">Перевірити оновлення</button>' +
-        '<button class="btn sec ghost" id="upd-now">Оновити зараз</button>' +
+        (NATIVE
+          ? '<button class="btn sec ghost" id="upd-apk">Завантажити новий APK</button>'
+          : '<button class="btn sec ghost" id="upd-now">Оновити зараз</button>') +
       '</div>' +
-      '<div class="updout" id="upd-out">Браузер оновлюється кнопкою «Оновити зараз». ' +
-        'Застосунок із APK сам не оновлюється — потрібен новий файл за кодом нижче.</div>' +
+      '<div class="updout" id="upd-out">' + (NATIVE
+        ? 'Це застосунок, установлений з файлу APK: його вміст лежить усередині, ' +
+          'тож оновити його з мережі неможливо — потрібен новий файл. ' +
+          'Встановлення поверх наявного зберігає ваші дані.'
+        : 'Браузерна версія оновлюється кнопкою «Оновити зараз».') + '</div>' +
       '<div class="updqs">' +
         (APK ? '<div class="updq"><div class="updq-im">' + qr(SITE + APK, "#1b5e20") +
                '</div><div class="updq-l">Android · APK</div></div>' : '') +
@@ -135,6 +144,8 @@
         out = document.getElementById("upd-out");
     if (chk) chk.onclick = function(){ check(chk, out); };
     if (now) now.onclick = function(){ hardReload(now); };
+    var apkb = document.getElementById("upd-apk");
+    if (apkb) apkb.onclick = function(){ window.open(SITE + APK, "_system"); };
     if (cp)  cp.onclick  = function(){
       var url = SITE + WEB;
       if (navigator.clipboard && navigator.clipboard.writeText)
@@ -154,7 +165,7 @@
     var b = document.createElement("div");
     b.id = "upd-ban";
     b.innerHTML = '<span>Доступна версія ' + latest + '</span>' +
-      '<button id="upd-ban-go">Оновити</button>' +
+      '<button id="upd-ban-go">' + (NATIVE ? "Завантажити" : "Оновити") + '</button>' +
       '<button id="upd-ban-x" aria-label="Закрити">✕</button>';
     b.style.cssText = "position:fixed;left:8px;right:8px;z-index:9999;display:flex;gap:8px;" +
       "align-items:center;background:#1b5e20;color:#fff;border-radius:12px;padding:10px 12px;" +
@@ -166,14 +177,16 @@
     b.querySelector("#upd-ban-x").style.cssText =
       "background:transparent;color:#fff;border:0;font-size:17px;padding:4px 6px";
     document.body.appendChild(b);
-    b.querySelector("#upd-ban-go").onclick = function(){ hardReload(this); };
+    b.querySelector("#upd-ban-go").onclick = NATIVE
+      ? function(){ window.open(SITE + APK, "_system"); }
+      : function(){ hardReload(this); };
     b.querySelector("#upd-ban-x").onclick = function(){ b.remove(); };
   }
 
   function autoCheck(){
     var mine = ver();
     if (!mine) return;                       /* local copy: nothing to compare */
-    fetch("ver.txt", { cache:"no-store" })
+    fetch((NATIVE ? SITE + WEB : "") + "ver.txt", { cache:"no-store" })
       .then(function(r){ return r.ok ? r.text() : null; })
       .then(function(t){
         if (!t) return;
