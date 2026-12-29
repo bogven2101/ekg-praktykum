@@ -1,6 +1,6 @@
 const $ = id => document.getElementById(id);
 const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const VIEWS = ['rep','list','api','zoo','cal','about'];
+const VIEWS = ['rep','list','api','zoo','cal','diet','about'];
 let cur = 'rep', sel = new Set(), size = 4;
 
 function show(v){
@@ -12,6 +12,7 @@ function show(v){
   if (v === 'api') renderApi();
   if (v === 'zoo') renderZoo();
   if (v === 'cal') renderCal();
+  if (v === 'diet') renderDiet();
   if (v === 'about') renderAbout();
 }
 function route(){ const h = (location.hash||'#rep').slice(1); show(VIEWS.includes(h) ? h : 'rep'); }
@@ -74,6 +75,12 @@ function draw(){
     <span class="pill">(${skCond.length})</span></h3>${
     skCond.slice(0,10).map(s => `<div class="item" style="cursor:default">
       ${esc(s.p.name)} <span class="dim">— ${esc(s.why)}</span></div>`).join('')}</div>`;
+
+  const dts = dietFor(key);
+  if (dts.length) h += `<div class="card"><h3>Лікувальне харчування
+    <span class="pill">(${dts.length})</span></h3>
+    <div class="dim" style="margin-bottom:8px">Йде на бланк разом зі збором.</div>
+    ${dts.map(d => dietCard(d, dts.length === 1)).join('')}</div>`;
 
   h += `<div class="row" style="margin-bottom:10px">
     <button class="btn sec" id="prn">Друк бланка</button>
@@ -178,6 +185,37 @@ function qrSVG(text, col){
     `<rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="${col}"/></svg>`;
 }
 
+
+/* ---------- Лікувальне харчування ---------- */
+function dietFor(key){ return DIET.filter(d => d.k.indexOf(key) >= 0); }
+
+function dietCard(d, open){
+  return `<details class="acc"${open?' open':''}>
+    <summary><span>🍽</span><div><b>${d.n ? 'Дієта № ' + esc(d.n) : 'Дієта без номера'}</b>
+      <span class="dim">${esc(d.t)}</span></div></summary>
+    <div class="in">
+      ${d.how?`<div class="small" style="margin-bottom:8px"><b>Режим.</b> ${esc(d.how)}</div>`:''}
+      ${d.yes?`<div class="small" style="margin-bottom:8px"><b>Рекомендовано.</b> ${esc(d.yes)}</div>`:''}
+      ${d.no?`<div class="small" style="color:var(--red)"><b>Обмежити або вилучити.</b> ${esc(d.no)}</div>`:''}
+    </div></details>`;
+}
+
+function renderDiet(){
+  $('diet').innerHTML = `
+  <div class="note small">${esc(DNOTE)}</div>
+  <div class="card"><h3>Дієти за показанням</h3>
+    ${DIET.map(d => dietCard(d, false)).join('')}</div>
+  <div class="card"><h3>Звідки беруться нутрієнти</h3>
+    ${DSRC.map(x => `<div style="padding:8px 0;border-bottom:1px solid var(--line)">
+      <b>${esc(x.t)}</b><div class="small">${esc(x.s)}</div>
+      ${x.n?`<div class="dim" style="font-size:12px;margin-top:3px">${esc(x.n)}</div>`:''}
+    </div>`).join('')}</div>
+  <div class="card"><h3>Добова норма за Кархутом</h3>
+    <div class="small">${esc(DNORM)}</div></div>
+  <div class="card"><h3>Що не перенесено з книжки</h3>
+    <div class="small">${esc(DOMIT)}</div></div>`;
+}
+
 function renderAbout(){
   const st = PLANTS.filter(p=>p.s&&p.s.level==='stop').length;
   const re = PLANTS.filter(p=>p.s&&p.s.level==='restrict').length;
@@ -220,10 +258,9 @@ function renderAbout(){
 }
 
 /* ---------- Друк бланка ---------- */
-function printSheet(key, rc, r){
-  const w = window.open('', '_blank');
-  if (!w) return;
-  w.document.write(`<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8">
+function sheetHTML(key, rc, r){
+  let H = ``;
+    H += `<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8">
   <title>Фіторецепт</title><style>
   @page{size:A4;margin:18mm}
   body{font:12pt/1.5 Georgia,serif;color:#111}
@@ -246,11 +283,53 @@ function printSheet(key, rc, r){
     <b>Приймання.</b> ${esc(rc.dose)}<br><b>Курс.</b> ${esc(rc.course)}</div>
   ${r.warn.length ? `<div class="box warn"><b>Застереження</b><ul>${
     r.warn.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+  ${(() => { const dd = dietFor(key); return dd.length ? dd.map(d => `
+    <div class="box"><b>Лікувальне харчування — ${d.n ? 'дієта № ' + esc(d.n) : 'дієта без номера'}</b>
+      <span class="lat">${esc(d.t)}</span>
+      ${d.how ? `<br><br><b>Режим.</b> ${esc(d.how)}` : ''}
+      ${d.yes ? `<br><br><b>Рекомендовано.</b> ${esc(d.yes)}` : ''}
+      ${d.no ? `<br><br><b>Обмежити або вилучити.</b> ${esc(d.no)}` : ''}
+    </div>`).join('') : ''; })()}
   <div class="sign"><span>Пацієнт: _______________________</span>
     <span>Лікар: _______________________</span></div>
-  </body></html>`);
-  w.document.close(); w.focus();
-  setTimeout(()=>w.print(), 300);
+  </body></html>`;
+  return H;
+}
+
+/* Android WebView has no print dialog: window.print() silently does nothing and
+   window.open() returns null. Native platforms go through the Printer plugin;
+   the browser path uses a hidden iframe, which popup blockers do not touch. */
+function printSheet(key, rc, r){
+  const html = sheetHTML(key, rc, r);
+  const native = window.Capacitor && Capacitor.isNativePlatform &&
+                 Capacitor.isNativePlatform() &&
+                 Capacitor.Plugins && Capacitor.Plugins.Printer;
+  if (native) {
+    Capacitor.Plugins.Printer.printHtml({ html, name: 'Фіторецепт' })
+      .catch(() => printFrame(html));
+    return;
+  }
+  printFrame(html);
+}
+
+function printFrame(html){
+  const old = document.getElementById('prnfr');
+  if (old) old.remove();
+  const f = document.createElement('iframe');
+  f.id = 'prnfr';
+  f.setAttribute('aria-hidden', 'true');
+  f.style.cssText = 'position:fixed;right:0;bottom:0;width:1px;height:1px;opacity:0;border:0';
+  document.body.appendChild(f);
+  let fired = false;
+  const go = () => {
+    if (fired) return; fired = true;
+    try { f.contentWindow.focus(); f.contentWindow.print(); }
+    catch (e) { window.print(); }
+  };
+  const d = f.contentWindow.document;
+  d.open(); d.write(html); d.close();
+  f.onload = go;
+  setTimeout(go, 500);
 }
 
 /* ---------- старт ---------- */
