@@ -289,31 +289,32 @@ function renderInter(){
       </div></details>`).join('');
   }
 
-  $('inter').innerHTML = `
-  <div class="row" style="margin-bottom:10px;flex-wrap:wrap">
-    <button class="btn ${IMODE==='drug'?'':'sec'}" data-m="drug">Взаємодії</button>
-    <button class="btn ${IMODE==='tox'?'':'sec'}" data-m="tox">Отруєння</button>
-    <button class="btn ${IMODE==='cond'?'':'sec'}" data-m="cond">Провідність</button></div>
-  <div class="note small">${IMODE === 'cond' ? esc(CNOTE) : IMODE === 'drug'
-    ? 'Рослини згруповано за класом препарату, з яким вони несумісні. Позначка показує, '
-    + 'наскільки взаємодія підтверджена: документовано — описані випадки або дослідження '
-    + 'в пацієнтів; очікувано — передбачувано з фармакології; теоретично — лише in vitro '
-    + 'або поодинокі повідомлення. Перелік не вичерпний: якщо рослини тут немає, '
-    + 'взаємодія не виключена, а невідома.'
-    : 'Клінічна картина при випадковому чи навмисному прийомі. Час початку важливий: '
-    + 'при деяких отруєннях пацієнт у перші години виглядає добре.'}</div>
-  <input id="iq" value="${esc(IQ)}" placeholder="🔍 Препарат, рослина або симптом">
-  <div style="margin-top:10px">${body || '<p class="small mute">Нічого не знайдено.</p>'}</div>`;
+  /* only the note, the button state and the list change here.
+     The input itself is static markup: recreating the focused field inside its
+     own input event crashes the view in iOS Safari. */
+  $('inote').textContent = IMODE === 'cond' ? CNOTE
+    : IMODE === 'drug'
+      ? 'Рослини згруповано за класом препарату, з яким вони несумісні. Позначка показує, '
+      + 'наскільки взаємодія підтверджена: документовано — описані випадки або дослідження '
+      + 'в пацієнтів; очікувано — передбачувано з фармакології; теоретично — лише in vitro '
+      + 'або поодинокі повідомлення. Перелік не вичерпний: якщо рослини тут немає, '
+      + 'взаємодія не виключена, а невідома.'
+      : 'Клінічна картина при випадковому чи навмисному прийомі. Час початку важливий: '
+      + 'при деяких отруєннях пацієнт у перші години виглядає добре.';
 
-  document.querySelectorAll('#inter [data-m]').forEach(b =>
-    b.onclick = () => { IMODE = b.dataset.m; renderInter(); });
-  document.querySelectorAll('#inter [data-p]').forEach(el =>
+  document.querySelectorAll('#imode [data-m]').forEach(b =>
+    b.className = 'btn' + (b.dataset.m === IMODE ? '' : ' sec'));
+
+  $('iq').placeholder = IMODE === 'drug' ? '🔍 Препарат, рослина або механізм'
+    : IMODE === 'tox' ? '🔍 Рослина або симптом' : '🔍 Рослина або діюча речовина';
+
+  $('ilist').innerHTML = body ||
+    `<p class="small mute">За запитом «${esc(IQ)}» нічого не знайдено в цьому розділі.
+     Спробуйте інший запит або перемкніть розділ вище.</p>`;
+  $('ilist').querySelectorAll('[data-p]').forEach(el =>
     el.onclick = () => openPlant(+el.getAttribute('data-p')));
-  $('iq').oninput = e => {
-    IQ = e.target.value; const pos = e.target.selectionStart;
-    renderInter(); const n = $('iq'); n.focus(); n.setSelectionRange(pos, pos);
-  };
 }
+
 
 function renderTest(){
   const pool = QZT ? CASES.filter(c => c[1] === QZT) : CASES;
@@ -336,7 +337,7 @@ function renderTest(){
     ${best ? `<div class="dim" style="margin-top:10px">Найкращий результат: ${best}%</div>` : ''}
     <div class="row" style="margin-top:12px"><button class="btn" id="qz-go">Почати</button></div>
   </div>`;
-  $('qz-t').onchange = e => { QZT = e.target.value; renderTest(); };
+  $('qz-t').onchange = e => { QZT = e.target.value; setTimeout(renderTest, 0); };
   document.querySelectorAll('[data-n]').forEach(b =>
     b.onclick = () => { QZN = +b.dataset.n; renderTest(); });
   $('qz-go').onclick = qzStart;
@@ -539,6 +540,9 @@ function printFrame(html){
 
 /* ---------- старт ---------- */
 $('q').oninput = renderList;
+$('iq').oninput = e => { IQ = e.target.value; renderInter(); };
+document.querySelectorAll('#imode [data-m]').forEach(b =>
+  b.onclick = () => { IMODE = b.dataset.m; IQ = ''; $('iq').value = ''; renderInter(); });
 $('plants').onclick = e => { const i = e.target.closest('.item'); if (i) openPlant(+i.dataset.n); };
 initRep(); route();
 $('flt').onclick = e => { const b = e.target.closest('.chip'); if(!b) return;

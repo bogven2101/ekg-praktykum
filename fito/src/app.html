@@ -133,7 +133,14 @@ padding:9px 12px;color:var(--tx);outline:none}
 
 <section class="view" id="v-inter">
   <h1>Сумісність і отруєння</h1>
-  <div id="inter"></div>
+  <div class="row" id="imode" style="margin-bottom:10px;flex-wrap:wrap">
+    <button class="btn" data-m="drug">Взаємодії</button>
+    <button class="btn sec" data-m="tox">Отруєння</button>
+    <button class="btn sec" data-m="cond">Провідність</button>
+  </div>
+  <div class="note small" id="inote"></div>
+  <input id="iq" placeholder="🔍 Препарат, рослина або симптом">
+  <div id="ilist" style="margin-top:10px"></div>
 </section>
 
 <section class="view" id="v-api">
