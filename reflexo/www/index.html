@@ -2276,7 +2276,8 @@ const TH_INFO=`<div class="card small"><h2>🌀 «Інформотерапія»
           return Promise.all(k.map(function(x){ return caches.delete(x); })); }));
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)
         jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){
-          return Promise.all(rs.map(function(r){ return r.update(); })); }));
+          return Promise.all(rs.map(function(r){ return r.update(); })); })
+          .catch(function(){}));
       Promise.all(jobs).then(done, done);
       setTimeout(done, 2500);
     }catch(e){ done(); }
@@ -2358,13 +2359,8 @@ const TH_INFO=`<div class="card small"><h2>🌀 «Інформотерапія»
   }
 
   function host(){
-    var ids = ["v-about","v-home","v-basics","v-method","v-meth","v-rules","v-ref","v-prod"];
-    for (var i = 0; i < ids.length; i++){
-      var n = document.getElementById(ids[i]);
-      if (n) return n;
-    }
     var vs = document.querySelectorAll(".view");
-    return vs.length ? vs[vs.length - 1] : document.body;
+    return vs.length ? vs[0] : document.body;
   }
 
   function mount(){
@@ -2431,7 +2427,9 @@ const TH_INFO=`<div class="card small"><h2>🌀 «Інформотерапія»
     /* also nudge the worker itself, which browsers re-check only now and then */
     try{
       if (navigator.serviceWorker && navigator.serviceWorker.getRegistration)
-        navigator.serviceWorker.getRegistration().then(function(r){ if (r) r.update(); });
+        navigator.serviceWorker.getRegistration()
+          .then(function(r){ if (r && r.update) return r.update(); })
+          .catch(function(){});
     }catch(e){}
   }
 
