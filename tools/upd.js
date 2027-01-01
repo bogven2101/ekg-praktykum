@@ -134,7 +134,14 @@
     if (document.querySelector(".updc")) return;
     css();
     var c = card();
-    host().appendChild(c);
+    var h = host();
+    h.appendChild(c);
+    /* Apps redraw their first screen with innerHTML, which drops the card.
+       Put the same node back, so its buttons and messages stay alive. */
+    if (window.MutationObserver)
+      new MutationObserver(function(){
+        if (!h.contains(c)) h.appendChild(c);
+      }).observe(h, { childList:true });
     var chk = document.getElementById("upd-chk"),
         now = document.getElementById("upd-now"),
         cp  = document.getElementById("upd-cp"),
