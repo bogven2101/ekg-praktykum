@@ -10,6 +10,32 @@
   var NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform &&
                   window.Capacitor.isNativePlatform());
 
+  /* Android WebView rejects navigator.clipboard.writeText ("Write permission denied"),
+     while the older selection-based copy works there. */
+  function legacyCopy(text){
+    var t = document.createElement("textarea"), f = document.activeElement, ok = false;
+    t.value = text; t.setAttribute("readonly", "");
+    t.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;font-size:16px;" +
+      "-webkit-user-select:text;user-select:text";
+    document.body.appendChild(t);
+    t.focus({ preventScroll:true }); t.select(); t.setSelectionRange(0, text.length);
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    t.remove();
+    if (f && f.focus) f.focus({ preventScroll:true });
+    return ok;
+  }
+  function copyText(text){
+    if (legacyCopy(text)) return Promise.resolve();
+    return modernCopy ? modernCopy(text) : Promise.reject(new Error("no clipboard"));
+  }
+  var modernCopy = navigator.clipboard && navigator.clipboard.writeText &&
+                   navigator.clipboard.writeText.bind(navigator.clipboard);
+  /* In the installed app route every "copy" button through the working way. */
+  if (NATIVE) try{
+    if (navigator.clipboard) navigator.clipboard.writeText = copyText;
+    else Object.defineProperty(navigator, "clipboard", { value:{ writeText:copyText } });
+  }catch(e){}
+
   function ver(){
     var v = window.APP_VER;
     return (!v || v.indexOf("__") === 0) ? null : v;
@@ -101,11 +127,37 @@
         '<div class="updq"><div class="updq-im">' + qr(SITE + WEB, "#0d47a1") +
         '</div><div class="updq-l">iPhone · веб</div></div>' +
       '</div>' +
-      '<div class="updrow"><button class="btn sec ghost" id="upd-cp">Скопіювати посилання</button></div>' +
+      '<div class="updrow">' +
+        (APK ? '<button class="btn sec ghost" id="upd-cp">Копіювати для Android</button>' : '') +
+        '<button class="btn sec ghost" id="upd-cpw">Копіювати для iPhone</button>' +
+        (shareApi() ? '<button class="btn sec ghost" id="upd-sh">Поділитися</button>' : '') +
+      '</div>' +
+      '<div class="updlink" id="upd-link" hidden></div>' +
       '<div class="updnote">Встановлення APK поверх наявного зберігає ваші дані: ' +
       'підпис той самий, тож це оновлення, а не окремий застосунок. ' +
       'Viber не пропускає файли .apk — надсилайте посилання або код.</div>';
     return d;
+  }
+
+  function shareApi(){
+    var p = NATIVE && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+    if (p) return function(o){ return p.share(o); };
+    return navigator.share ? function(o){ return navigator.share(o); } : null;
+  }
+
+  function copyButton(b, url){
+    if (!b) return;
+    var label = b.textContent, timer = 0;
+    b.onclick = function(){
+      var link = document.getElementById("upd-link");
+      copyText(url).then(function(){
+        b.textContent = "Скопійовано ✓"; link.hidden = true;
+      }, function(){
+        b.textContent = "Виділіть посилання нижче"; link.hidden = false; link.textContent = url;
+      }).then(function(){
+        clearTimeout(timer); timer = setTimeout(function(){ b.textContent = label; }, 2500);
+      });
+    };
   }
 
   function css(){
@@ -121,6 +173,8 @@
       ".updc .updq-im{border:1px solid rgba(128,128,128,.35);border-radius:10px;overflow:hidden}" +
       ".updc .updq-l{font-size:12px;font-weight:700;opacity:.8;margin-top:6px}" +
       ".updc .updq-fail{padding:18px 6px;font-size:12px;opacity:.6}" +
+      ".updc .updlink{font-size:13px;word-break:break-all;padding:10px;margin:8px 0;" +
+        "border:1px dashed rgba(128,128,128,.6);border-radius:10px;-webkit-user-select:all;user-select:all}" +
       ".updc .updnote{font-size:12px;line-height:1.45;opacity:.65;margin-top:10px}";
     document.head.appendChild(s);
   }
@@ -150,14 +204,12 @@
     if (now) now.onclick = function(){ hardReload(now); };
     var apkb = document.getElementById("upd-apk");
     if (apkb) apkb.onclick = function(){ window.open(REL + APK, "_system"); };
-    if (cp)  cp.onclick  = function(){
-      var url = SITE + WEB;
-      if (navigator.clipboard && navigator.clipboard.writeText)
-        navigator.clipboard.writeText(url).then(function(){
-          cp.textContent = "Скопійовано";
-          setTimeout(function(){ cp.textContent = "Скопіювати посилання"; }, 1600);
-        }, function(){ cp.textContent = url; });
-      else cp.textContent = url;
+    copyButton(cp, REL + APK);
+    copyButton(document.getElementById("upd-cpw"), SITE + WEB);
+    var sh = document.getElementById("upd-sh");
+    if (sh) sh.onclick = function(){
+      shareApi()({ title:NAME, text:NAME + "\n" + (APK ? "Android: " + REL + APK + "\n" : "") +
+        "iPhone: " + SITE + WEB }).catch(function(){});        /* closing the sheet is not an error */
     };
   }
 
