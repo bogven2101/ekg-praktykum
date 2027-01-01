@@ -8,20 +8,15 @@
 import pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-QR   = (ROOT / "astro/src/qrgen.min.js").read_text(encoding="utf-8")
+QR   = (ROOT / "tools/qrgen.min.js").read_text(encoding="utf-8")
 UPD  = (ROOT / "tools/upd.js").read_text(encoding="utf-8")
 
 # тека: (назва, файл APK, шлях у вебі)
 APPS = {
  ".":           ("ЕКГ Практикум",            "EKG-Praktykum.apk",       ""),
  "paramedic":   ("Довідник парамедика",      "Paramedyk.apk",           "paramedic/"),
- "bunker":      ("Темний Бункер",            "Temnyi-Bunker.apk",       "bunker/"),
- "astro":       ("Медична астрологія",       "Medychna-Astrolohiia.apk","astro/"),
- "hospodynia":  ("Господиня 365",            "Hospodynia-365.apk",      "hospodynia/"),
  "reflexo":     ("Довідник рефлексотерапевта","Reflexoterapevt.apk",    "reflexo/"),
  "homeo":       ("Гомеопат",                 "Homeopat.apk",            "homeo/"),
- "nume":        ("Нумерологія",              "Numerolohiia.apk",        "nume/"),
- "anb":         ("АНБ-модель",               "ANB-model.apk",           "anb/"),
  "fito":        ("Фітодовідник",             "Fitodovidnyk.apk",        "fito/"),
  "rehab":       ("Довідник реабілітолога",   "Reabilitoloh.apk",        "rehab/"),
 }

@@ -1,6 +1,0 @@
-{
-  "appId": "ua.bogven.temnyibunker",
-  "appName": "Темний Бункер",
-  "webDir": "www",
-  "android": { "backgroundColor": "#000000" }
-}

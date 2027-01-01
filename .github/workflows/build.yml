@@ -20,13 +20,8 @@ jobs:
         app:
           - { dir: ".", name: "EKG-Praktykum" }
           - { dir: "paramedic", name: "Paramedyk" }
-          - { dir: "bunker", name: "Temnyi-Bunker" }
-          - { dir: "astro", name: "Medychna-Astrolohiia" }
-          - { dir: "hospodynia", name: "Hospodynia-365" }
           - { dir: "reflexo", name: "Reflexoterapevt" }
           - { dir: "homeo", name: "Homeopat" }
-          - { dir: "nume", name: "Numerolohiia" }
-          - { dir: "anb", name: "ANB-model" }
           - { dir: "fito", name: "Fitodovidnyk" }
           - { dir: "rehab", name: "Reabilitoloh" }
     defaults:
@@ -98,6 +93,14 @@ jobs:
           path: dist
           pattern: "*-1.0.*"
           merge-multiple: true
+      # Installed copies of the moved apps still look for updates in this repository.
+      - name: Додати APK перенесених застосунків з bogven-apps
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for a in Medychna-Astrolohiia Numerolohiia ANB-model Hospodynia-365 Temnyi-Bunker; do
+            gh release download -R bogven2101/bogven-apps -p "$a.apk" -D dist --clobber
+          done
       - name: Опублікувати в Releases (прямі посилання на .apk)
         uses: softprops/action-gh-release@v2
         with:
@@ -108,17 +111,14 @@ jobs:
             Прямі посилання (завжди найновіша версія):
             • ЕКГ Практикум — https://github.com/${{ github.repository }}/releases/latest/download/EKG-Praktykum.apk
             • Довідник парамедика — https://github.com/${{ github.repository }}/releases/latest/download/Paramedyk.apk
-            • Темний Бункер — https://github.com/${{ github.repository }}/releases/latest/download/Temnyi-Bunker.apk
-            • Медична астрологія — https://github.com/${{ github.repository }}/releases/latest/download/Medychna-Astrolohiia.apk
-            • Господиня 365 — https://github.com/${{ github.repository }}/releases/latest/download/Hospodynia-365.apk
             • Довідник рефлексотерапевта — https://github.com/${{ github.repository }}/releases/latest/download/Reflexoterapevt.apk
             • Гомеопат — https://github.com/${{ github.repository }}/releases/latest/download/Homeopat.apk
-            • НУМЕРОЛОГІЯ: числа і долі — https://github.com/${{ github.repository }}/releases/latest/download/Numerolohiia.apk
-            • АНБ-модель (дослідницька) — https://github.com/${{ github.repository }}/releases/latest/download/ANB-model.apk
             • Фітодовідник — https://github.com/${{ github.repository }}/releases/latest/download/Fitodovidnyk.apk
             • Довідник реабілітолога — https://github.com/${{ github.repository }}/releases/latest/download/Reabilitoloh.apk
 
-            Усі застосунки з QR-кодами: https://bogven2101.github.io/ekg-praktykum/apps/
+            Інші застосунки — https://bogven2101.github.io/bogven-apps/apps/
+
+            Медичні застосунки з QR-кодами: https://bogven2101.github.io/ekg-praktykum/apps/
             Файли .aab — для завантаження в Google Play.
           files: dist/*
 
@@ -126,26 +126,16 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - name: Зібрати сайт (ЕКГ Практикум + Довідник парамедика)
+      - name: Зібрати сайт
         run: |
           mkdir -p _site
           cp -r www/. _site/
           mkdir -p _site/paramedic
           cp -r paramedic/www/. _site/paramedic/
-          mkdir -p _site/bunker
-          cp -r bunker/www/. _site/bunker/
-          mkdir -p _site/astro
-          cp -r astro/www/. _site/astro/
-          mkdir -p _site/hospodynia
-          cp -r hospodynia/www/. _site/hospodynia/
           mkdir -p _site/reflexo
           cp -r reflexo/www/. _site/reflexo/
           mkdir -p _site/homeo
           cp -r homeo/www/. _site/homeo/
-          mkdir -p _site/nume
-          cp -r nume/www/. _site/nume/
-          mkdir -p _site/anb
-          cp -r anb/www/. _site/anb/
           mkdir -p _site/fito
           cp -r fito/www/. _site/fito/
           mkdir -p _site/rehab
@@ -155,6 +145,19 @@ jobs:
           V=1.0.${{ github.run_number }}
           find _site -maxdepth 2 \( -name index.html -o -name sw.js \) -exec sed -i "s/__APPVER__/$V/g" {} +
           for d in _site _site/*/; do [ -f "$d/index.html" ] && echo "$V" > "$d/ver.txt"; done
+      # Old addresses of the moved apps: redirect plus the version number their installed copies check.
+      - name: Переадресація перенесених застосунків
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(gh api repos/bogven2101/bogven-apps/releases/latest --jq .tag_name)
+          for d in astro nume anb hospodynia bunker; do
+            mkdir -p _site/$d
+            sed "s/__APP__/$d/g" legacy/index.html > _site/$d/index.html
+            cp _site/$d/index.html _site/$d/privacy.html
+            sed "s/__APP__/$d/g" legacy/sw.js > _site/$d/sw.js
+            echo "${N#v}" > _site/$d/ver.txt
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
