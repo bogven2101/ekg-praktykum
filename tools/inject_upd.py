@@ -23,6 +23,7 @@ APPS = {
  "nume":        ("Нумерологія",              "Numerolohiia.apk",        "nume/"),
  "anb":         ("АНБ-модель",               "ANB-model.apk",           "anb/"),
  "fito":        ("Фітодовідник",             "Fitodovidnyk.apk",        "fito/"),
+ "rehab":       ("Довідник реабілітолога",   "Reabilitoloh.apk",        "rehab/"),
 }
 
 OPEN, CLOSE = "<!--UPD-->", "<!--/UPD-->"

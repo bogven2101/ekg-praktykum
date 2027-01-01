@@ -1,0 +1,13 @@
+{
+  "appId": "ua.bogven.rehab",
+  "appName": "Довідник реабілітолога",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#0e5a63"
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

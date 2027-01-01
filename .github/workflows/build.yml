@@ -28,6 +28,7 @@ jobs:
           - { dir: "nume", name: "Numerolohiia" }
           - { dir: "anb", name: "ANB-model" }
           - { dir: "fito", name: "Fitodovidnyk" }
+          - { dir: "rehab", name: "Reabilitoloh" }
     defaults:
       run:
         working-directory: ${{ matrix.app.dir }}
@@ -115,6 +116,7 @@ jobs:
             • НУМЕРОЛОГІЯ: числа і долі — https://github.com/${{ github.repository }}/releases/latest/download/Numerolohiia.apk
             • АНБ-модель (дослідницька) — https://github.com/${{ github.repository }}/releases/latest/download/ANB-model.apk
             • Фітодовідник — https://github.com/${{ github.repository }}/releases/latest/download/Fitodovidnyk.apk
+            • Довідник реабілітолога — https://github.com/${{ github.repository }}/releases/latest/download/Reabilitoloh.apk
 
             Усі застосунки з QR-кодами: https://bogven2101.github.io/ekg-praktykum/apps/
             Файли .aab — для завантаження в Google Play.
@@ -146,6 +148,8 @@ jobs:
           cp -r anb/www/. _site/anb/
           mkdir -p _site/fito
           cp -r fito/www/. _site/fito/
+          mkdir -p _site/rehab
+          cp -r rehab/www/. _site/rehab/
           mkdir -p _site/apps
           cp -r apps/. _site/apps/
           V=1.0.${{ github.run_number }}
